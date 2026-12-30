@@ -1,6 +1,6 @@
 [project]
 name = "casa-client"
 version = "0.1.0"
-description = "Casa web and Android client"
+description = "Bastion web and Android client"
 requires-python = ">=3.12"
 dependencies = ["flet==1.2.2"]

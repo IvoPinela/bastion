@@ -2,13 +2,13 @@
 
 ## Setup
 - [x] T001 Folder structure, virtual environment, dependencies, `.gitignore`, `.env.example`
-- [ ] T002 Create the Supabase project and fill in `.env` (done by the owner)
+- [x] T002 Create the Supabase project and fill in `.env` (done by the owner)
 - [ ] T003 Flet proof of concept: pick a photo on the web and on an Android phone
 
 ## Foundation
-- [ ] T004 Migration: tables and constraints
-- [ ] T005 Migration: RLS policies and private bucket
-- [ ] T006 Isolation tests: user B can neither read nor write user A's house
+- [x] T004 Migration: tables and constraints
+- [x] T005 Migration: RLS policies and private bucket
+- [x] T006 Isolation tests: user B can neither read nor write user A's house
 - [x] T007 FastAPI: JWT verification and per-request Supabase client
 
 ## US1 and US2: houses and rooms

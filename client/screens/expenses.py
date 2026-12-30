@@ -1,0 +1,109 @@
+"""Expense list, newest first, with an optional room filter."""
+
+import flet as ft
+
+from logic.formatting import day, money, rate
+from screens.common import (
+    S, card, empty_state, heading, muted, pair, secondary_button, status_line, title,
+)
+
+
+def _room_names(app) -> dict:
+    return {r.id: r.name for r in app.repo.list_rooms(app.house.id)}
+
+
+def _expense_card(app, expense, names) -> ft.Control:
+    where = list(dict.fromkeys(names.get(l.room_id, "No room") for l in expense.lines))
+    if expense.attachments:
+        invoice = status_line(ft.Icons.ATTACH_FILE, "Invoice attached")
+    else:
+        invoice = status_line(ft.Icons.RECEIPT_LONG_OUTLINED, "No invoice")
+    return card(
+        ft.Row(
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            controls=[
+                ft.Text(money(expense.total), size=20, weight=ft.FontWeight.W_700),
+                muted(day(expense.spent_on)),
+            ],
+        ),
+        heading(expense.supplier),
+        muted(f"{', '.join(where)} · VAT {money(expense.vat)}"),
+        invoice,
+        on_click=lambda e: show_expense(app, expense),
+    )
+
+
+def show_expense(app, expense) -> None:
+    names = _room_names(app)
+    materials = {m.id: m.name for m in app.repo.list_materials(expense.house_id)}
+    rows: list[ft.Control] = [muted(day(expense.spent_on))]
+    for line in expense.lines:
+        what = [names.get(line.room_id, "No room"), line.kind.value.capitalize()]
+        if line.material_id in materials:
+            what.append(materials[line.material_id])
+        rows += [
+            ft.Divider(),
+            heading(" · ".join(what)),
+            *([ft.Text(line.description)] if line.description else []),
+            pair("Before VAT", money(line.net_amount)),
+            pair(f"VAT {rate(line.vat_rate)}", money(line.vat_amount)),
+        ]
+    rows += [ft.Divider(), pair("Total", money(expense.total))]
+    if expense.note:
+        rows.append(muted(expense.note))
+    for file in expense.attachments:
+        rows.append(status_line(ft.Icons.ATTACH_FILE, f"{file.name} ({file.size_label})"))
+    app.page.show_dialog(
+        ft.AlertDialog(
+            title=ft.Text(expense.supplier),
+            scrollable=True,
+            content=ft.Column(
+                width=360, tight=True, spacing=S,
+                horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=rows,
+            ),
+            actions=[
+                ft.TextButton("Delete", height=48, on_click=lambda e: app.delete(expense)),
+                ft.FilledButton("Close", height=48, on_click=lambda e: app.close_dialog()),
+            ],
+        )
+    )
+
+
+def expenses(app) -> list[ft.Control]:
+    all_expenses = app.repo.list_expenses(app.house.id)
+    names = _room_names(app)
+    if not all_expenses:
+        return [
+            title("Expenses"),
+            empty_state(
+                ft.Icons.RECEIPT_LONG_OUTLINED,
+                "No expenses yet. Use \"Add expense\" to record the first one.",
+            ),
+        ]
+
+    selected = app.room_filter if app.room_filter in names else None
+    room_filter = ft.Dropdown(
+        label="Room",
+        value=str(selected) if selected else "all",
+        width=280,
+        options=[ft.DropdownOption(key="all", text="All rooms")]
+        + [ft.DropdownOption(key=str(i), text=n) for i, n in names.items()],
+        on_select=lambda e: app.go(2, next((i for i in names if str(i) == e.control.value), None)),
+    )
+    shown = [
+        e for e in all_expenses
+        if selected is None or any(l.room_id == selected for l in e.lines)
+    ]
+    controls: list[ft.Control] = [title("Expenses"), room_filter]
+    if not shown:
+        controls.append(
+            empty_state(
+                ft.Icons.FILTER_ALT_OFF_OUTLINED,
+                "No expenses in this room.",
+                secondary_button("Show all rooms", lambda e: app.go(2)),
+            )
+        )
+    elif selected:
+        controls.append(muted("Totals on each card are for the whole invoice."))
+    controls += [_expense_card(app, e, names) for e in shown]
+    return controls

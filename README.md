@@ -1,4 +1,4 @@
-# Casa
+# Bastion
 
 Manage house renovations: budgets, expenses with VAT shown separately and invoices, with a home network inventory and a local chatbot planned.
 

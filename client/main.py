@@ -1,4 +1,4 @@
-"""Entry point of the Casa client (web and Android)."""
+"""Entry point of the Bastion client (web and Android)."""
 
 import argparse
 
@@ -10,7 +10,7 @@ DEFAULT_PORT = 8550
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run the Casa client.")
+    parser = argparse.ArgumentParser(description="Run the Bastion client.")
     parser.add_argument(
         "--lan",
         action="store_true",

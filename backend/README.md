@@ -1,4 +1,4 @@
-# Casa backend
+# Bastion backend
 
 FastAPI service for houses, rooms and expenses (specification
 [001](../specs/001-mvp-obra/spec.md)).

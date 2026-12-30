@@ -1,0 +1,58 @@
+"""Invented data, so every screen has something to show. Not real expenses."""
+
+from datetime import date, timedelta
+from decimal import Decimal as D
+
+from attachment import Attachment, Kind
+from core.money import compute_vat
+from data.memory import InMemoryRepository
+from data.models import LineKind, NewExpense, NewLine
+from logic.forms import ExpenseForm, LineForm
+
+
+def demo_repository(today: date | None = None) -> InMemoryRepository:
+    today = today or date.today()
+    repo = InMemoryRepository()
+    repo.is_demo = True
+
+    home = repo.add_house("Oak Street house", D("18000"))
+    cottage = repo.add_house("Lake cottage", D("5000"))
+
+    kitchen = repo.add_room(home.id, "Kitchen", D("7500"))
+    bathroom = repo.add_room(home.id, "Bathroom", D("2200"))
+    living = repo.add_room(home.id, "Living room", D("3500"))
+    repo.add_room(home.id, "Bedroom", D("0"))
+    porch = repo.add_room(cottage.id, "Porch", D("1800"))
+
+    def add(house, days_ago, supplier, lines, invoice=True):
+        files = (Attachment("invoice.pdf", 84_000, Kind.PDF),) if invoice else ()
+        repo.add_expense(
+            house.id,
+            NewExpense(today - timedelta(days_ago), supplier, tuple(lines), attachments=files),
+        )
+
+    def line(net, rate, room=None, kind=LineKind.MATERIAL, material=None, text=""):
+        net, rate = D(net), D(rate)
+        return NewLine(
+            net, rate, compute_vat(net, rate), kind,
+            room.id if room else None, None, material, text,
+        )
+
+    add(home, 41, "City Council", [line("320.00", "0", kind=LineKind.LICENCE, text="Works permit")])
+    add(home, 30, "Tile Depot", [
+        line("1180.00", "23", bathroom, material="Tile", text="Wall and floor tiles"),
+        line("96.50", "23", bathroom, material="Grout"),
+    ])
+    add(home, 22, "Rui Plumbing", [line("850.00", "23", bathroom, LineKind.LABOUR)])
+    add(home, 12, "Kitchen Studio", [line("3900.00", "23", kitchen, material="Cabinets")])
+    add(home, 5, "Color Center", [
+        line("214.80", "23", living, material="Paint"),
+        line("42.00", "23", kitchen, material="Paint"),
+    ], invoice=False)
+    add(home, 2, "Rui Plumbing", [line("240.00", "23", kitchen, LineKind.LABOUR)])
+    add(cottage, 9, "Timber Yard", [line("690.00", "23", porch, material="Wood")])
+
+    repo.save_draft(
+        ExpenseForm(home.id, today, supplier="Tile Depot", lines=[LineForm(room_id=kitchen.id)])
+    )
+    return repo
