@@ -20,6 +20,17 @@ def fetch(code: str) -> httpx.Response:
     return httpx.get(SERVICE + code, timeout=10, headers={"User-Agent": "Bastion"})
 
 
+def _centre(points: list) -> dict:
+    """The middle of the addresses of a postal code, if the service knows them."""
+    found = [p["coordenadas"] for p in points if len(p.get("coordenadas") or []) == 2]
+    if not found:
+        return {"latitude": None, "longitude": None}
+    return {
+        "latitude": sum(float(c[0]) for c in found) / len(found),
+        "longitude": sum(float(c[1]) for c in found) / len(found),
+    }
+
+
 @router.get("/postal-codes/{code}")
 def postal_code(code: Annotated[str, Path(pattern=r"^\d{4}-\d{3}$")], user: User) -> dict:
     try:
@@ -34,6 +45,7 @@ def postal_code(code: Annotated[str, Path(pattern=r"^\d{4}-\d{3}$")], user: User
             "municipality": str(body.get("Concelho", "")),
             "district": str(body.get("Distrito", "")),
             "streets": list(dict.fromkeys(s for s in streets if s))[:MAX_STREETS],
+            **_centre(body.get("pontos", [])),
         }
-    except (httpx.HTTPError, ValueError, AttributeError, TypeError):
+    except (httpx.HTTPError, ValueError, AttributeError, TypeError, KeyError):
         raise HTTPException(503, "The postal code service is unavailable") from None

@@ -9,6 +9,7 @@ from attachment import Attachment
 from core.money import MAX_AMOUNT, MAX_RATE, resolve_vat
 from data.models import LineKind, NewExpense, NewLine
 from logic.formatting import parse_amount
+from i18n import tr
 
 MAX_LINES = 200
 MAX_NAME = 200
@@ -83,31 +84,31 @@ def validate(form: ExpenseForm) -> tuple[NewExpense | None, dict[str, str]]:
     errors: dict[str, str] = {}
     supplier = form.supplier.strip()
     if not supplier:
-        errors["supplier"] = "Enter the supplier."
+        errors["supplier"] = tr("Enter the supplier.")
     elif len(supplier) > MAX_NAME:
-        errors["supplier"] = f"Use at most {MAX_NAME} characters."
+        errors["supplier"] = tr('Use at most {0} characters.', MAX_NAME)
     note = form.note.strip()
     if len(note) > MAX_TEXT:
-        errors["note"] = f"Use at most {MAX_TEXT} characters."
+        errors["note"] = tr('Use at most {0} characters.', MAX_TEXT)
 
     lines = []
     for index, line in enumerate(form.lines):
         net = parse_amount(line.amount)
         if net is None or not 0 < net <= MAX_AMOUNT:
-            errors[f"{index}.amount"] = "Enter an amount above zero, for example 125.50."
+            errors[f"{index}.amount"] = tr("Enter an amount above zero, for example 125.50.")
         vat_rate = parse_amount(line.rate)
         if vat_rate is None or vat_rate > MAX_RATE:
-            errors[f"{index}.rate"] = "Enter a VAT rate, for example 23."
+            errors[f"{index}.rate"] = tr("Enter a VAT rate, for example 23.")
         override = None
         if line.vat.strip():
             override = parse_amount(line.vat)
             if override is None or override > MAX_AMOUNT:
-                errors[f"{index}.vat"] = "Enter the VAT in euros, or leave it empty."
+                errors[f"{index}.vat"] = tr("Enter the VAT in euros, or leave it empty.")
         new_material = None
         if line.new_material is not None:
             new_material = line.new_material.strip()
             if not new_material or len(new_material) > MAX_NAME:
-                errors[f"{index}.material"] = f"Name the material (up to {MAX_NAME} characters)."
+                errors[f"{index}.material"] = tr('Name the material (up to {0} characters).', MAX_NAME)
         if any(key.startswith(f"{index}.") for key in errors):
             continue
         lines.append(

@@ -1,0 +1,323 @@
+Overview|Resumo|Resumen|Aperçu|Übersicht
+Rooms|Divisões|Habitaciones|Pièces|Räume
+Expenses|Despesas|Gastos|Dépenses|Ausgaben
+Property|Imóvel|Inmueble|Bien|Immobilie
+Draft discarded.|Rascunho descartado.|Borrador descartado.|Brouillon supprimé.|Entwurf verworfen.
+Document saved.|Documento guardado.|Documento guardado.|Document enregistré.|Dokument gespeichert.
+New house|Nova casa|Nueva casa|Nouvelle maison|Neues Haus
+Edit house|Editar casa|Editar casa|Modifier la maison|Haus bearbeiten
+Edit room|Editar divisão|Editar habitación|Modifier la pièce|Raum bearbeiten
+Menu|Menu|Menú|Menu|Menü
+Draft saved. Resume it from the overview.|Rascunho guardado. Retoma-o no resumo.|Borrador guardado. Continúalo en el resumen.|Brouillon enregistré. Reprenez-le dans l'aperçu.|Entwurf gespeichert. In der Übersicht fortsetzen.
+Expense removed and kept as a draft.|Despesa removida e guardada como rascunho.|Gasto eliminado y guardado como borrador.|Dépense retirée et gardée en brouillon.|Ausgabe entfernt und als Entwurf behalten.
+Expense saved.|Despesa guardada.|Gasto guardado.|Dépense enregistrée.|Ausgabe gespeichert.
+Expense deleted.|Despesa apagada.|Gasto eliminado.|Dépense supprimée.|Ausgabe gelöscht.
+Name|Nome|Nombre|Nom|Name
+Budget, VAT included (optional)|Orçamento, com IVA (opcional)|Presupuesto, IVA incluido (opcional)|Budget TTC (facultatif)|Budget inkl. MwSt. (optional)
+Enter a name.|Escreve um nome.|Escribe un nombre.|Saisissez un nom.|Gib einen Namen ein.
+Enter an amount, for example 2500.|Escreve um valor, por exemplo 2500.|Escribe un importe, por ejemplo 2500.|Saisissez un montant, par exemple 2500.|Gib einen Betrag ein, z. B. 2500.
+Saved.|Guardado.|Guardado.|Enregistré.|Gespeichert.
+Cancel|Cancelar|Cancelar|Annuler|Abbrechen
+Save|Guardar|Guardar|Enregistrer|Speichern
+New room|Nova divisão|Nueva habitación|Nouvelle pièce|Neuer Raum
+{0} deleted.|{0} apagado.|{0} eliminado.|{0} supprimé.|{0} gelöscht.
+Delete|Apagar|Eliminar|Supprimer|Löschen
+Reload|Recarregar|Recargar|Actualiser|Neu laden
+Sign out|Terminar sessão|Cerrar sesión|Se déconnecter|Abmelden
+No houses yet. Create the first one.|Ainda não há casas. Cria a primeira.|Aún no hay casas. Crea la primera.|Aucune maison. Créez la première.|Noch keine Häuser. Lege das erste an.
+Add expense|Adicionar despesa|Añadir gasto|Ajouter une dépense|Ausgabe hinzufügen
+Try again|Tentar de novo|Reintentar|Réessayer|Erneut versuchen
+House|Casa|Casa|Maison|Haus
+Undo|Anular|Deshacer|Annuler|Rückgängig
+Room not deleted|Divisão não apagada|Habitación no eliminada|Pièce non supprimée|Raum nicht gelöscht
+OK|OK|OK|OK|OK
+Demo data. Changes are lost when the page reloads.|Dados de demonstração. As alterações perdem-se ao recarregar.|Datos de demostración. Los cambios se pierden al recargar.|Données de démonstration. Les changements sont perdus au rechargement.|Demodaten. Änderungen gehen beim Neuladen verloren.
+Exit demo|Sair da demo|Salir de la demo|Quitter la démo|Demo beenden
+Image|Imagem|Imagen|Image|Bild
+PDF document|Documento PDF|Documento PDF|Document PDF|PDF-Dokument
+The file is empty.|O ficheiro está vazio.|El archivo está vacío.|Le fichier est vide.|Die Datei ist leer.
+The file is {0}. The limit is {1}.|O ficheiro tem {0}. O limite é {1}.|El archivo ocupa {0}. El límite es {1}.|Le fichier fait {0}. La limite est {1}.|Die Datei ist {0} groß. Das Limit ist {1}.
+Unsupported file type. Choose a photo or a PDF.|Tipo de ficheiro não suportado. Escolhe uma foto ou um PDF.|Tipo de archivo no admitido. Elige una foto o un PDF.|Type de fichier non pris en charge. Choisissez une photo ou un PDF.|Dateityp nicht unterstützt. Wähle ein Foto oder PDF.
+Enter the API address, for example http://192.168.1.10:8000. Addresses outside your home network need https.|Escreve o endereço da API, por exemplo http://192.168.1.10:8000. Fora da rede de casa é preciso https.|Escribe la dirección de la API, por ejemplo http://192.168.1.10:8000. Fuera de tu red se necesita https.|Saisissez l'adresse de l'API, par exemple http://192.168.1.10:8000. Hors de votre réseau, https est requis.|Gib die API-Adresse ein, z. B. http://192.168.1.10:8000. Außerhalb des Heimnetzes ist https nötig.
+Use at most {0} characters.|Usa no máximo {0} caracteres.|Usa como máximo {0} caracteres.|{0} caractères au maximum.|Höchstens {0} Zeichen.
+Enter a budget of zero or more.|Escreve um orçamento de zero ou mais.|Escribe un presupuesto de cero o más.|Saisissez un budget positif ou nul.|Gib ein Budget von null oder mehr ein.
+Postal code search needs a signed-in account.|A pesquisa por código postal precisa de sessão iniciada.|La búsqueda por código postal requiere iniciar sesión.|La recherche par code postal nécessite une connexion.|Die PLZ-Suche erfordert eine Anmeldung.
+This room does not belong to the house.|Esta divisão não pertence à casa.|Esta habitación no pertenece a la casa.|Cette pièce n'appartient pas à la maison.|Dieser Raum gehört nicht zum Haus.
+The room cannot be deleted because expenses use it.|A divisão não pode ser apagada porque há despesas que a usam.|No se puede eliminar la habitación porque hay gastos que la usan.|La pièce est utilisée par des dépenses et ne peut pas être supprimée.|Der Raum wird von Ausgaben verwendet und kann nicht gelöscht werden.
+{0} cannot be deleted because expenses use it ({1}). Delete those expenses first.|{0} não pode ser apagada porque há despesas que a usam ({1}). Apaga primeiro essas despesas.|No se puede eliminar {0} porque hay gastos que la usan ({1}). Elimina antes esos gastos.|Impossible de supprimer {0} : des dépenses l'utilisent ({1}). Supprimez-les d'abord.|{0} wird von Ausgaben verwendet ({1}). Lösche diese zuerst.
+An expense has 1 to {0} lines.|Uma despesa tem de 1 a {0} linhas.|Un gasto tiene de 1 a {0} líneas.|Une dépense a de 1 à {0} lignes.|Eine Ausgabe hat 1 bis {0} Positionen.
+This expense no longer exists.|Esta despesa já não existe.|Este gasto ya no existe.|Cette dépense n'existe plus.|Diese Ausgabe existiert nicht mehr.
+This house no longer exists.|Esta casa já não existe.|Esta casa ya no existe.|Cette maison n'existe plus.|Dieses Haus existiert nicht mehr.
+A room with this name already exists.|Já existe uma divisão com este nome.|Ya existe una habitación con este nombre.|Une pièce porte déjà ce nom.|Ein Raum mit diesem Namen existiert bereits.
+This material does not belong to the house.|Este material não pertence à casa.|Este material no pertenece a la casa.|Ce matériau n'appartient pas à la maison.|Dieses Material gehört nicht zum Haus.
+The server had a problem.|O servidor teve um problema.|El servidor tuvo un problema.|Le serveur a rencontré un problème.|Der Server hatte ein Problem.
+{0} Try again.|{0} Tenta de novo.|{0} Inténtalo de nuevo.|{0} Réessayez.|{0} Versuche es erneut.
+The server refused the request ({0}).|O servidor recusou o pedido ({0}).|El servidor rechazó la solicitud ({0}).|Le serveur a refusé la demande ({0}).|Der Server hat die Anfrage abgelehnt ({0}).
+Use the form 1234-567.|Usa o formato 1234-567.|Usa el formato 1234-567.|Utilisez le format 1234-567.|Format 1234-567 verwenden.
+{0} cannot be uploaded. Use a PDF or a photo.|Não é possível enviar {0}. Usa um PDF ou uma foto.|No se puede subir {0}. Usa un PDF o una foto.|Impossible d'envoyer {0}. Utilisez un PDF ou une photo.|{0} kann nicht hochgeladen werden. Nutze PDF oder Foto.
+{0} cannot be uploaded. Use a PDF, JPEG, PNG, WebP or HEIC file.|Não é possível enviar {0}. Usa PDF, JPEG, PNG, WebP ou HEIC.|No se puede subir {0}. Usa PDF, JPEG, PNG, WebP o HEIC.|Impossible d'envoyer {0}. Utilisez PDF, JPEG, PNG, WebP ou HEIC.|{0} kann nicht hochgeladen werden. Nutze PDF, JPEG, PNG, WebP oder HEIC.
+{0} could not be downloaded, so the expense was not deleted.|Não foi possível descarregar {0}, por isso a despesa não foi apagada.|No se pudo descargar {0}, así que el gasto no se eliminó.|{0} n'a pas pu être téléchargé ; la dépense n'a pas été supprimée.|{0} konnte nicht geladen werden; die Ausgabe wurde nicht gelöscht.
+Your session was not accepted. Sign in again.|A sessão não foi aceite. Inicia sessão de novo.|La sesión no fue aceptada. Inicia sesión de nuevo.|Session refusée. Reconnectez-vous.|Sitzung abgelehnt. Bitte neu anmelden.
+Cannot reach the Bastion API at {0}. Check that it is running and that this device is on the same network.|Não se consegue aceder à API do Bastion em {0}. Confirma que está a correr e que estás na mesma rede.|No se puede acceder a la API de Bastion en {0}. Comprueba que está en marcha y en la misma red.|API Bastion inaccessible à {0}. Vérifiez qu'elle tourne et que vous êtes sur le même réseau.|Bastion-API unter {0} nicht erreichbar. Prüfe, ob sie läuft und das Netz stimmt.
+{0} The expense was saved without all its files.|{0} A despesa foi guardada sem todos os ficheiros.|{0} El gasto se guardó sin todos sus archivos.|{0} La dépense a été enregistrée sans tous ses fichiers.|{0} Die Ausgabe wurde ohne alle Dateien gespeichert.
+Too many attempts. Wait a moment and try again.|Demasiadas tentativas. Espera um pouco e tenta de novo.|Demasiados intentos. Espera un momento e inténtalo de nuevo.|Trop de tentatives. Patientez puis réessayez.|Zu viele Versuche. Warte kurz.
+Wrong email or password, or the account is not confirmed.|Email ou palavra-passe errados, ou conta não confirmada.|Correo o contraseña incorrectos, o cuenta no confirmada.|E-mail ou mot de passe incorrect, ou compte non confirmé.|E-Mail oder Passwort falsch, oder Konto nicht bestätigt.
+Your session has ended. Sign in again.|A sessão terminou. Inicia sessão de novo.|La sesión ha terminado. Inicia sesión de nuevo.|Votre session est terminée. Reconnectez-vous.|Sitzung abgelaufen. Bitte neu anmelden.
+Cannot reach the sign-in service. Check the internet connection.|Não se consegue aceder ao serviço de login. Verifica a internet.|No se puede acceder al servicio de acceso. Revisa internet.|Service de connexion inaccessible. Vérifiez Internet.|Anmeldedienst nicht erreichbar. Internet prüfen.
+The sign-in service had a problem. Try again.|O serviço de login teve um problema. Tenta de novo.|El servicio de acceso falló. Inténtalo de nuevo.|Le service de connexion a eu un problème. Réessayez.|Problem beim Anmeldedienst. Erneut versuchen.
+Over budget by {0}|Acima do orçamento em {0}|Presupuesto superado en {0}|Budget dépassé de {0}|Budget um {0} überschritten
+{0} left|Restam {0}|Quedan {0}|Reste {0}|{0} übrig
+Saved {0}.|Guardado: {0}.|Guardado: {0}.|Enregistré : {0}.|Gespeichert: {0}.
+No budget set|Sem orçamento definido|Sin presupuesto|Aucun budget défini|Kein Budget festgelegt
+House created|Casa criada|Casa creada|Maison créée|Haus angelegt
+House budget set|Orçamento da casa definido|Presupuesto de la casa definido|Budget de la maison défini|Hausbudget festgelegt
+Rooms added|Divisões adicionadas|Habitaciones añadidas|Pièces ajoutées|Räume hinzugefügt
+Every room has a budget|Todas as divisões têm orçamento|Todas las habitaciones tienen presupuesto|Chaque pièce a un budget|Jeder Raum hat ein Budget
+First expense recorded|Primeira despesa registada|Primer gasto registrado|Première dépense saisie|Erste Ausgabe erfasst
+No room: {0}.|Sem divisão: {0}.|Sin habitación: {0}.|Sans pièce : {0}.|Ohne Raum: {0}.
+ of {0}| de {0}| de {0}| sur {0}| von {0}
+ (over budget)| (acima do orçamento)| (presupuesto superado)| (budget dépassé)| (über Budget)
+Enter the supplier.|Escreve o fornecedor.|Escribe el proveedor.|Saisissez le fournisseur.|Gib den Lieferanten ein.
+Enter an amount above zero, for example 125.50.|Escreve um valor acima de zero, por exemplo 125.50.|Escribe un importe mayor que cero, por ejemplo 125.50.|Saisissez un montant supérieur à zéro, par exemple 125.50.|Gib einen Betrag über null ein, z. B. 125.50.
+Enter a VAT rate, for example 23.|Escreve a taxa de IVA, por exemplo 23.|Escribe el tipo de IVA, por ejemplo 23.|Saisissez un taux de TVA, par exemple 23.|Gib den MwSt.-Satz ein, z. B. 23.
+Enter the VAT in euros, or leave it empty.|Escreve o IVA em euros, ou deixa vazio.|Escribe el IVA en euros, o déjalo vacío.|Saisissez la TVA en euros, ou laissez vide.|MwSt. in Euro eingeben oder leer lassen.
+Name the material (up to {0} characters).|Dá um nome ao material (até {0} caracteres).|Nombra el material (hasta {0} caracteres).|Nommez le matériau ({0} caractères max.).|Material benennen (max. {0} Zeichen).
+Today|Hoje|Hoy|Aujourd'hui|Heute
+Yesterday|Ontem|Ayer|Hier|Gestern
+Jan|jan|ene|janv.|Jan.
+Feb|fev|feb|févr.|Feb.
+Mar|mar|mar|mars|März
+Apr|abr|abr|avr.|Apr.
+May|mai|may|mai|Mai
+Jun|jun|jun|juin|Juni
+Jul|jul|jul|juil.|Juli
+Aug|ago|ago|août|Aug.
+Sep|set|sep|sept.|Sept.
+Oct|out|oct|oct.|Okt.
+Nov|nov|nov|nov.|Nov.
+Dec|dez|dic|déc.|Dez.
+Total {0}|Total {0}|Total {0}|Total {0}|Summe {0}
+Before VAT {0} + VAT {1}|Sem IVA {0} + IVA {1}|Sin IVA {0} + IVA {1}|HT {0} + TVA {1}|Netto {0} + MwSt. {1}
+Amount before VAT|Valor sem IVA|Importe sin IVA|Montant HT|Nettobetrag
+Check the highlighted fields.|Verifica os campos assinalados.|Revisa los campos marcados.|Vérifiez les champs signalés.|Prüfe die markierten Felder.
+With VAT {0}: {1}|Com IVA {0}: {1}|Con IVA {0}: {1}|TVA {0} incluse : {1}|Mit MwSt. {0}: {1}
+VAT rate {0}%|Taxa de IVA {0}%|Tipo de IVA {0}%|Taux de TVA {0}%|MwSt.-Satz {0}%
+Room|Divisão|Habitación|Pièce|Raum
+VAT rate|Taxa de IVA|Tipo de IVA|Taux de TVA|MwSt.-Satz
+VAT on the invoice, if different|IVA na fatura, se diferente|IVA de la factura, si difiere|TVA de la facture, si différente|MwSt. laut Rechnung, falls abweichend
+Description|Descrição|Descripción|Description|Beschreibung
+Invoice|Fatura|Factura|Facture|Rechnung
+Attach photo or PDF|Anexar foto ou PDF|Adjuntar foto o PDF|Joindre une photo ou un PDF|Foto oder PDF anhängen
+Optional. Up to {0} each.|Opcional. Até {0} cada.|Opcional. Hasta {0} cada uno.|Facultatif. {0} max. chacun.|Optional. Je bis {0}.
+Supplier|Fornecedor|Proveedor|Fournisseur|Lieferant
+Fewer details|Menos detalhes|Menos detalles|Moins de détails|Weniger Details
+VAT, kind and material|IVA, tipo e material|IVA, tipo y material|TVA, type et matériau|MwSt., Art und Material
+Kind|Tipo de custo|Tipo de coste|Nature|Art
+Material|Material|Material|Matériau|Material
+Material name|Nome do material|Nombre del material|Nom du matériau|Materialname
+For a paper invoice, take a photo first, then attach it.|Para uma fatura em papel, tira primeiro uma foto e anexa-a.|Para una factura en papel, haz una foto y adjúntala.|Pour une facture papier, photographiez-la puis joignez-la.|Papierrechnung erst fotografieren, dann anhängen.
+Add another line|Adicionar outra linha|Añadir otra línea|Ajouter une ligne|Weitere Position
+Date: {0}|Data: {0}|Fecha: {0}|Date : {0}|Datum: {0}
+Change date|Mudar data|Cambiar fecha|Changer la date|Datum ändern
+Note|Nota|Nota|Note|Notiz
+ · add a note| · adicionar nota| · añadir nota| · ajouter une note| · Notiz hinzufügen
+Save expense|Guardar despesa|Guardar gasto|Enregistrer la dépense|Ausgabe speichern
+No room|Sem divisão|Sin habitación|Sans pièce|Ohne Raum
+This image cannot be displayed.|Não é possível mostrar esta imagem.|No se puede mostrar esta imagen.|Impossible d'afficher cette image.|Bild kann nicht angezeigt werden.
+Back (keeps a draft)|Voltar (guarda rascunho)|Volver (guarda borrador)|Retour (garde un brouillon)|Zurück (Entwurf bleibt)
+Remove line {0}|Remover linha {0}|Quitar línea {0}|Retirer la ligne {0}|Position {0} entfernen
+New material...|Novo material...|Nuevo material...|Nouveau matériau...|Neues Material...
+Remove {0}|Remover {0}|Quitar {0}|Retirer {0}|{0} entfernen
+Line {0}|Linha {0}|Línea {0}|Ligne {0}|Position {0}
+No material|Sem material|Sin material|Sans matériau|Ohne Material
+Material|Material|Material|Matériau|Material
+Labour|Mão de obra|Mano de obra|Main-d'œuvre|Arbeit
+Equipment|Equipamento|Equipamiento|Équipement|Ausstattung
+Licence|Licença|Licencia|Permis|Genehmigung
+Other|Outro|Otro|Autre|Sonstiges
+Light|Claro|Claro|Clair|Hell
+Dark|Escuro|Oscuro|Sombre|Dunkel
+Same as device|Igual ao dispositivo|Como el dispositivo|Comme l'appareil|Wie das Gerät
+{0} of {1}|{0} de {1}|{0} de {1}|{0} sur {1}|{0} von {1}
+{0} spent|{0} gastos|{0} gastados|{0} dépensés|{0} ausgegeben
+Invoice attached|Fatura anexada|Factura adjunta|Facture jointe|Rechnung angehängt
+No invoice|Sem fatura|Sin factura|Sans facture|Keine Rechnung
+{0} · VAT {1}|{0} · IVA {1}|{0} · IVA {1}|{0} · TVA {1}|{0} · MwSt. {1}
+Open {0}|Abrir {0}|Abrir {0}|Ouvrir {0}|{0} öffnen
+Total|Total|Total|Total|Summe
+Before VAT|Sem IVA|Sin IVA|HT|Netto
+VAT {0}|IVA {0}|IVA {0}|TVA {0}|MwSt. {0}
+No expenses yet. Use "Add expense" to record the first one.|Ainda não há despesas. Usa "Adicionar despesa" para registar a primeira.|Aún no hay gastos. Usa "Añadir gasto" para registrar el primero.|Aucune dépense. Utilisez « Ajouter une dépense » pour la première.|Noch keine Ausgaben. Nutze „Ausgabe hinzufügen“.
+No expenses in this room.|Sem despesas nesta divisão.|Sin gastos en esta habitación.|Aucune dépense dans cette pièce.|Keine Ausgaben in diesem Raum.
+Show all rooms|Ver todas as divisões|Ver todas las habitaciones|Voir toutes les pièces|Alle Räume anzeigen
+Totals on each card are for the whole invoice.|Os totais de cada cartão são da fatura inteira.|Los totales de cada tarjeta son de toda la factura.|Les totaux portent sur la facture entière.|Die Summen gelten für die ganze Rechnung.
+Close|Fechar|Cerrar|Fermer|Schließen
+All rooms|Todas as divisões|Todas las habitaciones|Toutes les pièces|Alle Räume
+Spent so far|Gasto até agora|Gastado hasta ahora|Dépensé à ce jour|Bisher ausgegeben
+Budget (VAT included)|Orçamento (com IVA)|Presupuesto (con IVA)|Budget (TTC)|Budget (inkl. MwSt.)
+Spent (VAT included)|Gasto (com IVA)|Gastado (con IVA)|Dépensé (TTC)|Ausgegeben (inkl. MwSt.)
+Variance|Diferença|Diferencia|Écart|Differenz
+VAT|IVA|IVA|TVA|MwSt.
+Spent before VAT|Gasto sem IVA|Gastado sin IVA|Dépensé HT|Ausgaben netto
+No supplier yet|Ainda sem fornecedor|Sin proveedor aún|Pas encore de fournisseur|Noch kein Lieferant
+Over budget by|Acima do orçamento em|Presupuesto superado en|Dépassement de|Budget überschritten um
+Left to spend|Disponível para gastar|Disponible para gastar|Reste à dépenser|Noch verfügbar
+Not set|Por definir|Sin definir|Non défini|Nicht gesetzt
+Draft: {0}, {1}|Rascunho: {0}, {1}|Borrador: {0}, {1}|Brouillon : {0}, {1}|Entwurf: {0}, {1}
+{0} has no budget|{0} não tem orçamento|{0} no tiene presupuesto|{0} n'a pas de budget|{0} hat kein Budget
+Set {0} budget|Definir orçamento de {0}|Definir presupuesto de {0}|Définir le budget de {0}|Budget für {0} festlegen
+Expenses without an invoice: {0}|Despesas sem fatura: {0}|Gastos sin factura: {0}|Dépenses sans facture : {0}|Ausgaben ohne Rechnung: {0}
+{0} (VAT {1})|{0} (IVA {1})|{0} (IVA {1})|{0} (TVA {1})|{0} (MwSt. {1})
+Unfinished|Por terminar|Pendiente|À terminer|Offen
+Setup: {0} of {1} done|Configuração: {0} de {1}|Configuración: {0} de {1}|Configuration : {0} sur {1}|Einrichtung: {0} von {1}
+Next: {0}.|A seguir: {0}.|Siguiente: {0}.|Ensuite : {0}.|Als Nächstes: {0}.
+Rooms over budget|Divisões acima do orçamento|Habitaciones sobre presupuesto|Pièces hors budget|Räume über Budget
+See rooms|Ver divisões|Ver habitaciones|Voir les pièces|Räume ansehen
+Resume|Retomar|Continuar|Reprendre|Fortsetzen
+Discard|Descartar|Descartar|Abandonner|Verwerfen
+Over by {0}|Excede em {0}|Excede en {0}|Dépasse de {0}|{0} darüber
+Totals by kind and material|Totais por tipo e material|Totales por tipo y material|Totaux par nature et matériau|Summen nach Art und Material
+By kind|Por tipo|Por tipo|Par nature|Nach Art
+By material|Por material|Por material|Par matériau|Nach Material
+Use a year between {0} and {1}.|Usa um ano entre {0} e {1}.|Usa un año entre {0} y {1}.|Année entre {0} et {1}.|Jahr zwischen {0} und {1}.
+Enter a number.|Escreve um número.|Escribe un número.|Saisissez un nombre.|Gib eine Zahl ein.
+Purchase and value|Compra e valor|Compra y valor|Achat et valeur|Kauf und Wert
+Type|Tipo|Tipo|Type|Typ
+Condition|Estado|Estado|État|Zustand
+Energy class|Classe energética|Clase energética|Classe énergie|Energieklasse
+About the house|Sobre a casa|Sobre la casa|À propos de la maison|Über das Haus
+Add fixed cost|Adicionar despesa fixa|Añadir gasto fijo|Ajouter une charge fixe|Fixkosten hinzufügen
+Energy certificate expired in {0}|Certificado energético expirou em {0}|Certificado energético caducado en {0}|Diagnostic énergétique expiré en {0}|Energieausweis {0} abgelaufen
+Energy certificate expires in {0}|Certificado energético expira em {0}|El certificado energético caduca en {0}|Diagnostic énergétique expire en {0}|Energieausweis läuft {0} ab
+ (valid until {0})| (válido até {0})| (válido hasta {0})| (valable jusqu'en {0})| (gültig bis {0})
+Add payment|Adicionar pagamento|Añadir pago|Ajouter un paiement|Zahlung hinzufügen
+Add comparable house|Adicionar casa comparável|Añadir casa comparable|Ajouter un bien comparable|Vergleichsobjekt hinzufügen
+Use year-month-day, for example 2026-12-31.|Usa ano-mês-dia, por exemplo 2026-12-31.|Usa año-mes-día, por ejemplo 2026-12-31.|Format année-mois-jour, ex. 2026-12-31.|Jahr-Monat-Tag, z. B. 2026-12-31.
+Purchase price|Preço de compra|Precio de compra|Prix d'achat|Kaufpreis
+Purchase costs (IMT, stamp duty, notary)|Custos de compra (IMT, selo, notário)|Gastos de compra (impuestos, notaría)|Frais d'achat (taxes, notaire)|Kaufnebenkosten (Steuern, Notar)
+Area in m²|Área em m²|Superficie en m²|Surface en m²|Fläche in m²
+Area's price per m² (for example from INE)|Preço por m² da zona (por exemplo do INE)|Precio por m² de la zona (p. ej. del INE)|Prix au m² du secteur (ex. INE)|Quadratmeterpreis der Gegend (z. B. INE)
+Your own value estimate (optional)|A tua estimativa do valor (opcional)|Tu estimación del valor (opcional)|Votre estimation (facultatif)|Eigene Wertschätzung (optional)
+Agency fee on sale, %|Comissão da imobiliária na venda, %|Comisión de agencia en la venta, %|Commission d'agence à la vente, %|Maklerprovision beim Verkauf, %
+Use 0 to 100.|Usa de 0 a 100.|Usa de 0 a 100.|De 0 à 100.|0 bis 100.
+Typology (for example T2)|Tipologia (por exemplo T2)|Tipología (p. ej. T2)|Typologie (ex. T2)|Typologie (z. B. T2)
+Year built|Ano de construção|Año de construcción|Année de construction|Baujahr
+Certificate year|Ano do certificado|Año del certificado|Année du diagnostic|Jahr des Ausweises
+Postal code (1234-567)|Código postal (1234-567)|Código postal (1234-567)|Code postal (1234-567)|Postleitzahl (1234-567)
+Street, number, floor|Rua, número, andar|Calle, número, piso|Rue, numéro, étage|Straße, Nummer, Etage
+Town or city|Localidade ou cidade|Localidad o ciudad|Ville|Ort
+Municipality|Concelho|Municipio|Commune|Gemeinde
+District|Distrito|Distrito|District|Distrikt
+Streets with this postal code|Ruas com este código postal|Calles con este código postal|Rues de ce code postal|Straßen mit dieser PLZ
+Last appraisal value|Valor da última avaliação|Valor de la última tasación|Dernière évaluation|Letzter Schätzwert
+Appraisal date (year-month-day)|Data da avaliação (ano-mês-dia)|Fecha de tasación (año-mes-día)|Date d'évaluation (année-mois-jour)|Datum der Schätzung (Jahr-Monat-Tag)
+What|O quê|Qué|Quoi|Was
+Amount|Valor|Importe|Montant|Betrag
+How often|Periodicidade|Periodicidad|Fréquence|Häufigkeit
+Note (insurer, policy number...)|Nota (seguradora, apólice...)|Nota (aseguradora, póliza...)|Note (assureur, police...)|Notiz (Versicherer, Policennr.)
+Age|Idade|Antigüedad|Âge|Alter
+Address|Morada|Dirección|Adresse|Adresse
+Edit details|Editar dados|Editar datos|Modifier les infos|Angaben bearbeiten
+What for (optional)|Para quê (opcional)|Concepto (opcional)|Objet (facultatif)|Zweck (optional)
+Date|Data|Fecha|Date|Datum
+Which house|Que casa|Qué casa|Quel bien|Welches Objekt
+Price|Preço|Precio|Prix|Preis
+It was sold at this price|Foi vendida por este preço|Se vendió a este precio|Vendu à ce prix|Zu diesem Preis verkauft
+Link (optional)|Ligação (opcional)|Enlace (opcional)|Lien (facultatif)|Link (optional)
+Where it is (optional)|Onde fica (opcional)|Dónde está (opcional)|Où il se trouve (facultatif)|Lage (optional)
+Enter a description.|Escreve uma descrição.|Escribe una descripción.|Saisissez une description.|Beschreibung eingeben.
+Paid|Pago|Pagado|Payé|Bezahlt
+Still to pay|Falta pagar|Falta pagar|Reste à payer|Noch zu zahlen
+Estimated value|Valor estimado|Valor estimado|Valeur estimée|Geschätzter Wert
+Estimated profit|Lucro estimado|Beneficio estimado|Bénéfice estimé|Geschätzter Gewinn
+Fixed costs per month|Despesas fixas por mês|Gastos fijos al mes|Charges fixes par mois|Fixkosten pro Monat
+See property|Ver imóvel|Ver inmueble|Voir le bien|Immobilie ansehen
+Purchase|Compra|Compra|Achat|Kauf
+Value and profit|Valorização e lucro|Valor y beneficio|Valeur et bénéfice|Wert und Gewinn
+Change since purchase|Diferença desde a compra|Cambio desde la compra|Variation depuis l'achat|Änderung seit Kauf
+Works spent|Gasto em obras|Gastado en obras|Travaux|Baukosten
+Total invested|Total investido|Total invertido|Total investi|Gesamtinvestition
+Agency fee|Comissão da imobiliária|Comisión de agencia|Commission d'agence|Maklerprovision
+Estimated profit if sold|Lucro estimado se venderes|Beneficio estimado si vendes|Bénéfice estimé en cas de vente|Geschätzter Gewinn bei Verkauf
+Before taxes on the sale (capital gains) and any loan costs.|Antes de impostos sobre a venda (mais-valias) e custos do crédito.|Antes de impuestos sobre la venta (plusvalías) y costes del préstamo.|Avant impôt sur la plus-value et frais de crédit.|Vor Steuern auf den Verkaufsgewinn und Kreditkosten.
+Edit figures|Editar valores|Editar cifras|Modifier les montants|Zahlen bearbeiten
+Comparable houses|Casas comparáveis|Casas comparables|Biens comparables|Vergleichsobjekte
+Add house|Adicionar casa|Añadir casa|Ajouter un bien|Objekt hinzufügen
+Fixed costs|Despesas fixas|Gastos fijos|Charges fixes|Fixkosten
+Per month|Por mês|Al mes|Par mois|Pro Monat
+Per year|Por ano|Al año|Par an|Pro Jahr
+Add cost|Adicionar despesa fixa|Añadir gasto|Ajouter une charge|Kosten hinzufügen
+Documents|Documentos|Documentos|Documents|Dokumente
+Upload PDF or photo|Enviar PDF ou foto|Subir PDF o foto|Envoyer un PDF ou une photo|PDF oder Foto hochladen
+Find by postal code|Procurar pelo código postal|Buscar por código postal|Chercher par code postal|Nach PLZ suchen
+{0} years|{0} anos|{0} años|{0} ans|{0} Jahre
+1 year|1 ano|1 año|1 an|1 Jahr
+Last appraisal|Última avaliação|Última tasación|Dernière évaluation|Letzte Schätzung
+Show on map|Ver no mapa|Ver en el mapa|Voir sur la carte|Auf Karte zeigen
+Set the price|Define o preço|Define el precio|Indiquez le prix|Preis festlegen
+From {0}.|Com base em: {0}.|A partir de: {0}.|D'après : {0}.|Grundlage: {0}.
+your estimate|a tua estimativa|tu estimación|votre estimation|deine Schätzung
+sold comparable houses|casas comparáveis vendidas|casas comparables vendidas|biens comparables vendus|verkaufte Vergleichsobjekte
+reference price per m²|preço de referência por m²|precio de referencia por m²|prix de référence au m²|Referenzpreis pro m²
+asking prices of comparable houses|preços pedidos por casas comparáveis|precios de oferta de casas comparables|prix demandés pour des biens comparables|Angebotspreise von Vergleichsobjekten
+Add the area and a comparable house, or your own estimate.|Indica a área e uma casa comparável, ou a tua estimativa.|Indica la superficie y una casa comparable, o tu estimación.|Ajoutez la surface et un bien comparable, ou votre estimation.|Fläche und Vergleichsobjekt oder eigene Schätzung angeben.
+Type of document|Tipo de documento|Tipo de documento|Type de document|Dokumentart
+Delete {0}|Apagar {0}|Eliminar {0}|Supprimer {0}|{0} löschen
+Record houses nearby that were sold or are for sale.|Regista casas perto que foram vendidas ou estão à venda.|Registra casas cercanas vendidas o en venta.|Notez les biens proches vendus ou à vendre.|Erfasse verkaufte oder angebotene Häuser in der Nähe.
+Keep the purchase contract, deed and floor plan here.|Guarda aqui o contrato, a escritura e a planta.|Guarda aquí el contrato, la escritura y el plano.|Gardez ici le contrat, l'acte et le plan.|Hier Vertrag, Urkunde und Grundriss ablegen.
+Delete this document?|Apagar este documento?|¿Eliminar este documento?|Supprimer ce document ?|Dieses Dokument löschen?
+Similar houses for sale|Casas semelhantes à venda|Casas similares en venta|Biens similaires à vendre|Ähnliche Häuser zum Verkauf
+Price range to look for|Intervalo de preço a procurar|Rango de precio a buscar|Fourchette de prix à chercher|Gesuchte Preisspanne
+Add the town or municipality in the house details first.|Indica primeiro a localidade ou o concelho nos dados da casa.|Indica primero la localidad o el municipio.|Indiquez d'abord la ville ou la commune.|Zuerst Ort oder Gemeinde angeben.
+Opens a search in your browser. Add the ones you find above.|Abre uma pesquisa no browser. Adiciona acima as que encontrares.|Abre una búsqueda en el navegador. Añade arriba las que encuentres.|Ouvre une recherche dans le navigateur. Ajoutez vos trouvailles ci-dessus.|Öffnet eine Suche im Browser. Funde oben eintragen.
+Show {0} on map|Ver {0} no mapa|Ver {0} en el mapa|Voir {0} sur la carte|{0} auf Karte zeigen
+Similar · |Semelhante · |Similar · |Similaire · |Ähnlich · 
+Sold|Vendida|Vendida|Vendu|Verkauft
+Asking|Pedido|En venta|Demandé|Angebot
+Apartment|Apartamento|Piso|Appartement|Wohnung
+Land|Terreno|Terreno|Terrain|Grundstück
+New|Nova|Nueva|Neuf|Neu
+Good|Bom estado|Buen estado|Bon état|Gut
+Needs work|A precisar de obras|Necesita reforma|Travaux à prévoir|Renovierungsbedürftig
+Being renovated|Em obras|En reforma|En rénovation|In Renovierung
+Ruin|Ruína|Ruina|Ruine|Ruine
+Condominium|Condomínio|Comunidad|Charges de copropriété|Hausgeld
+Home insurance|Seguro da casa|Seguro del hogar|Assurance habitation|Wohngebäudeversicherung
+Life insurance|Seguro de vida|Seguro de vida|Assurance vie|Lebensversicherung
+Mortgage|Crédito habitação|Hipoteca|Prêt immobilier|Hypothek
+Property tax (IMI)|IMI|Impuesto sobre inmuebles|Taxe foncière|Grundsteuer
+Water|Água|Agua|Eau|Wasser
+Electricity|Eletricidade|Electricidad|Électricité|Strom
+Gas|Gás|Gas|Gaz|Gas
+Internet and TV|Internet e TV|Internet y TV|Internet et TV|Internet und TV
+Monthly|Mensal|Mensual|Mensuel|Monatlich
+Quarterly|Trimestral|Trimestral|Trimestriel|Vierteljährlich
+Yearly|Anual|Anual|Annuel|Jährlich
+Purchase contract|Contrato de compra e venda|Contrato de compraventa|Contrat de vente|Kaufvertrag
+Deed|Escritura|Escritura|Acte notarié|Urkunde
+Floor plan|Planta|Plano|Plan|Grundriss
+Energy certificate|Certificado energético|Certificado energético|Diagnostic énergétique|Energieausweis
+Insurance policy|Apólice de seguro|Póliza de seguro|Police d'assurance|Versicherungspolice
+Other document|Outro documento|Otro documento|Autre document|Sonstiges Dokument
+Document|Documento|Documento|Document|Dokument
+No rooms yet. Add one to give it a budget.|Ainda não há divisões. Adiciona uma para lhe dar orçamento.|Aún no hay habitaciones. Añade una con presupuesto.|Aucune pièce. Ajoutez-en une avec un budget.|Noch keine Räume. Lege einen mit Budget an.
+Before VAT {0} · VAT {1}|Sem IVA {0} · IVA {1}|Sin IVA {0} · IVA {1}|HT {0} · TVA {1}|Netto {0} · MwSt. {1}
+See expenses|Ver despesas|Ver gastos|Voir les dépenses|Ausgaben ansehen
+Costs for the whole house, such as licences.|Custos da casa toda, como licenças.|Costes de toda la casa, como licencias.|Frais pour toute la maison, comme les permis.|Kosten fürs ganze Haus, z. B. Genehmigungen.
+Spent|Gasto|Gastado|Dépensé|Ausgegeben
+of which VAT|do qual IVA|del cual IVA|dont TVA|davon MwSt.
+Edit {0}|Editar {0}|Editar {0}|Modifier {0}|{0} bearbeiten
+Sign-in is not set up: SUPABASE_URL and SUPABASE_ANON_KEY are missing. See the client README.|O login não está configurado: faltam SUPABASE_URL e SUPABASE_ANON_KEY. Vê o README do cliente.|El acceso no está configurado: faltan SUPABASE_URL y SUPABASE_ANON_KEY. Consulta el README.|Connexion non configurée : SUPABASE_URL et SUPABASE_ANON_KEY manquent. Voir le README.|Anmeldung nicht eingerichtet: SUPABASE_URL und SUPABASE_ANON_KEY fehlen. Siehe README.
+Sign in|Entrar|Entrar|Se connecter|Anmelden
+Email|Email|Correo|E-mail|E-Mail
+Password|Palavra-passe|Contraseña|Mot de passe|Passwort
+Sign in to see your houses.|Inicia sessão para veres as tuas casas.|Inicia sesión para ver tus casas.|Connectez-vous pour voir vos maisons.|Melde dich an, um deine Häuser zu sehen.
+Try the demo|Experimentar a demo|Probar la demo|Essayer la démo|Demo testen
+Server address|Endereço do servidor|Dirección del servidor|Adresse du serveur|Serveradresse
+Enter your email and password.|Escreve o email e a palavra-passe.|Escribe tu correo y contraseña.|Saisissez e-mail et mot de passe.|E-Mail und Passwort eingeben.
+Appearance|Aspeto e língua|Apariencia e idioma|Apparence et langue|Darstellung und Sprache
+Map|Mapa|Mapa|Carte|Karte
+Add a postal code to the house or to a comparable house.|Junta um código postal à casa ou a uma casa comparável.|Añade un código postal a la casa o a una casa comparable.|Ajoutez un code postal à la maison ou à un bien comparable.|Ergänze eine PLZ beim Haus oder bei einem Vergleichsobjekt.
+Zoom out|Afastar|Alejar|Dézoomer|Verkleinern
+Zoom in|Aproximar|Acercar|Zoomer|Vergrößern
+Positions come from the postal code, so they are approximate.|As posições vêm do código postal, por isso são aproximadas.|Las posiciones salen del código postal: son aproximadas.|Positions d'après le code postal, donc approximatives.|Positionen stammen aus der PLZ und sind ungefähr.

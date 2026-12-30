@@ -13,6 +13,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
+from i18n import tr
 
 DEFAULT_API_URL = "http://127.0.0.1:8000"
 HERE = Path(__file__).resolve().parent
@@ -54,8 +55,8 @@ def check_api_url(url: str) -> str:
     if parts.scheme == "http" and host and _is_home_host(host):
         return url
     raise ConfigError(
-        "Enter the API address, for example http://192.168.1.10:8000. "
-        "Addresses outside your home network need https."
+        tr("Enter the API address, for example http://192.168.1.10:8000. "
+        "Addresses outside your home network need https.")
     )
 
 

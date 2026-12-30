@@ -118,6 +118,7 @@ class ComparableCreate(RequestModel):
     sold: bool = False
     seen_on: date
     link: Text = ""
+    location: str = Field("", max_length=300)
 
 
 class ComparableRead(ResponseModel):
@@ -128,6 +129,7 @@ class ComparableRead(ResponseModel):
     sold: bool
     seen_on: date
     link: str
+    location: str = ""
 
 
 class DocumentRead(ResponseModel):

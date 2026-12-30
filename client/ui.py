@@ -23,6 +23,7 @@ from screens.overview import overview
 from screens.property import property_view
 from screens.rooms import rooms
 from screens.sign_in import sign_in
+from i18n import tr
 
 # Key destinations first and last.
 DESTINATIONS = [
@@ -45,6 +46,8 @@ class BastionApp:
         self.room_filter = None
         self.form_screen: AddExpenseScreen | None = None
         self.document_kind = "contract"
+        self.map_step = 0
+        """Zoom steps the user added to the property map."""
         self.wide = self._is_wide(page.width)
         self.picker = ft.FilePicker(on_result=self._files_picked)
 
@@ -127,7 +130,7 @@ class BastionApp:
         if form.has_content():
             self.repo.save_draft(form)
             self.render()
-            self.notify("Draft saved. Resume it from the overview.")
+            self.notify(tr("Draft saved. Resume it from the overview."))
         else:
             self.repo.delete_draft(form.house_id, form.id)
             self.render()
@@ -140,7 +143,7 @@ class BastionApp:
             self.repo.save_draft(form)
             self.render()
 
-        self.notify("Draft discarded.", undo)
+        self.notify(tr("Draft discarded."), undo)
 
     def _files_picked(self, e: ft.FilePickerResultEvent) -> None:
         if self.form_screen and e.files:  # Empty when the user cancels.
@@ -157,7 +160,7 @@ class BastionApp:
                 return
             self.repo.add_document(self.house.id, self.document_kind, file)
         self.render()
-        self.notify("Document saved.")
+        self.notify(tr("Document saved."))
 
     def save(self, form: ExpenseForm, new) -> None:
         expense = self.repo.add_expense(form.house_id, new)
@@ -170,12 +173,12 @@ class BastionApp:
             self.repo.delete_expense(expense.house_id, expense.id)
             self.repo.save_draft(form)
             self.render()
-            self.notify("Expense removed and kept as a draft.")
+            self.notify(tr("Expense removed and kept as a draft."))
 
         try:
             message = saved_message(self.repo.summary(expense.house_id), expense)
         except RepositoryError:
-            message = "Expense saved."
+            message = tr("Expense saved.")
         self.notify(message, undo)
 
     def delete(self, expense) -> None:
@@ -189,7 +192,7 @@ class BastionApp:
                 self.repo.restore_expense(removed)
                 self.render()
 
-            self.notify("Expense deleted.", undo)
+            self.notify(tr("Expense deleted."), undo)
 
         self.attempt(remove)
 
@@ -211,7 +214,7 @@ class BastionApp:
         self.page.show_dialog(
             ft.SnackBar(
                 content=ft.Text(text),
-                action=ft.SnackBarAction(label="Undo", on_click=on_undo) if undo else None,
+                action=ft.SnackBarAction(label=tr("Undo"), on_click=on_undo) if undo else None,
                 # A snack bar with an action stays forever unless told otherwise.
                 persist=False,
                 duration=8000 if undo else 4000,
@@ -223,9 +226,9 @@ class BastionApp:
         self.page.pop_dialog()
 
     def _budget_dialog(self, heading: str, name: str, budget, save, delete=None) -> None:
-        name_field = ft.TextField(label="Name", value=name, autofocus=not name)
+        name_field = ft.TextField(label=tr("Name"), value=name, autofocus=not name)
         budget_field = ft.TextField(
-            label="Budget, VAT included (optional)",
+            label=tr("Budget, VAT included (optional)"),
             value=f"{budget:.2f}" if budget else "",
             prefix="€ ",
             keyboard_type=DECIMAL_KEYBOARD,
@@ -236,9 +239,9 @@ class BastionApp:
             text = budget_field.value.strip()
             amount = parse_amount(text or "0")
             if not name_field.value.strip():
-                name_field.error = "Enter a name."
+                name_field.error = tr("Enter a name.")
             if amount is None:
-                budget_field.error = "Enter an amount, for example 2500."
+                budget_field.error = tr("Enter an amount, for example 2500.")
             if name_field.error or budget_field.error:
                 return
             try:
@@ -248,14 +251,14 @@ class BastionApp:
                 return
             self.close_dialog()
             self.render()
-            self.notify("Saved.")
+            self.notify(tr("Saved."))
 
         actions: list[ft.Control] = [
-            ft.TextButton("Cancel", height=TOUCH, on_click=lambda e: self.close_dialog()),
-            ft.FilledButton("Save", height=TOUCH, on_click=submit),
+            ft.TextButton(tr("Cancel"), height=TOUCH, on_click=lambda e: self.close_dialog()),
+            ft.FilledButton(tr("Save"), height=TOUCH, on_click=submit),
         ]
         if delete:
-            actions.insert(0, ft.TextButton("Delete", height=TOUCH, on_click=lambda e: delete()))
+            actions.insert(0, ft.TextButton(tr("Delete"), height=TOUCH, on_click=lambda e: delete()))
         self.page.show_dialog(
             ft.AlertDialog(
                 title=ft.Text(heading),
@@ -273,19 +276,19 @@ class BastionApp:
             self.house = self.repo.add_house(name, budget)
             self.tab, self.room_filter = 0, None
 
-        self._budget_dialog("New house", "", 0, save)
+        self._budget_dialog(tr("New house"), "", 0, save)
 
     def edit_house(self, house) -> None:
         def save(name, budget):
             self.house = self.repo.update_house(house.id, name, budget)
 
-        self._budget_dialog("Edit house", house.name, house.budget, save)
+        self._budget_dialog(tr("Edit house"), house.name, house.budget, save)
 
     def edit_room(self, room) -> None:
         house_id = self.house.id
         if room is None:
             self._budget_dialog(
-                "New room", "", 0, lambda n, b: self.repo.add_room(house_id, n, b)
+                tr("New room"), "", 0, lambda n, b: self.repo.add_room(house_id, n, b)
             )
             return
 
@@ -296,11 +299,11 @@ class BastionApp:
             except RepositoryError as error:
                 self.page.show_dialog(
                     ft.AlertDialog(
-                        title=ft.Text("Room not deleted"),
+                        title=ft.Text(tr("Room not deleted")),
                         content=ft.Text(str(error)),
                         actions=[
                             ft.FilledButton(
-                                "OK", height=TOUCH, on_click=lambda e: self.close_dialog()
+                                tr("OK"), height=TOUCH, on_click=lambda e: self.close_dialog()
                             )
                         ],
                     )
@@ -312,10 +315,10 @@ class BastionApp:
                 self.repo.add_room(house_id, room.name, room.budget)
                 self.render()
 
-            self.notify(f"{room.name} deleted.", undo)
+            self.notify(tr('{0} deleted.', room.name), undo)
 
         self._budget_dialog(
-            "Edit room", room.name, room.budget,
+            tr("Edit room"), room.name, room.budget,
             lambda n, b: self.repo.update_room(house_id, room.id, n, b),
             delete,
         )
@@ -327,7 +330,7 @@ class BastionApp:
             spacing=S,
             controls=[
                 ft.Dropdown(
-                    label="House",
+                    label=tr("House"),
                     value=str(self.house.id),
                     expand=True,
                     options=[
@@ -337,7 +340,7 @@ class BastionApp:
                     on_select=lambda e: self.select_house(e.control.value),
                 ),
                 ft.IconButton(
-                    ft.Icons.ADD_HOME_OUTLINED, tooltip="New house", width=TOUCH, height=TOUCH,
+                    ft.Icons.ADD_HOME_OUTLINED, tooltip=tr("New house"), width=TOUCH, height=TOUCH,
                     on_click=lambda e: self.new_house(),
                 ),
                 self._menu(),
@@ -348,24 +351,24 @@ class BastionApp:
         """Appearance and, when signed in, the account actions."""
         account = [] if self.repo.is_demo else [
             ft.PopupMenuItem(
-                content="Reload", icon=ft.Icons.REFRESH, on_click=lambda e: self.reload()
+                content=tr("Reload"), icon=ft.Icons.REFRESH, on_click=lambda e: self.reload()
             ),
             ft.PopupMenuItem(
-                content="Sign out", icon=ft.Icons.LOGOUT, on_click=lambda e: self.sign_out()
+                content=tr("Sign out"), icon=ft.Icons.LOGOUT, on_click=lambda e: self.sign_out()
             ),
         ]
-        return appearance.menu(self.page, ft.Icons.MORE_VERT, "Menu", account)
+        return appearance.menu(self.page, ft.Icons.MORE_VERT, tr("Menu"), account, self.render)
 
     def _account_buttons(self) -> list[ft.Control]:
         if self.repo.is_demo:
             return []
         return [
             ft.IconButton(
-                ft.Icons.REFRESH, tooltip="Reload", width=TOUCH, height=TOUCH,
+                ft.Icons.REFRESH, tooltip=tr("Reload"), width=TOUCH, height=TOUCH,
                 on_click=lambda e: self.reload(),
             ),
             ft.IconButton(
-                ft.Icons.LOGOUT, tooltip="Sign out", width=TOUCH, height=TOUCH,
+                ft.Icons.LOGOUT, tooltip=tr("Sign out"), width=TOUCH, height=TOUCH,
                 on_click=lambda e: self.sign_out(),
             ),
         ]
@@ -381,10 +384,10 @@ class BastionApp:
                     ft.Icon(ft.Icons.SCIENCE_OUTLINED, size=18),
                     ft.Container(
                         expand=True,
-                        content=muted("Demo data. Changes are lost when the page reloads."),
+                        content=muted(tr("Demo data. Changes are lost when the page reloads.")),
                     ),
                     *(
-                        [ft.TextButton("Exit demo", on_click=lambda e: self.exit())]
+                        [ft.TextButton(tr("Exit demo"), on_click=lambda e: self.exit())]
                         if self.on_exit else []
                     ),
                 ],
@@ -414,7 +417,7 @@ class BastionApp:
         except RepositoryError as error:
             self._render_notice(
                 ft.Icons.CLOUD_OFF_OUTLINED, str(error),
-                secondary_button("Try again", lambda e: self.reload(), ft.Icons.REFRESH),
+                secondary_button(tr("Try again"), lambda e: self.reload(), ft.Icons.REFRESH),
             )
 
     def _render(self) -> None:
@@ -427,9 +430,9 @@ class BastionApp:
             )
             if self.house is None:
                 self._render_notice(
-                    ft.Icons.HOME_OUTLINED, "No houses yet. Create the first one.",
+                    ft.Icons.HOME_OUTLINED, tr("No houses yet. Create the first one."),
                     secondary_button(
-                        "New house", lambda e: self.new_house(), ft.Icons.ADD_HOME_OUTLINED
+                        tr("New house"), lambda e: self.new_house(), ft.Icons.ADD_HOME_OUTLINED
                     ),
                 )
                 return
@@ -477,7 +480,7 @@ class BastionApp:
                         label_type=ft.NavigationRailLabelType.ALL,
                         min_width=96,
                         destinations=[
-                            ft.NavigationRailDestination(icon=i, selected_icon=s, label=n)
+                            ft.NavigationRailDestination(icon=i, selected_icon=s, label=tr(n))
                             for n, i, s in DESTINATIONS
                         ],
                         on_change=lambda e: self.go(e.control.selected_index),
@@ -491,7 +494,7 @@ class BastionApp:
             page.navigation_bar = ft.NavigationBar(
                 selected_index=self.tab,
                 destinations=[
-                    ft.NavigationBarDestination(icon=i, selected_icon=s, label=n)
+                    ft.NavigationBarDestination(icon=i, selected_icon=s, label=tr(n))
                     for n, i, s in DESTINATIONS
                 ],
                 on_change=lambda e: self.go(e.control.selected_index),
@@ -499,7 +502,7 @@ class BastionApp:
         if not screen:
             # The label makes the one highlighted action explicit on every screen.
             page.floating_action_button = ft.FloatingActionButton(
-                content="Add expense", icon=ft.Icons.ADD,
+                content=tr("Add expense"), icon=ft.Icons.ADD,
                 on_click=lambda e: self.add_expense(),
             )
 
@@ -513,7 +516,6 @@ def build_page(page: ft.Page) -> None:
     page.dark_theme = theme()
     page.theme_mode = ft.ThemeMode.SYSTEM
     page.padding = 0
-    appearance.restore(page)
     # One app and repository per session: tabs do not share data or sign-ins.
     current: BastionApp | None = None
 
@@ -531,10 +533,14 @@ def build_page(page: ft.Page) -> None:
             config, message = Config(), str(error)
         page.navigation_bar = None
         page.floating_action_button = None
-        view = sign_in(page, config, message, open_app, lambda: open_app(demo_repository()))
+        view = sign_in(
+            page, config, message, open_app, lambda: open_app(demo_repository()),
+            lambda: show_sign_in(),
+        )
         page.controls = [ft.SafeArea(expand=True, content=view)]
         page.update()
 
     page.on_resize = lambda e: current.resized(e) if current else None
     bind_back_button(page, lambda: current)
     show_sign_in()
+    appearance.restore(page, lambda: current.render() if current else show_sign_in())

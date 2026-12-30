@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import PurePath
 from uuid import UUID
+from i18n import tr
 
 # File bytes travel in one websocket message, which the web server caps at 16 MiB.
 # Above that cap the session resets before this limit can be checked.
@@ -75,14 +76,13 @@ def make_attachment(name: str, size: int, data: bytes | None) -> Attachment:
     elif suffix in _PREVIEWABLE | _NOT_PREVIEWABLE:
         kind = Kind.IMAGE
     else:
-        raise AttachmentError("Unsupported file type. Choose a photo or a PDF.")
+        raise AttachmentError(tr("Unsupported file type. Choose a photo or a PDF."))
 
     if size <= 0:
-        raise AttachmentError("The file is empty.")
+        raise AttachmentError(tr("The file is empty."))
     if size > MAX_FILE_BYTES:
         raise AttachmentError(
-            f"The file is {format_size(size)}. "
-            f"The limit is {format_size(MAX_FILE_BYTES)}."
+            tr('The file is {0}. The limit is {1}.', format_size(size), format_size(MAX_FILE_BYTES))
         )
 
     preview = data if data and suffix in _PREVIEWABLE else None

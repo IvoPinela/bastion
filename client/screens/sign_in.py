@@ -11,6 +11,7 @@ from data.http import HttpRepository
 from data.repository import RepositoryError
 from screens import appearance
 from screens.common import M, S, TOUCH, muted, status_line, title
+from i18n import tr
 
 NOT_CONFIGURED = (
     "Sign-in is not set up: SUPABASE_URL and SUPABASE_ANON_KEY are missing. "
@@ -33,22 +34,23 @@ def sign_in(
     message: str,
     on_signed_in: Callable,
     on_demo: Callable,
+    on_language: Callable | None = None,
 ) -> ft.Control:
     email = ft.TextField(
-        label="Email",
+        label=tr("Email"),
         keyboard_type=ft.KeyboardType.EMAIL,
         autofill_hints=[ft.AutofillHint.EMAIL],
         autofocus=True,
     )
     password = ft.TextField(
-        label="Password",
+        label=tr("Password"),
         password=True,
         can_reveal_password=True,
         autofill_hints=[ft.AutofillHint.PASSWORD],
     )
     # In a browser the address is used by the computer serving the page, so
     # visitors do not get to choose it.
-    server = None if page.web else ft.TextField(label="Server address", value=config.api_url)
+    server = None if page.web else ft.TextField(label=tr("Server address"), value=config.api_url)
     error = status_line(ft.Icons.ERROR_OUTLINE, message, ft.Colors.ERROR)
     error.visible = bool(message)
     busy = ft.ProgressBar(visible=False)
@@ -63,7 +65,7 @@ def sign_in(
         address = config.api_url
         try:
             if not email.value.strip() or not password.value:
-                raise ConfigError("Enter your email and password.")
+                raise ConfigError(tr("Enter your email and password."))
             if server:
                 address = check_api_url(server.value)
         except ConfigError as problem:
@@ -86,22 +88,22 @@ def sign_in(
         on_signed_in(repo)
 
     password.on_submit = submit
-    button = ft.FilledButton("Sign in", height=TOUCH, on_click=submit)
+    button = ft.FilledButton(tr("Sign in"), height=TOUCH, on_click=submit)
     if not config.can_sign_in:
-        show(message or NOT_CONFIGURED)
+        show(message or tr(NOT_CONFIGURED))
         button.disabled = True
 
     header = ft.Row(
         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
         controls=[
             title("Bastion"),
-            appearance.menu(page, ft.Icons.BRIGHTNESS_6_OUTLINED, "Appearance"),
+            appearance.menu(page, ft.Icons.BRIGHTNESS_6_OUTLINED, tr("Appearance"), changed=on_language),
         ],
     )
-    controls: list[ft.Control] = [header, muted("Sign in to see your houses.")]
+    controls: list[ft.Control] = [header, muted(tr("Sign in to see your houses."))]
     controls += [email, password, *([server] if server else []), error, busy, button]
     controls.append(
-        ft.TextButton("Try the demo", height=TOUCH, on_click=lambda e: on_demo())
+        ft.TextButton(tr("Try the demo"), height=TOUCH, on_click=lambda e: on_demo())
     )
     scrolling = ft.Column(
         tight=True,

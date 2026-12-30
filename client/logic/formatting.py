@@ -3,6 +3,7 @@
 import re
 from datetime import date, timedelta
 from decimal import Decimal
+from i18n import tr
 
 _PLAIN = re.compile(r"\d+([.,]\d{1,2})?")
 _GROUPED_COMMA = re.compile(r"\d{1,3}(,\d{3})+(\.\d{1,2})?")
@@ -22,10 +23,10 @@ def rate(value: Decimal) -> str:
 def day(value: date, today: date | None = None) -> str:
     today = today or date.today()
     if value == today:
-        return "Today"
+        return tr("Today")
     if value == today - timedelta(days=1):
-        return "Yesterday"
-    return f"{value.day} {value:%b %Y}"
+        return tr("Yesterday")
+    return f"{value.day} {tr(value.strftime('%b'))} {value.year}"
 
 
 def parse_amount(text: str) -> Decimal | None:

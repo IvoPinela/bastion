@@ -11,6 +11,7 @@ import httpx
 
 from config import Config
 from data.repository import RepositoryError, SignedOutError
+from i18n import tr
 
 TIMEOUT = 15.0
 RENEW_MARGIN = 60  # seconds before expiry
@@ -44,13 +45,13 @@ class SupabaseAuth:
             return self._client.post(path, **kwargs)
         except httpx.HTTPError:
             raise RepositoryError(
-                "Cannot reach the sign-in service. Check the internet connection."
+                tr("Cannot reach the sign-in service. Check the internet connection.")
             ) from None
 
     def _token(self, grant: str, body: dict, refused: RepositoryError) -> Session:
         response = self._post("/token", params={"grant_type": grant}, json=body)
         if response.status_code == 429:
-            raise RepositoryError("Too many attempts. Wait a moment and try again.")
+            raise RepositoryError(tr("Too many attempts. Wait a moment and try again."))
         if response.status_code in (400, 401, 403, 422):
             raise refused
         try:
@@ -62,20 +63,20 @@ class SupabaseAuth:
                 time.time() + float(data["expires_in"]),
             )
         except (httpx.HTTPError, KeyError, TypeError, ValueError):
-            raise RepositoryError("The sign-in service had a problem. Try again.") from None
+            raise RepositoryError(tr("The sign-in service had a problem. Try again.")) from None
 
     def sign_in(self, email: str, password: str) -> Session:
         return self._token(
             "password",
             {"email": email, "password": password},
-            RepositoryError("Wrong email or password, or the account is not confirmed."),
+            RepositoryError(tr("Wrong email or password, or the account is not confirmed.")),
         )
 
     def refresh(self, session: Session) -> Session:
         return self._token(
             "refresh_token",
             {"refresh_token": session.refresh_token},
-            SignedOutError("Your session has ended. Sign in again."),
+            SignedOutError(tr("Your session has ended. Sign in again.")),
         )
 
     def sign_out(self, session: Session) -> None:

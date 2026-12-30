@@ -91,11 +91,13 @@ def test_postal_code_lookup(api, monkeypatch):
         return httpx.Response(
             200, request=httpx.Request("GET", "https://x"),
             json={"Localidade": "Lisboa", "Concelho": "Lisboa", "Distrito": "Lisboa",
-                  "partes": [{"Artéria": "Rua A"}, {"Artéria": "Rua A"}, {"Artéria": ""}]})
+                  "partes": [{"Artéria": "Rua A"}, {"Artéria": "Rua A"}, {"Artéria": ""}],
+                  "pontos": [{"coordenadas": [38.0, -9.0]}, {"coordenadas": [40.0, -9.0]}]})
 
     monkeypatch.setattr(postal, "fetch", fake)
     found = ok(api.get("/postal-codes/1000-001"))
     assert (found["city"], found["streets"], asked) == ("Lisboa", ["Rua A"], ["1000-001"])
+    assert (found["latitude"], found["longitude"]) == (39.0, -9.0)
     ok(api.get("/postal-codes/abc"), 422)
     del api.headers["Authorization"]
     ok(api.get("/postal-codes/1000-001"), 401)

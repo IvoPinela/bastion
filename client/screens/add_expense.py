@@ -13,6 +13,7 @@ from logic.insights import recent_suppliers
 from screens.common import (
     DECIMAL_KEYBOARD, M, S, TOUCH, card, heading, muted, secondary_button, status_line, title,
 )
+from i18n import tr
 
 _NEW = "new"
 _NONE = "none"
@@ -60,15 +61,15 @@ class AddExpenseScreen:
 
     def _update_totals(self) -> None:
         net, vat = totals(self.form)
-        self.total_text.value = f"Total {money(net + vat)}"
-        self.vat_text.value = f"Before VAT {money(net)} + VAT {money(vat)}"
+        self.total_text.value = tr('Total {0}', money(net + vat))
+        self.vat_text.value = tr('Before VAT {0} + VAT {1}', money(net), money(vat))
         for line, text in zip(self.form.lines, self.line_texts):
             values = line_values(line)
             if values:
                 net, vat_rate, vat = values
-                text.value = f"With VAT {rate(vat_rate)}: {money(net + vat)}"
+                text.value = tr('With VAT {0}: {1}', rate(vat_rate), money(net + vat))
             else:
-                text.value = f"VAT rate {line.rate or '?'}%"
+                text.value = tr('VAT rate {0}%', line.rate or '?')
         self.app.page.update()
 
     def _refresh(self) -> None:
@@ -157,7 +158,7 @@ class AddExpenseScreen:
     def _line_card(self, index: int, line: LineForm, rooms, materials) -> ft.Control:
         many = len(self.form.lines) > 1
         amount = self._field(
-            line, "amount", f"{index}.amount", "Amount before VAT", prefix="€ ",
+            line, "amount", f"{index}.amount", tr("Amount before VAT"), prefix="€ ",
             keyboard_type=DECIMAL_KEYBOARD, autofocus=index == 0 and not line.amount,
         )
 
@@ -165,11 +166,11 @@ class AddExpenseScreen:
             line.room_id = next((r.id for r in rooms if str(r.id) == e.control.value), None)
 
         room = ft.Dropdown(
-            label="Room",
+            label=tr("Room"),
             value=str(line.room_id) if line.room_id else _NONE,
             expanded_insets=ft.Padding.all(0),
             options=[ft.DropdownOption(key=str(r.id), text=r.name) for r in rooms]
-            + [ft.DropdownOption(key=_NONE, text="No room")],
+            + [ft.DropdownOption(key=_NONE, text=tr("No room"))],
             on_select=set_room,
         )
         line_text = muted("")
@@ -180,9 +181,9 @@ class AddExpenseScreen:
             controls.append(
                 ft.Row(
                     controls=[
-                        ft.Container(expand=True, content=heading(f"Line {index + 1}")),
+                        ft.Container(expand=True, content=heading(tr('Line {0}', index + 1))),
                         ft.IconButton(
-                            ft.Icons.DELETE_OUTLINE, tooltip=f"Remove line {index + 1}",
+                            ft.Icons.DELETE_OUTLINE, tooltip=tr('Remove line {0}', index + 1),
                             width=TOUCH, height=TOUCH,
                             on_click=lambda e: self._remove_line(index),
                         ),
@@ -192,7 +193,7 @@ class AddExpenseScreen:
         controls.append(amount)
         if index == 0:
             expenses = self.app.repo.list_expenses(self.form.house_id)
-            controls.append(self._field(self.form, "supplier", "supplier", "Supplier"))
+            controls.append(self._field(self.form, "supplier", "supplier", tr("Supplier")))
             recent = recent_suppliers(expenses)
             if recent:
                 controls.append(
@@ -213,7 +214,7 @@ class AddExpenseScreen:
         opened = index in self.open_lines
         controls.append(
             ft.TextButton(
-                "Fewer details" if opened else "VAT, kind and material",
+                tr("Fewer details") if opened else tr("VAT, kind and material"),
                 icon=ft.Icons.EXPAND_LESS if opened else ft.Icons.EXPAND_MORE,
                 height=TOUCH, on_click=lambda e: self._toggle(index),
             )
@@ -238,43 +239,43 @@ class AddExpenseScreen:
             material_value = str(line.material_id) if line.material_id else _NONE
         controls: list[ft.Control] = [
             self._field(
-                line, "rate", f"{index}.rate", "VAT rate", suffix="%",
+                line, "rate", f"{index}.rate", tr("VAT rate"), suffix="%",
                 keyboard_type=DECIMAL_KEYBOARD,
             ),
             self._field(
-                line, "vat", f"{index}.vat", "VAT on the invoice, if different", prefix="€ ",
+                line, "vat", f"{index}.vat", tr("VAT on the invoice, if different"), prefix="€ ",
                 keyboard_type=DECIMAL_KEYBOARD,
             ),
             ft.Dropdown(
-                label="Kind", value=line.kind.value, expanded_insets=ft.Padding.all(0),
+                label=tr("Kind"), value=line.kind.value, expanded_insets=ft.Padding.all(0),
                 options=[
-                    ft.DropdownOption(key=k.value, text=k.value.capitalize()) for k in LineKind
+                    ft.DropdownOption(key=k.value, text=tr(k.value.capitalize())) for k in LineKind
                 ],
                 on_select=set_kind,
             ),
             ft.Dropdown(
-                label="Material", value=material_value, expanded_insets=ft.Padding.all(0),
-                options=[ft.DropdownOption(key=_NONE, text="No material")]
+                label=tr("Material"), value=material_value, expanded_insets=ft.Padding.all(0),
+                options=[ft.DropdownOption(key=_NONE, text=tr("No material"))]
                 + [ft.DropdownOption(key=str(m.id), text=m.name) for m in materials]
-                + [ft.DropdownOption(key=_NEW, text="New material...")],
+                + [ft.DropdownOption(key=_NEW, text=tr("New material..."))],
                 on_select=set_material,
             ),
         ]
         if line.new_material is not None:
             controls.append(
-                self._field(line, "new_material", f"{index}.material", "Material name")
+                self._field(line, "new_material", f"{index}.material", tr("Material name"))
             )
-        controls.append(self._field(line, "description", f"{index}.description", "Description"))
+        controls.append(self._field(line, "description", f"{index}.description", tr("Description")))
         return controls
 
     def _invoice_card(self) -> ft.Control:
-        controls: list[ft.Control] = [heading("Invoice")]
+        controls: list[ft.Control] = [heading(tr("Invoice"))]
         for index, file in enumerate(self.form.attachments):
             if file.preview:
                 controls.append(
                     ft.Image(
                         src=file.preview, height=160, fit=ft.BoxFit.CONTAIN,
-                        error_content=muted("This image cannot be displayed."),
+                        error_content=muted(tr("This image cannot be displayed.")),
                     )
                 )
             controls.append(
@@ -282,7 +283,7 @@ class AddExpenseScreen:
                     controls=[
                         ft.Text(file.label, expand=True),
                         ft.IconButton(
-                            ft.Icons.CLOSE, tooltip=f"Remove {file.name}",
+                            ft.Icons.CLOSE, tooltip=tr('Remove {0}', file.name),
                             width=TOUCH, height=TOUCH,
                             on_click=lambda e, i=index: self._remove_file(i),
                         ),
@@ -295,7 +296,7 @@ class AddExpenseScreen:
             # PickFiles opens the dialog inside the click gesture, which some
             # mobile browsers require.
             ft.OutlinedButton(
-                "Attach photo or PDF", icon=ft.Icons.ATTACH_FILE, height=TOUCH,
+                tr("Attach photo or PDF"), icon=ft.Icons.ATTACH_FILE, height=TOUCH,
                 action=ft.PickFiles(
                     self.app.picker,
                     file_type=ft.FilePickerFileType.CUSTOM,
@@ -303,12 +304,12 @@ class AddExpenseScreen:
                     with_data=True,
                 ),
             ),
-            muted(f"Optional. Up to {format_size(MAX_FILE_BYTES)} each."),
+            muted(tr('Optional. Up to {0} each.', format_size(MAX_FILE_BYTES))),
         ]
         page = self.app.page
         if page.platform == ft.PagePlatform.ANDROID and not page.web:
             # The system file picker cannot take a photo.
-            controls.append(muted("For a paper invoice, take a photo first, then attach it."))
+            controls.append(muted(tr("For a paper invoice, take a photo first, then attach it.")))
         return card(*controls)
 
     def build(self) -> list[ft.Control]:
@@ -321,10 +322,10 @@ class AddExpenseScreen:
             ft.Row(
                 controls=[
                     ft.IconButton(
-                        ft.Icons.ARROW_BACK, tooltip="Back (keeps a draft)",
+                        ft.Icons.ARROW_BACK, tooltip=tr("Back (keeps a draft)"),
                         width=TOUCH, height=TOUCH, on_click=lambda e: self.app.leave_form(),
                     ),
-                    title("Add expense"),
+                    title(tr("Add expense")),
                 ]
             )
         ]
@@ -333,13 +334,13 @@ class AddExpenseScreen:
         ]
         if len(self.form.lines) < MAX_LINES:
             controls.append(
-                secondary_button("Add another line", lambda e: self._add_line(), ft.Icons.ADD)
+                secondary_button(tr("Add another line"), lambda e: self._add_line(), ft.Icons.ADD)
             )
         controls.append(self._invoice_card())
 
         more: list[ft.Control] = [
             ft.TextButton(
-                f"Date: {day(self.form.spent_on)}" + ("" if self.show_more else " · add a note"),
+                tr('Date: {0}', day(self.form.spent_on)) + ("" if self.show_more else tr(" · add a note")),
                 icon=ft.Icons.EXPAND_LESS if self.show_more else ft.Icons.EXPAND_MORE,
                 height=TOUCH, on_click=lambda e: self._toggle_more(),
             )
@@ -347,10 +348,10 @@ class AddExpenseScreen:
         if self.show_more:
             more += [
                 secondary_button(
-                    "Change date", lambda e: self._pick_date(), ft.Icons.CALENDAR_MONTH_OUTLINED
+                    tr("Change date"), lambda e: self._pick_date(), ft.Icons.CALENDAR_MONTH_OUTLINED
                 ),
                 self._field(
-                    self.form, "note", "note", "Note", multiline=True, min_lines=2, max_lines=5
+                    self.form, "note", "note", tr("Note"), multiline=True, min_lines=2, max_lines=5
                 ),
             ]
         controls.append(card(*more))
@@ -361,7 +362,7 @@ class AddExpenseScreen:
         """Total and save button, always visible."""
         # In the footer, not a snack bar, which would cover the save button.
         self.error_line = status_line(
-            ft.Icons.ERROR_OUTLINE, "Check the highlighted fields.", ft.Colors.ERROR
+            ft.Icons.ERROR_OUTLINE, tr("Check the highlighted fields."), ft.Colors.ERROR
         )
         self.error_line.visible = bool(self.errors)
         bar = ft.Row(
@@ -370,7 +371,7 @@ class AddExpenseScreen:
                     expand=True, tight=True, spacing=0,
                     controls=[self.total_text, self.vat_text],
                 ),
-                ft.FilledButton("Save expense", height=TOUCH, on_click=lambda e: self.save()),
+                ft.FilledButton(tr("Save expense"), height=TOUCH, on_click=lambda e: self.save()),
             ]
         )
         return ft.Container(

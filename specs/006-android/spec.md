@@ -36,12 +36,13 @@ Capturing inside the app needs the extra package `flet-camera==1.2.2` (not insta
    - a full-size camera photo against the 10 MB limit;
    - the date picker gives the chosen day.
 3. Camera capture, if attaching from the phone is not enough.
-4. Data. The APK currently has demo data that is lost when the app closes. When sign-in and the API are connected:
-   - the phone needs a backend address it can reach (`127.0.0.1` is the phone itself), over HTTPS;
-   - every new third-party import must be added to `client/pyproject.toml`, and packages with native code need Android wheels;
-   - `.env` is not packaged, so public settings need another way in; the `service_role` key must never be in the APK;
-   - the session must survive an app restart, stored privately;
-   - the back button must still work before sign-in (`bind_back_button` accepts `None` for the app).
+4. Data. Sign-in and the API are connected. For the phone:
+   - the PC must run the API on the home network
+     (`uvicorn app.main:app --app-dir backend --host 0.0.0.0`), on trusted Wi-Fi only:
+     it is plain HTTP;
+   - the session does not survive an app restart yet, so you sign in each time;
+   - check that the map tiles load (OpenStreetMap may refuse a generic client);
+   - the `service_role` key and the Gmail password must never be in the APK.
 5. A signing key of your own (see below) before the app holds data worth keeping.
 
 ## Downloads to approve before building
@@ -63,6 +64,9 @@ Total: roughly 4.5 to 6.5 GB, and about 15 GB of disk. Drive C: had 438 GB free.
 This computer already has Android Studio and an SDK in `%LOCALAPPDATA%\Android\Sdk` (platforms 36 and 37, build tools 35 and 36, platform tools; no NDK, CMake or command-line tools), which Flet should reuse. Flutter and `%USERPROFILE%\java` are absent.
 
 ## Build steps (PowerShell)
+
+`scripts\build-android.ps1` checks the requirements and downloads nothing;
+with `-Build` it writes `client\settings.env` and builds. The manual steps:
 
 ```powershell
 # 1. From the project root, with the virtual environment already set up

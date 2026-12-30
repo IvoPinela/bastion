@@ -7,6 +7,7 @@ import flet as ft
 from core.summary import HouseSummary
 from logic.formatting import money
 from logic.insights import budget_status
+from i18n import tr
 
 XS, S, M, L = 4, 8, 16, 24
 TOUCH = 48
@@ -90,9 +91,9 @@ def budget_bar(summary: HouseSummary) -> list[ft.Control]:
                 semantics_label=status.text,
             )
         )
-        controls.append(muted(f"{money(summary.spent.total)} of {money(summary.budget)}"))
+        controls.append(muted(tr('{0} of {1}', money(summary.spent.total), money(summary.budget))))
     else:
-        controls.append(muted(f"{money(summary.spent.total)} spent"))
+        controls.append(muted(tr('{0} spent', money(summary.spent.total))))
     controls.append(status_line(icon, status.text, color))
     return controls
 

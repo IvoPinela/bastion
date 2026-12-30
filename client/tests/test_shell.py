@@ -99,7 +99,7 @@ def test_without_settings_sign_in_is_disabled(monkeypatch):
 def test_appearance_menu_switches_the_theme():
     page = Page()
     menu = appearance.menu(page, ft.Icons.MORE_VERT, "Menu")
-    light, dark, system = menu.items
+    light, dark, system = menu.items[:3]
     assert system.checked and not dark.checked
     dark.on_click(None)
     assert page.theme_mode == ft.ThemeMode.DARK and dark.checked and not system.checked
@@ -132,3 +132,16 @@ def test_house_details_and_fixed_costs_are_shown():
     found = repo.property(app.house.id)
     assert str(found.monthly_costs()) == "112.00"
     assert found.profile.age(date(2026, 12, 31)) == 38
+
+
+def test_choosing_a_language_translates_the_screen(monkeypatch):
+    import i18n
+
+    monkeypatch.setattr(i18n, "_fallback", "en")
+    page = Page()
+    app = ui.BastionApp(page, demo_repository())
+    app.render()
+    assert "Left to spend" in shown(page)
+    i18n.set_language(page, "pt")
+    app.render()
+    assert "Disponível para gastar" in shown(page)

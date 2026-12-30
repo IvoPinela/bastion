@@ -67,7 +67,7 @@ The client is configured for `flet build apk`, but no APK has been built yet. Bu
 | `assets/`, `tools/` | Icon and splash images, and the script that draws them |
 | `tests/` | Tests for everything outside the screens |
 
-Bottom navigation is used below 720 px wide, a side rail from there up. The layout follows the system light or dark theme unless Light or Dark is chosen in the menu (or with the button on the sign-in screen); the choice is remembered on the device.
+Bottom navigation is used below 720 px wide, a side rail from there up. The layout follows the system light or dark theme unless Light or Dark is chosen in the menu (or with the button on the sign-in screen); the choice is remembered on the device. The same menu chooses English, Portuguese, Spanish, French or German; texts are in `i18n/catalog.txt`.
 
 ### Why `core/` is a copy
 

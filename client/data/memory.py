@@ -13,20 +13,21 @@ from data.models import Comparable, Document, Expense, FixedCost, House, Materia
 from data.models import NewLine, Payment, Profile, Property, Room
 from data.repository import RepositoryError
 from logic.forms import MAX_LINES, MAX_NAME, ExpenseForm
+from i18n import tr
 
 
 def _name(name: str) -> str:
     name = name.strip()
     if not name:
-        raise RepositoryError("Enter a name.")
+        raise RepositoryError(tr("Enter a name."))
     if len(name) > MAX_NAME:
-        raise RepositoryError(f"Use at most {MAX_NAME} characters.")
+        raise RepositoryError(tr('Use at most {0} characters.', MAX_NAME))
     return name
 
 
 def _budget(budget: Decimal) -> Decimal:
     if not 0 <= budget <= MAX_AMOUNT:
-        raise RepositoryError("Enter a budget of zero or more.")
+        raise RepositoryError(tr("Enter a budget of zero or more."))
     return budget
 
 
@@ -40,6 +41,8 @@ class InMemoryRepository:
         self._expenses: dict[UUID, Expense] = {}
         self._drafts: dict[UUID, ExpenseForm] = {}
         self._properties: dict[UUID, Property] = {}
+        self.places: dict[str, tuple[float, float]] = {}
+        """Postal code to position, for the demo and tests."""
 
     def refresh(self) -> None:
         """Nothing is cached."""
@@ -67,7 +70,7 @@ class InMemoryRepository:
         try:
             return self._houses[house_id]
         except KeyError:
-            raise RepositoryError("This house no longer exists.") from None
+            raise RepositoryError(tr("This house no longer exists.")) from None
 
     # Rooms
 
@@ -77,14 +80,14 @@ class InMemoryRepository:
     def _room(self, house_id: UUID, room_id: UUID) -> Room:
         room = self._rooms.get(room_id)
         if room is None or room.house_id != house_id:
-            raise RepositoryError("This room does not belong to the house.")
+            raise RepositoryError(tr("This room does not belong to the house."))
         return room
 
     def _unique_room(self, house_id: UUID, name: str, room_id: UUID | None = None) -> str:
         name = _name(name)
         for room in self.list_rooms(house_id):
             if room.id != room_id and room.name.casefold() == name.casefold():
-                raise RepositoryError("A room with this name already exists.")
+                raise RepositoryError(tr("A room with this name already exists."))
         return name
 
     def add_room(self, house_id: UUID, name: str, budget: Decimal) -> Room:
@@ -107,11 +110,10 @@ class InMemoryRepository:
             for expense in self.list_expenses(house_id)
         )
         if used:
-            raise RepositoryError(
-                f"{room.name} cannot be deleted because {used} "
-                f"expense{'s use' if used > 1 else ' uses'} it. "
-                "Delete those expenses first."
-            )
+            raise RepositoryError(tr(
+                "{0} cannot be deleted because expenses use it ({1}). Delete those expenses first.",
+                room.name, used,
+            ))
         del self._rooms[room_id]
 
     # Materials
@@ -144,7 +146,7 @@ class InMemoryRepository:
         if line.material_id is not None:
             material = self._materials.get(line.material_id)
             if material is None or material.house_id != house_id:
-                raise RepositoryError("This material does not belong to the house.")
+                raise RepositoryError(tr("This material does not belong to the house."))
         try:
             resolve_vat(line.net_amount, line.vat_rate, line.vat_amount)
         except ValueError as error:
@@ -154,7 +156,7 @@ class InMemoryRepository:
         self._house(house_id)
         supplier = _name(new.supplier)
         if not 1 <= len(new.lines) <= MAX_LINES:
-            raise RepositoryError(f"An expense has 1 to {MAX_LINES} lines.")
+            raise RepositoryError(tr('An expense has 1 to {0} lines.', MAX_LINES))
         # Check every line before creating anything.
         for line in new.lines:
             self._check_line(house_id, line)
@@ -184,7 +186,7 @@ class InMemoryRepository:
     def delete_expense(self, house_id: UUID, expense_id: UUID) -> Expense:
         expense = self._expenses.get(expense_id)
         if expense is None or expense.house_id != house_id:
-            raise RepositoryError("This expense no longer exists.")
+            raise RepositoryError(tr("This expense no longer exists."))
         return self._expenses.pop(expense_id)
 
     def restore_expense(self, expense: Expense) -> None:
@@ -241,7 +243,10 @@ class InMemoryRepository:
         self._change(house_id, costs=tuple(c for c in items if c.id != cost_id))
 
     def lookup_postal_code(self, code: str) -> dict:
-        raise RepositoryError("Postal code search needs a signed-in account.")
+        raise RepositoryError(tr("Postal code search needs a signed-in account."))
+
+    def locate(self, code: str) -> tuple[float, float] | None:
+        return self.places.get(code)
 
     def save_finance(self, house_id: UUID, finance: Finance) -> None:
         self._change(house_id, finance=finance)

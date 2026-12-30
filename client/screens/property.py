@@ -14,10 +14,13 @@ from data.models import (
 )
 from data.repository import RepositoryError
 from logic.formatting import day, money, parse_amount
+from logic.search import is_similar, map_url, price_range, searches
+from screens.house_map import map_card
 from screens.common import (
     DECIMAL_KEYBOARD, M, S, TOUCH, card, grid, heading, muted, pair, secondary_button,
     status_line, title,
 )
+from i18n import tr
 
 _MONEY = {"prefix": "€ ", "keyboard_type": DECIMAL_KEYBOARD}
 
@@ -40,7 +43,7 @@ def _form(app, heading_text: str, fields: list[ft.Control], submit) -> None:
             return
         app.close_dialog()
         app.render()
-        app.notify("Saved.")
+        app.notify(tr("Saved."))
 
     app.page.show_dialog(
         ft.AlertDialog(
@@ -51,8 +54,8 @@ def _form(app, heading_text: str, fields: list[ft.Control], submit) -> None:
                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
             ),
             actions=[
-                ft.TextButton("Cancel", height=TOUCH, on_click=lambda e: app.close_dialog()),
-                ft.FilledButton("Save", height=TOUCH, on_click=save),
+                ft.TextButton(tr("Cancel"), height=TOUCH, on_click=lambda e: app.close_dialog()),
+                ft.FilledButton(tr("Save"), height=TOUCH, on_click=save),
             ],
         )
     )
@@ -62,7 +65,7 @@ def _number(field: ft.TextField, required: bool = False) -> Decimal | None:
     text = (field.value or "").strip()
     amount = parse_amount(text or "0")
     bad = amount is None or amount < 0 or (required and not amount)
-    field.error = "Enter a number." if bad else None
+    field.error = tr("Enter a number.") if bad else None
     return None if bad else amount
 
 
@@ -70,7 +73,7 @@ def _date(field: ft.TextField) -> date | None:
     try:
         value = date.fromisoformat(field.value.strip())
     except ValueError:
-        field.error = "Use year-month-day, for example 2026-12-31."
+        field.error = tr("Use year-month-day, for example 2026-12-31.")
         return None
     field.error = None
     return value
@@ -80,12 +83,12 @@ def edit_figures(app) -> None:
     house_id = app.house.id
     finance = app.repo.property(house_id).finance
     labels = {
-        "purchase_price": ("Purchase price", _MONEY),
-        "purchase_costs": ("Purchase costs (IMT, stamp duty, notary)", _MONEY),
-        "area_m2": ("Area in m²", {"keyboard_type": DECIMAL_KEYBOARD}),
-        "reference_price_m2": ("Area's price per m² (for example from INE)", _MONEY),
-        "estimated_value": ("Your own value estimate (optional)", _MONEY),
-        "sale_fee_rate": ("Agency fee on sale, %", {"keyboard_type": DECIMAL_KEYBOARD}),
+        "purchase_price": (tr("Purchase price"), _MONEY),
+        "purchase_costs": (tr("Purchase costs (IMT, stamp duty, notary)"), _MONEY),
+        "area_m2": (tr("Area in m²"), {"keyboard_type": DECIMAL_KEYBOARD}),
+        "reference_price_m2": (tr("Area's price per m² (for example from INE)"), _MONEY),
+        "estimated_value": (tr("Your own value estimate (optional)"), _MONEY),
+        "sale_fee_rate": (tr("Agency fee on sale, %"), {"keyboard_type": DECIMAL_KEYBOARD}),
     }
     fields = {
         name: ft.TextField(
@@ -100,22 +103,22 @@ def edit_figures(app) -> None:
         values = {name: _number(field) for name, field in fields.items()}
         fee = values["sale_fee_rate"]
         if fee is not None and fee > 100:
-            fields["sale_fee_rate"].error = "Use 0 to 100."
+            fields["sale_fee_rate"].error = tr("Use 0 to 100.")
             return False
         if any(value is None for value in values.values()):
             return False
         app.repo.save_finance(house_id, replace(finance, **values))
         return True
 
-    _form(app, "Purchase and value", list(fields.values()), submit)
+    _form(app, tr("Purchase and value"), list(fields.values()), submit)
 
 
 def _choice(label: str, value: str, options: dict[str, str]) -> ft.Dropdown:
     return ft.Dropdown(
         label=label,
         value=value or "",
-        options=[ft.DropdownOption(key="", text="Not set")]
-        + [ft.DropdownOption(key=k, text=t) for k, t in options.items()],
+        options=[ft.DropdownOption(key="", text=tr("Not set"))]
+        + [ft.DropdownOption(key=k, text=tr(t)) for k, t in options.items()],
     )
 
 
@@ -128,7 +131,7 @@ def _year(field: ft.TextField, first: int, last: int) -> int | None:
     if text.isdigit() and first <= int(text) <= last:
         field.error = None
         return int(text)
-    field.error = f"Use a year between {first} and {last}."
+    field.error = tr('Use a year between {0} and {1}.', first, last)
     return None
 
 
@@ -137,30 +140,30 @@ def edit_profile(app) -> None:
     profile = app.repo.property(house_id).profile
     this_year = date.today().year
 
-    kind = _choice("Type", profile.property_type, PROPERTY_TYPES)
-    typology = ft.TextField(label="Typology (for example T2)", value=profile.typology)
+    kind = _choice(tr("Type"), profile.property_type, PROPERTY_TYPES)
+    typology = ft.TextField(label=tr("Typology (for example T2)"), value=profile.typology)
     built = ft.TextField(
-        label="Year built", value=str(profile.build_year or ""),
+        label=tr("Year built"), value=str(profile.build_year or ""),
         keyboard_type=ft.KeyboardType.NUMBER,
     )
-    condition = _choice("Condition", profile.condition, CONDITIONS)
-    energy = _choice("Energy class", profile.energy_class, {c: c for c in ENERGY_CLASSES})
+    condition = _choice(tr("Condition"), profile.condition, CONDITIONS)
+    energy = _choice(tr("Energy class"), profile.energy_class, {c: c for c in ENERGY_CLASSES})
     certified = ft.TextField(
-        label="Certificate year", value=str(profile.energy_year or ""),
+        label=tr("Certificate year"), value=str(profile.energy_year or ""),
         keyboard_type=ft.KeyboardType.NUMBER,
     )
-    postal = ft.TextField(label="Postal code (1234-567)", value=profile.postal_code)
-    address = ft.TextField(label="Street, number, floor", value=profile.address, max_length=300)
-    city = ft.TextField(label="Town or city", value=profile.city)
-    municipality = ft.TextField(label="Municipality", value=profile.municipality)
-    district = ft.TextField(label="District", value=profile.district)
-    streets = ft.Dropdown(label="Streets with this postal code", visible=False)
+    postal = ft.TextField(label=tr("Postal code (1234-567)"), value=profile.postal_code)
+    address = ft.TextField(label=tr("Street, number, floor"), value=profile.address, max_length=300)
+    city = ft.TextField(label=tr("Town or city"), value=profile.city)
+    municipality = ft.TextField(label=tr("Municipality"), value=profile.municipality)
+    district = ft.TextField(label=tr("District"), value=profile.district)
+    streets = ft.Dropdown(label=tr("Streets with this postal code"), visible=False)
     appraisal = ft.TextField(
-        label="Last appraisal value",
+        label=tr("Last appraisal value"),
         value=f"{profile.appraisal_value:.2f}" if profile.appraisal_value else "", **_MONEY,
     )
     appraised = ft.TextField(
-        label="Appraisal date (year-month-day)",
+        label=tr("Appraisal date (year-month-day)"),
         value=profile.appraisal_date.isoformat() if profile.appraisal_date else "",
     )
 
@@ -193,7 +196,7 @@ def edit_profile(app) -> None:
         valid_code = not code or (
             len(code) == 8 and code[4] == "-" and (code[:4] + code[5:]).isdigit()
         )
-        postal.error = None if valid_code else "Use the form 1234-567."
+        postal.error = None if valid_code else tr("Use the form 1234-567.")
         if None in (year, issued, value) or not valid_code or (appraised.value.strip() and not when):
             return False
         app.repo.save_profile(house_id, replace(
@@ -206,9 +209,9 @@ def edit_profile(app) -> None:
         ))
         return True
 
-    _form(app, "About the house", [
+    _form(app, tr("About the house"), [
         kind, typology, built, condition, energy, certified, postal,
-        secondary_button("Find by postal code", search, ft.Icons.SEARCH),
+        secondary_button(tr("Find by postal code"), search, ft.Icons.SEARCH),
         streets, address, city, municipality, district, appraisal, appraised,
     ], submit)
 
@@ -216,15 +219,15 @@ def edit_profile(app) -> None:
 def add_cost(app) -> None:
     house_id = app.house.id
     kind = ft.Dropdown(
-        label="What", value="condominium",
-        options=[ft.DropdownOption(key=k, text=t) for k, t in COST_KINDS.items()],
+        label=tr("What"), value="condominium",
+        options=[ft.DropdownOption(key=k, text=tr(t)) for k, t in COST_KINDS.items()],
     )
-    amount = ft.TextField(label="Amount", **_MONEY)
+    amount = ft.TextField(label=tr("Amount"), **_MONEY)
     how_often = ft.Dropdown(
-        label="How often", value="monthly",
-        options=[ft.DropdownOption(key=k, text=t) for k, (t, _) in FREQUENCIES.items()],
+        label=tr("How often"), value="monthly",
+        options=[ft.DropdownOption(key=k, text=tr(t)) for k, (t, _) in FREQUENCIES.items()],
     )
-    note = ft.TextField(label="Note (insurer, policy number...)", max_length=200)
+    note = ft.TextField(label=tr("Note (insurer, policy number...)"), max_length=200)
 
     def submit():
         value = _number(amount, required=True)
@@ -235,7 +238,7 @@ def add_cost(app) -> None:
         )
         return True
 
-    _form(app, "Add fixed cost", [kind, amount, how_often, note], submit)
+    _form(app, tr("Add fixed cost"), [kind, amount, how_often, note], submit)
 
 
 def certificate_notice(profile) -> ft.Control | None:
@@ -243,15 +246,16 @@ def certificate_notice(profile) -> ft.Control | None:
     until = profile.certificate_until()
     if until is None or until > date.today().year + 1:
         return None
-    word = "expired" if until < date.today().year else "expires"
-    return status_line(
-        ft.Icons.WARNING_AMBER, f"Energy certificate {word} in {until}", ft.Colors.ERROR
+    text = (
+        tr("Energy certificate expired in {0}", until) if until < date.today().year
+        else tr("Energy certificate expires in {0}", until)
     )
+    return status_line(ft.Icons.WARNING_AMBER, text, ft.Colors.ERROR)
 
 
 def _profile_card(app, profile) -> ft.Control:
     kind = " ".join(
-        filter(None, [PROPERTY_TYPES.get(profile.property_type, ""), profile.typology])
+        filter(None, [tr(PROPERTY_TYPES.get(profile.property_type, "")), profile.typology])
     )
     age = profile.age(date.today())
     place = ", ".join(filter(None, [
@@ -260,42 +264,42 @@ def _profile_card(app, profile) -> ft.Control:
     ]))
     energy = profile.energy_class or "-"
     if profile.certificate_until():
-        energy += f" (valid until {profile.certificate_until()})"
+        energy += tr(' (valid until {0})', profile.certificate_until())
     rows: list[ft.Control] = [
-        heading("About the house"),
-        pair("Type", kind or "-"),
-        pair("Year built", str(profile.build_year or "-")),
-        pair("Age", "-" if age is None else f"{age} year{'' if age == 1 else 's'}"),
-        pair("Condition", CONDITIONS.get(profile.condition, "-")),
-        pair("Energy class", energy),
-        muted("Address"),
+        heading(tr("About the house")),
+        pair(tr("Type"), kind or "-"),
+        pair(tr("Year built"), str(profile.build_year or "-")),
+        pair(tr("Age"), "-" if age is None else tr("1 year") if age == 1 else tr("{0} years", age)),
+        pair(tr("Condition"), tr(CONDITIONS.get(profile.condition, "-"))),
+        pair(tr("Energy class"), energy),
+        muted(tr("Address")),
         ft.Text(place or "-"),
-        pair("Municipality", profile.municipality or "-"),
-        pair("District", profile.district or "-"),
+        pair(tr("Municipality"), profile.municipality or "-"),
+        pair(tr("District"), profile.district or "-"),
     ]
     if profile.appraisal_value:
         when = f" ({day(profile.appraisal_date)})" if profile.appraisal_date else ""
-        rows.append(pair("Last appraisal", money(profile.appraisal_value) + when))
+        rows.append(pair(tr("Last appraisal"), money(profile.appraisal_value) + when))
     notice = certificate_notice(profile)
     if notice:
         rows.append(notice)
     if place:
         query = urlencode({"query": f"{place}, {profile.municipality}".strip(", ")})
         rows.append(secondary_button(
-            "Show on map", None, ft.Icons.MAP_OUTLINED,
+            tr("Show on map"), None, ft.Icons.MAP_OUTLINED,
             url=f"https://www.openstreetmap.org/search?{query}",
         ))
     rows.append(
-        secondary_button("Edit details", lambda e: edit_profile(app), ft.Icons.EDIT_OUTLINED)
+        secondary_button(tr("Edit details"), lambda e: edit_profile(app), ft.Icons.EDIT_OUTLINED)
     )
     return card(*rows)
 
 
 def add_payment(app) -> None:
     house_id = app.house.id
-    amount = ft.TextField(label="Amount", autofocus=True, **_MONEY)
-    what = ft.TextField(label="What for (optional)", max_length=200)
-    when = ft.TextField(label="Date", value=date.today().isoformat())
+    amount = ft.TextField(label=tr("Amount"), autofocus=True, **_MONEY)
+    what = ft.TextField(label=tr("What for (optional)"), max_length=200)
+    when = ft.TextField(label=tr("Date"), value=date.today().isoformat())
 
     def submit():
         value, paid_on = _number(amount, required=True), _date(when)
@@ -304,33 +308,34 @@ def add_payment(app) -> None:
         app.repo.add_payment(house_id, Payment(None, paid_on, what.value.strip(), value))
         return True
 
-    _form(app, "Add payment", [amount, what, when], submit)
+    _form(app, tr("Add payment"), [amount, what, when], submit)
 
 
 def add_comparable(app) -> None:
     house_id = app.house.id
-    what = ft.TextField(label="Which house", autofocus=True, max_length=200)
-    price = ft.TextField(label="Price", **_MONEY)
-    area = ft.TextField(label="Area in m²", keyboard_type=DECIMAL_KEYBOARD)
-    sold = ft.Checkbox(label="It was sold at this price", value=False)
-    link = ft.TextField(label="Link (optional)")
+    what = ft.TextField(label=tr("Which house"), autofocus=True, max_length=200)
+    price = ft.TextField(label=tr("Price"), **_MONEY)
+    area = ft.TextField(label=tr("Area in m²"), keyboard_type=DECIMAL_KEYBOARD)
+    sold = ft.Checkbox(label=tr("It was sold at this price"), value=False)
+    link = ft.TextField(label=tr("Link (optional)"))
+    where = ft.TextField(label=tr("Where it is (optional)"), max_length=300)
 
     def submit():
         cost, size = _number(price, required=True), _number(area, required=True)
-        what.error = None if what.value.strip() else "Enter a description."
+        what.error = None if what.value.strip() else tr("Enter a description.")
         if cost is None or size is None or what.error:
             return False
         app.repo.add_comparable(
             house_id,
             Comparable(None, what.value.strip(), cost, size, bool(sold.value), date.today(),
-                       link.value.strip()),
+                       link.value.strip(), where.value.strip()),
         )
         return True
 
-    _form(app, "Add comparable house", [what, price, area, sold, link], submit)
+    _form(app, tr("Add comparable house"), [what, price, area, sold, where, link], submit)
 
 
-def _removable(app, text: str, detail: str, remove, restore=None) -> ft.Control:
+def _removable(app, text: str, detail: str, remove, restore=None, extra=()) -> ft.Control:
     def delete(e):
         def act():
             remove()
@@ -340,15 +345,16 @@ def _removable(app, text: str, detail: str, remove, restore=None) -> ft.Control:
                 restore()
                 app.render()
 
-            app.notify(f"{text} deleted.", undo if restore else None)
+            app.notify(tr('{0} deleted.', text), undo if restore else None)
 
         app.attempt(act)
 
     return ft.Row(
         controls=[
             ft.Column(expand=True, spacing=0, controls=[ft.Text(text), muted(detail)]),
+            *extra,
             ft.IconButton(
-                ft.Icons.DELETE_OUTLINE, tooltip=f"Delete {text}", width=TOUCH, height=TOUCH,
+                ft.Icons.DELETE_OUTLINE, tooltip=tr('Delete {0}', text), width=TOUCH, height=TOUCH,
                 on_click=delete,
             ),
         ]
@@ -361,21 +367,54 @@ def _paid_bar(price: Decimal, paid: Decimal) -> list[ft.Control]:
     return [ft.ProgressBar(value=float(min(paid / price, 1)), bar_height=8, border_radius=4)]
 
 
+def _comparable_links(c) -> list[ft.Control]:
+    buttons = []
+    if c.location:
+        buttons.append(ft.IconButton(
+            ft.Icons.MAP_OUTLINED, tooltip=tr('Show {0} on map', c.description),
+            width=TOUCH, height=TOUCH, url=map_url(c.location),
+        ))
+    if c.link.startswith("https://"):
+        buttons.append(ft.IconButton(
+            ft.Icons.OPEN_IN_NEW, tooltip=tr('Open {0}', c.description),
+            width=TOUCH, height=TOUCH, url=c.link,
+        ))
+    return buttons
+
+
+def _search_card(profile, value: Decimal | None) -> ft.Control:
+    place = profile.municipality or profile.city
+    links = searches(profile.property_type, profile.typology, place)
+    rows: list[ft.Control] = [heading(tr("Similar houses for sale"))]
+    if value:
+        low, high = price_range(value)
+        rows.append(pair(tr("Price range to look for"), f"{money(low)} - {money(high)}"))
+    if not links:
+        rows.append(muted(tr("Add the town or municipality in the house details first.")))
+    else:
+        rows.append(muted(tr("Opens a search in your browser. Add the ones you find above.")))
+        rows.append(ft.Row(
+            wrap=True, spacing=S, run_spacing=S,
+            controls=[secondary_button(label, None, url=url) for label, url in links],
+        ))
+    return card(*rows)
+
+
 def purchase_card(app, works: Decimal) -> ft.Control:
     """The overview's widget: paid, still to pay, value and profit."""
     found = app.repo.property(app.house.id)
     result = found.valuation(works)
     price = found.finance.purchase_price
     return card(
-        heading("Purchase and value"),
+        heading(tr("Purchase and value")),
         *_paid_bar(price, result.paid),
-        pair("Paid", money(result.paid)),
-        pair("Still to pay", money(result.remaining) if price else "Set the price"),
-        pair("Estimated value", _or_unknown(result.value)),
-        pair("Estimated profit", _or_unknown(result.profit)),
-        pair("Fixed costs per month", money(found.monthly_costs())),
+        pair(tr("Paid"), money(result.paid)),
+        pair(tr("Still to pay"), money(result.remaining) if price else tr("Set the price")),
+        pair(tr("Estimated value"), _or_unknown(result.value)),
+        pair(tr("Estimated profit"), _or_unknown(result.profit)),
+        pair(tr("Fixed costs per month"), money(found.monthly_costs())),
         *filter(None, [certificate_notice(found.profile)]),
-        secondary_button("See property", lambda e: app.go(3), ft.Icons.REAL_ESTATE_AGENT_OUTLINED),
+        secondary_button(tr("See property"), lambda e: app.go(3), ft.Icons.REAL_ESTATE_AGENT_OUTLINED),
     )
 
 
@@ -387,15 +426,15 @@ def property_view(app) -> list[ft.Control]:
     result = found.valuation(works)
 
     purchase = card(
-        heading("Purchase"),
-        muted("Still to pay"),
+        heading(tr("Purchase")),
+        muted(tr("Still to pay")),
         ft.Text(
-            money(result.remaining) if finance.purchase_price else "Set the price",
+            money(result.remaining) if finance.purchase_price else tr("Set the price"),
             size=30, weight=ft.FontWeight.W_700,
         ),
         *_paid_bar(finance.purchase_price, result.paid),
-        pair("Purchase price", money(finance.purchase_price) if finance.purchase_price else "-"),
-        pair("Paid", money(result.paid)),
+        pair(tr("Purchase price"), money(finance.purchase_price) if finance.purchase_price else "-"),
+        pair(tr("Paid"), money(result.paid)),
         *[
             _removable(
                 app, money(p.amount), f"{day(p.paid_on)} {p.description}".strip(),
@@ -404,66 +443,69 @@ def property_view(app) -> list[ft.Control]:
             )
             for p in found.payments
         ],
-        secondary_button("Add payment", lambda e: add_payment(app), ft.Icons.PAYMENTS_OUTLINED),
+        secondary_button(tr("Add payment"), lambda e: add_payment(app), ft.Icons.PAYMENTS_OUTLINED),
     )
 
     value = card(
-        heading("Value and profit"),
-        muted("Estimated value"),
+        heading(tr("Value and profit")),
+        muted(tr("Estimated value")),
         ft.Text(_or_unknown(result.value), size=30, weight=ft.FontWeight.W_700),
         muted(
-            f"From {result.source}." if result.source
-            else "Add the area and a comparable house, or your own estimate."
+            tr("From {0}.", tr(result.source)) if result.source
+            else tr("Add the area and a comparable house, or your own estimate.")
         ),
-        pair("Change since purchase", _or_unknown(result.appreciation)),
-        pair("Works spent", money(works)),
-        pair("Total invested", money(result.invested)),
-        pair("Agency fee", _or_unknown(result.sale_fee)),
+        pair(tr("Change since purchase"), _or_unknown(result.appreciation)),
+        pair(tr("Works spent"), money(works)),
+        pair(tr("Total invested"), money(result.invested)),
+        pair(tr("Agency fee"), _or_unknown(result.sale_fee)),
         ft.Divider(height=1),
-        pair("Estimated profit if sold", _or_unknown(result.profit)),
-        muted("Before taxes on the sale (capital gains) and any loan costs."),
-        secondary_button("Edit figures", lambda e: edit_figures(app), ft.Icons.EDIT_OUTLINED),
+        pair(tr("Estimated profit if sold"), _or_unknown(result.profit)),
+        muted(tr("Before taxes on the sale (capital gains) and any loan costs.")),
+        secondary_button(tr("Edit figures"), lambda e: edit_figures(app), ft.Icons.EDIT_OUTLINED),
     )
 
     others = card(
-        heading("Comparable houses"),
+        heading(tr("Comparable houses")),
         *(
             [
                 _removable(
                     app, c.description,
-                    f"{'Sold' if c.sold else 'Asking'} {money(c.price)} · "
+                    (tr("Similar · ") if is_similar(c.price, c.area_m2, result.value,
+                                               finance.area_m2) else "")
+                    + f"{tr('Sold') if c.sold else tr('Asking')} {money(c.price)} · "
                     f"{c.area_m2:.0f} m² · {money((c.price / c.area_m2).quantize(Decimal('0.01')))}/m²",
                     lambda c=c: repo.delete_comparable(house_id, c.id),
                     lambda c=c: repo.add_comparable(house_id, c),
+                    extra=_comparable_links(c),
                 )
                 for c in found.comparables
             ]
-            or [muted("Record houses nearby that were sold or are for sale.")]
+            or [muted(tr("Record houses nearby that were sold or are for sale."))]
         ),
-        secondary_button("Add house", lambda e: add_comparable(app), ft.Icons.ADD_HOME_OUTLINED),
+        secondary_button(tr("Add house"), lambda e: add_comparable(app), ft.Icons.ADD_HOME_OUTLINED),
     )
 
     costs = card(
-        heading("Fixed costs"),
-        muted("Per month"),
+        heading(tr("Fixed costs")),
+        muted(tr("Per month")),
         ft.Text(money(found.monthly_costs()), size=30, weight=ft.FontWeight.W_700),
-        pair("Per year", money(found.yearly_costs())),
+        pair(tr("Per year"), money(found.yearly_costs())),
         *[
             _removable(
-                app, COST_KINDS[c.kind],
+                app, tr(COST_KINDS[c.kind]),
                 " · ".join(filter(None, [
-                    f"{money(c.amount)} {FREQUENCIES[c.frequency][0].lower()}", c.note,
+                    f"{money(c.amount)} {tr(FREQUENCIES[c.frequency][0]).lower()}", c.note,
                 ])),
                 lambda c=c: repo.delete_cost(house_id, c.id),
                 lambda c=c: repo.add_cost(house_id, c),
             )
             for c in found.costs
         ],
-        secondary_button("Add cost", lambda e: add_cost(app), ft.Icons.ADD),
+        secondary_button(tr("Add cost"), lambda e: add_cost(app), ft.Icons.ADD),
     )
 
     def open_row(document) -> list[ft.Control]:
-        label = f"{DOCUMENT_KINDS.get(document.kind, 'Document')}: {document.name}"
+        label = f"{tr(DOCUMENT_KINDS.get(document.kind, 'Document'))}: {document.name}"
         try:
             url = repo.document_url(house_id, document)
         except RepositoryError as error:
@@ -476,22 +518,22 @@ def property_view(app) -> list[ft.Control]:
 
             app.page.show_dialog(
                 ft.AlertDialog(
-                    title=ft.Text("Delete this document?"),
+                    title=ft.Text(tr("Delete this document?")),
                     content=ft.Text(label),
                     actions=[
-                        ft.TextButton("Cancel", height=TOUCH,
+                        ft.TextButton(tr("Cancel"), height=TOUCH,
                                       on_click=lambda e: app.close_dialog()),
-                        ft.FilledButton("Delete", height=TOUCH, on_click=delete),
+                        ft.FilledButton(tr("Delete"), height=TOUCH, on_click=delete),
                     ],
                 )
             )
 
         buttons: list[ft.Control] = [
-            ft.IconButton(ft.Icons.DELETE_OUTLINE, tooltip=f"Delete {label}", width=TOUCH,
+            ft.IconButton(ft.Icons.DELETE_OUTLINE, tooltip=tr('Delete {0}', label), width=TOUCH,
                           height=TOUCH, on_click=confirm)
         ]
         if url:
-            buttons.insert(0, ft.IconButton(ft.Icons.OPEN_IN_NEW, tooltip=f"Open {label}",
+            buttons.insert(0, ft.IconButton(ft.Icons.OPEN_IN_NEW, tooltip=tr('Open {0}', label),
                                             width=TOUCH, height=TOUCH, url=url))
         return [ft.Row(spacing=S, controls=[ft.Text(label, expand=True), *buttons])]
 
@@ -499,19 +541,19 @@ def property_view(app) -> list[ft.Control]:
         app.document_kind = e.control.value
 
     documents = card(
-        heading("Documents"),
+        heading(tr("Documents")),
         *(
             [row for d in found.documents for row in open_row(d)]
-            or [muted("Keep the purchase contract, deed and floor plan here.")]
+            or [muted(tr("Keep the purchase contract, deed and floor plan here."))]
         ),
         ft.Dropdown(
-            label="Type of document",
+            label=tr("Type of document"),
             value=app.document_kind,
-            options=[ft.DropdownOption(key=k, text=t) for k, t in DOCUMENT_KINDS.items()],
+            options=[ft.DropdownOption(key=k, text=tr(t)) for k, t in DOCUMENT_KINDS.items()],
             on_select=choose,
         ),
         ft.OutlinedButton(
-            "Upload PDF or photo", icon=ft.Icons.UPLOAD_FILE, height=TOUCH,
+            tr("Upload PDF or photo"), icon=ft.Icons.UPLOAD_FILE, height=TOUCH,
             action=ft.PickFiles(
                 app.picker,
                 file_type=ft.FilePickerFileType.CUSTOM,
@@ -521,4 +563,7 @@ def property_view(app) -> list[ft.Control]:
         ),
     )
     about = _profile_card(app, found.profile)
-    return [title("Property"), grid([about, purchase, value, costs, others, documents])]
+    similar = _search_card(found.profile, result.value)
+    return [title(tr("Property")), grid([
+        about, map_card(app, found), purchase, value, costs, others, similar, documents,
+    ])]

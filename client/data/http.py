@@ -27,6 +27,7 @@ from data.models import Expense, House, LineKind, Material, NewExpense, NewLine
 from data.models import Comparable, Document, FixedCost, Payment, Profile, Property, Room
 from data.repository import RepositoryError, SignedOutError
 from logic.forms import ExpenseForm
+from i18n import tr
 
 # Saving a large file to Gmail takes longer than an ordinary request.
 UPLOAD_TIMEOUT = 90
@@ -74,7 +75,8 @@ def _property(body: dict) -> Property:
         ),
         tuple(
             Comparable(UUID(c["id"]), c["description"], _money(c["price"]), _money(c["area_m2"]),
-                       c["sold"], date.fromisoformat(c["seen_on"]), c["link"])
+                       c["sold"], date.fromisoformat(c["seen_on"]), c["link"],
+                       c.get("location", ""))
             for c in body["comparables"]
         ),
         tuple(
@@ -155,6 +157,7 @@ class HttpRepository:
         # Signed links are opened without the access token.
         self._files = httpx.Client(timeout=TIMEOUT, transport=transport)
         self._cache: dict = {}
+        self._places: dict[str, tuple[float, float] | None] = {}
         self._drafts: dict[UUID, ExpenseForm] = {}
 
     # Transport
@@ -169,21 +172,21 @@ class HttpRepository:
                 response = self._api.request(method, path, headers=headers, **kwargs)
             except httpx.HTTPError:
                 raise RepositoryError(
-                    f"Cannot reach the Bastion API at {self.api_url}. "
-                    "Check that it is running and that this device is on the same network."
+                    tr('Cannot reach the Bastion API at {0}. Check that it is running and that this device is on the same network.', self.api_url)
                 ) from None
             if response.status_code != 401:
                 break
             if renewed:
-                raise SignedOutError("Your session was not accepted. Sign in again.")
+                raise SignedOutError(tr("Your session was not accepted. Sign in again."))
             self.session = self.auth.refresh(self.session)
         if response.is_success:
             return response
         if response.status_code >= 500:
-            message = _detail(response) or "The server had a problem."
-            raise RepositoryError(f"{message} Try again.")
+            message = _detail(response) or tr("The server had a problem.")
+            raise RepositoryError(tr("{0} Try again.", tr(message)))
         raise RepositoryError(
-            _detail(response) or f"The server refused the request ({response.status_code})."
+            tr(_detail(response)) if _detail(response)
+            else tr("The server refused the request ({0}).", response.status_code)
         )
 
     def _write(self, method: str, path: str, **kwargs) -> httpx.Response:
@@ -258,7 +261,7 @@ class HttpRepository:
         for file in new.attachments:
             if PurePosixPath(file.name).suffix.lower() not in UPLOADABLE or not file.data:
                 raise RepositoryError(
-                    f"{file.name} cannot be uploaded. Use a PDF, JPEG, PNG, WebP or HEIC file."
+                    tr('{0} cannot be uploaded. Use a PDF, JPEG, PNG, WebP or HEIC file.', file.name)
                 )
         lines = []
         for line in new.lines:
@@ -291,7 +294,7 @@ class HttpRepository:
                 self._write("DELETE", f"{path}/{row['id']}")
             except RepositoryError:
                 raise RepositoryError(
-                    f"{error} The expense was saved without all its files."
+                    tr('{0} The expense was saved without all its files.', error)
                 ) from None
             raise
         return _expense(row)
@@ -319,7 +322,7 @@ class HttpRepository:
             response.raise_for_status()
         except (httpx.HTTPError, TypeError):
             raise RepositoryError(
-                f"{file.name} could not be downloaded, so the expense was not deleted."
+                tr('{0} could not be downloaded, so the expense was not deleted.', file.name)
             ) from None
         data = response.content
         return replace(file, data=data, size=len(data), remote_id=None)
@@ -329,7 +332,7 @@ class HttpRepository:
         self.refresh()
         expense = next((e for e in self.list_expenses(house_id) if e.id == expense_id), None)
         if expense is None:
-            raise RepositoryError("This expense no longer exists.")
+            raise RepositoryError(tr("This expense no longer exists."))
         files = tuple(self._download(expense, f) for f in expense.attachments)
         self._write("DELETE", f"/houses/{house_id}/expenses/{expense_id}")
         return replace(expense, attachments=files)
@@ -368,8 +371,21 @@ class HttpRepository:
 
     def lookup_postal_code(self, code: str) -> dict:
         if not re.fullmatch(r"\d{4}-\d{3}", code):
-            raise RepositoryError("Use the form 1234-567.")
+            raise RepositoryError(tr("Use the form 1234-567."))
         return self._send("GET", f"/postal-codes/{code}").json()
+
+    def locate(self, code: str) -> tuple[float, float] | None:
+        """Position of a postal code, or None. Asked once while the app is open."""
+        if code not in self._places:
+            try:
+                found = self.lookup_postal_code(code)
+            except SignedOutError:
+                raise
+            except RepositoryError:
+                return None
+            latitude, longitude = found.get("latitude"), found.get("longitude")
+            self._places[code] = None if latitude is None else (latitude, longitude)
+        return self._places[code]
 
     def save_finance(self, house_id: UUID, finance: Finance) -> None:
         body = {key: str(value) for key, value in asdict(finance).items()}
@@ -394,6 +410,7 @@ class HttpRepository:
             "sold": comparable.sold,
             "seen_on": comparable.seen_on.isoformat(),
             "link": comparable.link,
+            "location": comparable.location,
         }
         self._write("POST", f"/houses/{house_id}/property/comparables", json=body)
 
@@ -402,7 +419,7 @@ class HttpRepository:
 
     def add_document(self, house_id: UUID, kind: str, file: Attachment) -> None:
         if PurePosixPath(file.name).suffix.lower() not in UPLOADABLE or not file.data:
-            raise RepositoryError(f"{file.name} cannot be uploaded. Use a PDF or a photo.")
+            raise RepositoryError(tr('{0} cannot be uploaded. Use a PDF or a photo.', file.name))
         self._write(
             "POST",
             f"/houses/{house_id}/property/documents",
@@ -436,7 +453,7 @@ class HttpRepository:
     def summary(self, house_id: UUID) -> Summary:
         house = next((h for h in self.list_houses() if h.id == house_id), None)
         if house is None:
-            raise RepositoryError("This house no longer exists.")
+            raise RepositoryError(tr("This house no longer exists."))
         rooms = self.list_rooms(house_id)
         known = {room.id for room in rooms}
         return summarise(

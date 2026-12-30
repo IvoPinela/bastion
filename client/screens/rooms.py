@@ -6,21 +6,22 @@ from logic.formatting import money
 from screens.common import (
     budget_bar, card, empty_state, grid, heading, muted, pair, secondary_button, title,
 )
+from i18n import tr
 
 
 def rooms(app) -> list[ft.Control]:
     summary = app.repo.summary(app.house.id)
     by_id = {r.id: r for r in app.repo.list_rooms(app.house.id)}
-    add = secondary_button("New room", lambda e: app.edit_room(None), ft.Icons.ADD)
+    add = secondary_button(tr("New room"), lambda e: app.edit_room(None), ft.Icons.ADD)
     header = ft.Row(
-        alignment=ft.MainAxisAlignment.SPACE_BETWEEN, controls=[title("Rooms"), add]
+        alignment=ft.MainAxisAlignment.SPACE_BETWEEN, controls=[title(tr("Rooms")), add]
     )
     if not by_id:
         return [
-            title("Rooms"),
+            title(tr("Rooms")),
             empty_state(
                 ft.Icons.MEETING_ROOM_OUTLINED,
-                "No rooms yet. Add one to give it a budget.",
+                tr("No rooms yet. Add one to give it a budget."),
                 add,
             ),
         ]
@@ -34,7 +35,7 @@ def rooms(app) -> list[ft.Control]:
                     controls=[
                         ft.Container(expand=True, content=heading(room.name)),
                         ft.IconButton(
-                            ft.Icons.EDIT_OUTLINED, tooltip=f"Edit {room.name}",
+                            ft.Icons.EDIT_OUTLINED, tooltip=tr('Edit {0}', room.name),
                             width=48, height=48,
                             on_click=lambda e, r=room: app.edit_room(r),
                         ),
@@ -42,19 +43,18 @@ def rooms(app) -> list[ft.Control]:
                 ),
                 *budget_bar(room_summary),
                 muted(
-                    f"Before VAT {money(room_summary.spent.net)} · "
-                    f"VAT {money(room_summary.spent.vat)}"
+                    tr('Before VAT {0} · VAT {1}', money(room_summary.spent.net), money(room_summary.spent.vat))
                 ),
-                secondary_button("See expenses", lambda e, r=room: app.go(2, r.id)),
+                secondary_button(tr("See expenses"), lambda e, r=room: app.go(2, r.id)),
             )
         )
     if summary.unassigned.total:
         cards.append(
             card(
-                heading("No room"),
-                muted("Costs for the whole house, such as licences."),
-                pair("Spent", money(summary.unassigned.total)),
-                pair("of which VAT", money(summary.unassigned.vat)),
+                heading(tr("No room")),
+                muted(tr("Costs for the whole house, such as licences.")),
+                pair(tr("Spent"), money(summary.unassigned.total)),
+                pair(tr("of which VAT"), money(summary.unassigned.vat)),
             )
         )
     return [header, grid(cards)]

@@ -173,6 +173,7 @@ class Comparable:
     sold: bool
     seen_on: date
     link: str = ""
+    location: str = ""
 
 
 @dataclass(frozen=True)

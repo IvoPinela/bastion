@@ -60,13 +60,19 @@ def demo_repository(today: date | None = None) -> InMemoryRepository:
     ))
     for days, what, amount in ((200, "Deposit", "14500"), (150, "Deed", "101500")):
         repo.add_payment(home.id, Payment(None, today - timedelta(days), what, D(amount)))
-    for what, price, area, sold in (
-        ("T3 two streets away", "182000", "92", True),
-        ("T3 near the school", "214000", "104", False),
+    for what, price, area, sold, code in (
+        ("T3 two streets away", "182000", "92", True, "1000-100"),
+        ("T3 near the school", "214000", "104", False, "1000-200"),
     ):
         repo.add_comparable(
-            home.id, Comparable(None, what, D(price), D(area), sold, today - timedelta(20))
+            home.id,
+            Comparable(None, what, D(price), D(area), sold, today - timedelta(20),
+                       location=f"{code} Lisboa"),
         )
+    repo.places.update({
+        "1000-001": (38.7332, -9.1388), "1000-100": (38.7369, -9.1365),
+        "1000-200": (38.7301, -9.1341),
+    })
     repo.save_profile(home.id, Profile(
         property_type="apartment", typology="T3", build_year=1988, condition="renovating",
         energy_class="D", energy_year=2025, address="Oak Street 12, 2nd floor",
