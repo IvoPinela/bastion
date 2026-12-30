@@ -9,6 +9,7 @@ import sys
 from datetime import date
 from decimal import Decimal as D
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import uuid4
 
 import httpx
@@ -341,3 +342,12 @@ def test_screens_with_real_data(server, repo, house):
     assert app.house.id == house.id
     app.sign_out()
     assert messages == [""]
+
+
+def test_link_served_by_the_api_is_completed_with_its_address(monkeypatch):
+    repo = HttpRepository.__new__(HttpRepository)
+    repo.api_url = "http://192.168.1.10:8000/"
+    monkeypatch.setattr(repo, "_send", lambda *a: httpx.Response(200, json={"url": "/files/t.s"}))
+    expense = SimpleNamespace(house_id="h", id="e")
+    link = repo.attachment_url(expense, SimpleNamespace(remote_id="f"))
+    assert link == "http://192.168.1.10:8000/files/t.s"

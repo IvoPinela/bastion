@@ -21,6 +21,18 @@ class Settings(BaseSettings):
 
     supabase_url: str
     supabase_anon_key: SecretStr
+    # Both set: invoice files go to this mailbox instead of Supabase Storage.
+    gmail_address: str = ""
+    gmail_app_password: SecretStr = SecretStr("")
+
+    @field_validator("gmail_app_password")
+    @classmethod
+    def _drop_spaces(cls, value: SecretStr) -> SecretStr:
+        return SecretStr("".join(value.get_secret_value().split()))  # Google shows groups
+
+    @property
+    def uses_gmail(self) -> bool:
+        return bool(self.gmail_address.strip() and self.gmail_app_password.get_secret_value())
 
     @field_validator("supabase_url")
     @classmethod

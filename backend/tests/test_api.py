@@ -85,7 +85,7 @@ def test_every_data_route_needs_a_token():
     paths = create_app().openapi()["paths"]
     checked = 0
     for path, methods in paths.items():
-        if path in ("/health", "/scans"):
+        if path in ("/health", "/scans", "/files/{token}"):
             continue
         url = path
         while "{" in url:

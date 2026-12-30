@@ -17,6 +17,7 @@ from supabase import Client
 
 from app.auth import CurrentUser, get_current_user
 from app.db import get_supabase
+from app.services.gmail_files import GmailError
 
 UserDb = Annotated[Client, Depends(get_supabase)]
 User = Annotated[CurrentUser, Depends(get_current_user)]
@@ -53,6 +54,8 @@ def database(known: dict[str, tuple[int, str]] | None = None) -> Iterator[None]:
         if str(error.status) == "403":
             raise HTTPException(status.HTTP_403_FORBIDDEN, FORBIDDEN) from None
         raise HTTPException(503, "File storage is unavailable") from None
+    except GmailError as error:
+        raise HTTPException(503, str(error)) from None
     except httpx.HTTPError:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, UNAVAILABLE) from None
 

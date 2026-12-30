@@ -15,7 +15,7 @@ All data belongs to a house. A user may have several houses, and a house may hav
 - Row Level Security is enabled on every table, with tests proving a user cannot read another house's data.
 - The Supabase `service_role` key never reaches the client, the network agent or the repository.
 - Secrets live only in `.env`, which is not committed.
-- Invoices and photos are kept in private storage.
+- Invoices and photos are kept in private storage: the Supabase private bucket or a dedicated Gmail mailbox used only by the backend.
 - The scanner only analyses private networks the house owner has authorised.
 
 ## IV. Python everywhere

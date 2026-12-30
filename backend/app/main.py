@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from app.network.router import router as network_router
-from app.routes import attachments, expenses, health, houses
+from app.routes import attachments, expenses, files, health, houses
 
 
 def create_app() -> FastAPI:
@@ -10,6 +10,7 @@ def create_app() -> FastAPI:
     app.include_router(houses.router)
     app.include_router(expenses.router)
     app.include_router(attachments.router)
+    app.include_router(files.router)
     app.include_router(network_router)
     return app
 

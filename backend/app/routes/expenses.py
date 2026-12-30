@@ -12,9 +12,9 @@ from fastapi import APIRouter
 from postgrest import APIError
 from supabase import Client
 
-from app.routes.attachments import remove_files
 from app.routes.common import User, UserDb, database, every, one, require_role
 from app.schemas import ExpenseCreate, ExpenseLineCreate, ExpenseRead, ExpenseUpdate
+from app.storage import Files
 
 router = APIRouter(prefix="/houses/{house_id}/expenses", tags=["expenses"])
 
@@ -116,12 +116,14 @@ def update_expense(house_id: UUID, expense_id: UUID, body: ExpenseUpdate, db: Us
 
 
 @router.delete("/{expense_id}", status_code=204)
-def delete_expense(house_id: UUID, expense_id: UUID, db: UserDb, user: User) -> None:
+def delete_expense(
+    house_id: UUID, expense_id: UUID, db: UserDb, user: User, files: Files
+) -> None:
     """The stored files are removed first; if that fails, the expense is kept."""
     with database():
         require_role(db, house_id, user, "owner", "editor")
         expense = _read(db, house_id, expense_id)
-        remove_files(db, [a["storage_path"] for a in expense["attachments"]])
+        files.remove([a["storage_path"] for a in expense["attachments"]])
         rows = (
             db.table("expenses")
             .delete()

@@ -26,6 +26,8 @@ from data.models import Room
 from data.repository import RepositoryError, SignedOutError
 from logic.forms import ExpenseForm
 
+# Saving a large file to Gmail takes longer than an ordinary request.
+UPLOAD_TIMEOUT = 90
 UPLOADABLE = {".pdf", ".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"}
 
 
@@ -244,6 +246,7 @@ class HttpRepository:
                         f"{path}/{row['id']}/attachments",
                         params={"filename": file.name},
                         content=file.data,
+                        timeout=UPLOAD_TIMEOUT,
                         headers={"Content-Type": "application/octet-stream"},
                     ).json()
                 )
@@ -266,6 +269,8 @@ class HttpRepository:
             f"/attachments/{file.remote_id}/url"
         )
         url = self._send("GET", path).json()["url"]
+        if url.startswith("/files/"):  # served by the API itself
+            return self.api_url.rstrip("/") + url
         return url if url.startswith("https://") else None
 
     def _download(self, expense: Expense, file: Attachment) -> Attachment:

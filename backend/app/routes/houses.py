@@ -4,7 +4,6 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Response, status
 
-from app.routes.attachments import remove_files
 from app.routes.common import User, UserDb, database, every, one, require_role
 from app.schemas import (
     HouseCreate,
@@ -16,6 +15,7 @@ from app.schemas import (
     RoomRead,
     RoomUpdate,
 )
+from app.storage import Files
 
 router = APIRouter()
 
@@ -47,7 +47,7 @@ def update_house(house_id: UUID, body: HouseUpdate, db: UserDb):
 
 
 @router.delete("/houses/{house_id}", status_code=204, tags=["houses"])
-def delete_house(house_id: UUID, db: UserDb, user: User) -> None:
+def delete_house(house_id: UUID, db: UserDb, user: User, files: Files) -> None:
     """Owner only. The files go first: afterwards nobody would have access to them."""
     with database():
         require_role(db, house_id, user, "owner")
@@ -57,7 +57,7 @@ def delete_house(house_id: UUID, db: UserDb, user: User) -> None:
             .eq("house_id", str(house_id))
             .order("storage_path")
         )
-        remove_files(db, [a["storage_path"] for a in attachments])
+        files.remove([a["storage_path"] for a in attachments])
         one(db.table("houses").delete().eq("id", str(house_id)).execute().data, "House")
 
 
