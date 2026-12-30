@@ -8,8 +8,9 @@ Calls block. The screens run them on the UI loop, which suits one user on a home
 network.
 """
 
+import re
 from copy import deepcopy
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import date
 from decimal import Decimal
 from pathlib import PurePosixPath
@@ -18,11 +19,12 @@ from uuid import UUID
 import httpx
 
 from attachment import Attachment, Kind
+from core.finance import Finance
 from core.money import CENT
 from core.summary import LineAmount, RoomBudget, Summary, summarise
 from data.auth import TIMEOUT, Session, SupabaseAuth
 from data.models import Expense, House, LineKind, Material, NewExpense, NewLine
-from data.models import Room
+from data.models import Comparable, Document, FixedCost, Payment, Profile, Property, Room
 from data.repository import RepositoryError, SignedOutError
 from logic.forms import ExpenseForm
 
@@ -52,6 +54,40 @@ def _attachment(row: dict) -> Attachment:
     name = PurePosixPath(row["storage_path"]).name.partition("-")[2]
     kind = Kind.PDF if row["mime_type"] == "application/pdf" else Kind.IMAGE
     return Attachment(name or "invoice", 0, kind, remote_id=UUID(row["id"]))
+
+
+def _profile(row: dict) -> Profile:
+    values = dict(row)
+    values["appraisal_value"] = _money(values["appraisal_value"])
+    if values["appraisal_date"]:
+        values["appraisal_date"] = date.fromisoformat(values["appraisal_date"])
+    return Profile(**values)
+
+
+def _property(body: dict) -> Property:
+    return Property(
+        Finance(**{key: _money(value) for key, value in body["finance"].items()}),
+        tuple(
+            Payment(UUID(p["id"]), date.fromisoformat(p["paid_on"]), p["description"],
+                    _money(p["amount"]))
+            for p in body["payments"]
+        ),
+        tuple(
+            Comparable(UUID(c["id"]), c["description"], _money(c["price"]), _money(c["area_m2"]),
+                       c["sold"], date.fromisoformat(c["seen_on"]), c["link"])
+            for c in body["comparables"]
+        ),
+        tuple(
+            Document(UUID(d["id"]), d["kind"],
+                     PurePosixPath(d["storage_path"]).name.partition("-")[2])
+            for d in body["documents"]
+        ),
+        _profile(body["profile"]),
+        tuple(
+            FixedCost(UUID(c["id"]), c["kind"], _money(c["amount"]), c["frequency"], c["note"])
+            for c in body["costs"]
+        ),
+    )
 
 
 def _optional(value: str | None) -> UUID | None:
@@ -268,6 +304,9 @@ class HttpRepository:
             f"/houses/{expense.house_id}/expenses/{expense.id}"
             f"/attachments/{file.remote_id}/url"
         )
+        return self._link(path)
+
+    def _link(self, path: str) -> str | None:
         url = self._send("GET", path).json()["url"]
         if url.startswith("/files/"):  # served by the API itself
             return self.api_url.rstrip("/") + url
@@ -298,6 +337,86 @@ class HttpRepository:
     def restore_expense(self, expense: Expense) -> None:
         """Record a deleted expense again. It gets a new identifier."""
         self.add_expense(expense.house_id, expense)
+
+    # Property
+
+    def property(self, house_id: UUID) -> Property:
+        path = f"/houses/{house_id}/property"
+        if path not in self._cache:
+            self._cache[path] = _property(self._send("GET", path).json())
+        return self._cache[path]
+
+    def save_profile(self, house_id: UUID, profile: Profile) -> None:
+        body = asdict(profile)
+        body["appraisal_value"] = str(profile.appraisal_value)
+        body["appraisal_date"] = (
+            profile.appraisal_date.isoformat() if profile.appraisal_date else None
+        )
+        self._write("PUT", f"/houses/{house_id}/property/profile", json=body)
+
+    def add_cost(self, house_id: UUID, cost: FixedCost) -> None:
+        body = {
+            "kind": cost.kind,
+            "amount": str(cost.amount),
+            "frequency": cost.frequency,
+            "note": cost.note,
+        }
+        self._write("POST", f"/houses/{house_id}/property/costs", json=body)
+
+    def delete_cost(self, house_id: UUID, cost_id: UUID) -> None:
+        self._write("DELETE", f"/houses/{house_id}/property/costs/{cost_id}")
+
+    def lookup_postal_code(self, code: str) -> dict:
+        if not re.fullmatch(r"\d{4}-\d{3}", code):
+            raise RepositoryError("Use the form 1234-567.")
+        return self._send("GET", f"/postal-codes/{code}").json()
+
+    def save_finance(self, house_id: UUID, finance: Finance) -> None:
+        body = {key: str(value) for key, value in asdict(finance).items()}
+        self._write("PUT", f"/houses/{house_id}/property/finance", json=body)
+
+    def add_payment(self, house_id: UUID, payment: Payment) -> None:
+        body = {
+            "paid_on": payment.paid_on.isoformat(),
+            "description": payment.description,
+            "amount": str(payment.amount),
+        }
+        self._write("POST", f"/houses/{house_id}/property/payments", json=body)
+
+    def delete_payment(self, house_id: UUID, payment_id: UUID) -> None:
+        self._write("DELETE", f"/houses/{house_id}/property/payments/{payment_id}")
+
+    def add_comparable(self, house_id: UUID, comparable: Comparable) -> None:
+        body = {
+            "description": comparable.description,
+            "price": str(comparable.price),
+            "area_m2": str(comparable.area_m2),
+            "sold": comparable.sold,
+            "seen_on": comparable.seen_on.isoformat(),
+            "link": comparable.link,
+        }
+        self._write("POST", f"/houses/{house_id}/property/comparables", json=body)
+
+    def delete_comparable(self, house_id: UUID, comparable_id: UUID) -> None:
+        self._write("DELETE", f"/houses/{house_id}/property/comparables/{comparable_id}")
+
+    def add_document(self, house_id: UUID, kind: str, file: Attachment) -> None:
+        if PurePosixPath(file.name).suffix.lower() not in UPLOADABLE or not file.data:
+            raise RepositoryError(f"{file.name} cannot be uploaded. Use a PDF or a photo.")
+        self._write(
+            "POST",
+            f"/houses/{house_id}/property/documents",
+            params={"filename": file.name, "kind": kind},
+            content=file.data,
+            headers={"Content-Type": "application/octet-stream"},
+            timeout=UPLOAD_TIMEOUT,
+        )
+
+    def document_url(self, house_id: UUID, document: Document) -> str | None:
+        return self._link(f"/houses/{house_id}/property/documents/{document.id}/url")
+
+    def delete_document(self, house_id: UUID, document_id: UUID) -> None:
+        self._write("DELETE", f"/houses/{house_id}/property/documents/{document_id}")
 
     # Drafts
 

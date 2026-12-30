@@ -13,6 +13,9 @@ python -m venv .venv
 Copy-Item .env.example .env
 ```
 
+## Property
+Purchase payments, estimated value and profit, comparable houses and house documents: [specs/007-property](specs/007-property/spec.md).
+
 ## Tests
 
 ```powershell

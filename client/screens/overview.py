@@ -4,6 +4,7 @@ import flet as ft
 
 from logic.formatting import day, money
 from logic.insights import budget_status, setup_steps
+from screens.property import purchase_card
 from screens.common import (
     M, S, card, grid, heading, muted, pair, secondary_button, status_line,
 )
@@ -47,7 +48,7 @@ def overview(app) -> list[ft.Control]:
         ft.Divider(height=1),
         pair("Total", money(spent.total)),
     )
-    blocks = [budget, vat]
+    blocks = [budget, vat, purchase_card(app, spent.total)]
 
     unfinished: list[ft.Control] = []
     for draft in repo.list_drafts(house.id):

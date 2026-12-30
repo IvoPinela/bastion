@@ -28,7 +28,9 @@ from attachment import make_attachment  # noqa: E402
 from config import Config, ConfigError, load_config  # noqa: E402
 from data.auth import SupabaseAuth  # noqa: E402
 from data.http import HttpRepository  # noqa: E402
-from data.models import LineKind, NewExpense, NewLine  # noqa: E402
+from core.finance import Finance  # noqa: E402
+from data.models import Comparable, FixedCost, LineKind, NewExpense, NewLine, Payment  # noqa: E402
+from data.models import Profile  # noqa: E402
 from data.repository import RepositoryError, SignedOutError  # noqa: E402
 from logic.forms import ExpenseForm  # noqa: E402
 from screens.expenses import show_expense  # noqa: E402
@@ -351,3 +353,31 @@ def test_link_served_by_the_api_is_completed_with_its_address(monkeypatch):
     expense = SimpleNamespace(house_id="h", id="e")
     link = repo.attachment_url(expense, SimpleNamespace(remote_id="f"))
     assert link == "http://192.168.1.10:8000/files/t.s"
+
+
+def test_property_round_trip(repo, house):
+    repo.save_finance(house.id, Finance(purchase_price=D("100000.00"), area_m2=D("80.00")))
+    repo.add_payment(house.id, Payment(None, date(2026, 12, 1), "Deposit", D("10000.00")))
+    repo.add_comparable(
+        house.id, Comparable(None, "T2", D("90000.00"), D("75.00"), True, date(2026, 12, 1))
+    )
+    repo.add_document(house.id, "contract", invoice())
+    found = repo.property(house.id)
+    result = found.valuation(D("0"))
+    assert (result.remaining, result.value) == (D("90000.00"), D("96000.00"))
+    [document] = found.documents
+    assert repo.document_url(house.id, document)
+    repo.delete_document(house.id, document.id)
+    repo.delete_payment(house.id, found.payments[0].id)
+    assert not repo.property(house.id).documents and not repo.property(house.id).payments
+
+
+def test_profile_and_costs_round_trip(repo, house):
+    profile = Profile(property_type="apartment", build_year=1990, city="Porto",
+                      appraisal_value=D("150000.00"), appraisal_date=date(2026, 6, 1))
+    repo.save_profile(house.id, profile)
+    repo.add_cost(house.id, FixedCost(None, "condominium", D("40.00"), "quarterly"))
+    found = repo.property(house.id)
+    assert found.profile == profile and found.yearly_costs() == D("160.00")
+    repo.delete_cost(house.id, found.costs[0].id)
+    assert not repo.property(house.id).costs

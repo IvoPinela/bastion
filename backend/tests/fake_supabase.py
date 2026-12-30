@@ -12,7 +12,9 @@ from uuid import uuid4
 from postgrest import APIError
 from storage3.exceptions import StorageApiError
 
-CHILDREN = ("rooms", "materials", "expenses", "expense_lines", "attachments")
+CHILDREN = ("rooms", "materials", "expenses", "expense_lines", "attachments",
+            "house_finance", "payments", "comparables", "house_documents",
+            "house_profile", "fixed_costs")
 EMBEDS = {"lines:expense_lines(*)": ("lines", "expense_lines"),
           "attachments(*)": ("attachments", "attachments")}
 

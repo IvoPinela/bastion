@@ -6,6 +6,8 @@ from decimal import Decimal as D
 from attachment import Attachment, Kind
 from core.money import compute_vat
 from data.memory import InMemoryRepository
+from core.finance import Finance
+from data.models import Comparable, FixedCost, Payment, Profile
 from data.models import LineKind, NewExpense, NewLine
 from logic.forms import ExpenseForm, LineForm
 
@@ -52,6 +54,31 @@ def demo_repository(today: date | None = None) -> InMemoryRepository:
     add(home, 2, "Rui Plumbing", [line("240.00", "23", kitchen, LineKind.LABOUR)])
     add(cottage, 9, "Timber Yard", [line("690.00", "23", porch, material="Wood")])
 
+    repo.save_finance(home.id, Finance(
+        purchase_price=D("145000"), purchase_costs=D("6200"), area_m2=D("95"),
+        sale_fee_rate=D("5"),
+    ))
+    for days, what, amount in ((200, "Deposit", "14500"), (150, "Deed", "101500")):
+        repo.add_payment(home.id, Payment(None, today - timedelta(days), what, D(amount)))
+    for what, price, area, sold in (
+        ("T3 two streets away", "182000", "92", True),
+        ("T3 near the school", "214000", "104", False),
+    ):
+        repo.add_comparable(
+            home.id, Comparable(None, what, D(price), D(area), sold, today - timedelta(20))
+        )
+    repo.save_profile(home.id, Profile(
+        property_type="apartment", typology="T3", build_year=1988, condition="renovating",
+        energy_class="D", energy_year=2025, address="Oak Street 12, 2nd floor",
+        postal_code="1000-001", city="Lisboa", municipality="Lisboa", district="Lisboa",
+    ))
+    for kind, amount, how_often in (
+        ("condominium", "45", "monthly"),
+        ("home_insurance", "180", "yearly"),
+        ("life_insurance", "32", "monthly"),
+        ("property_tax", "240", "yearly"),
+    ):
+        repo.add_cost(home.id, FixedCost(None, kind, D(amount), how_often))
     repo.save_draft(
         ExpenseForm(home.id, today, supplier="Tile Depot", lines=[LineForm(room_id=kitchen.id)])
     )

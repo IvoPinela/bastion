@@ -20,7 +20,7 @@ CLIENT = Path(__file__).resolve().parents[1]
 BACKEND = CLIENT.parent / "backend" / "app" / "services"
 
 
-@pytest.mark.parametrize("name", ["money.py", "summary.py"])
+@pytest.mark.parametrize("name", ["money.py", "summary.py", "finance.py"])
 def test_core_is_identical_to_the_backend(name):
     assert (CLIENT / "core" / name).read_text("utf-8") == (BACKEND / name).read_text("utf-8")
 

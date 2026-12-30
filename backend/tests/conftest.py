@@ -63,3 +63,10 @@ def make_token(keys):
 @pytest.fixture
 def verifier(settings, jwks):
     return TokenVerifier(settings)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_gmail(monkeypatch):
+    """Tests must never reach the mailbox configured in ``.env``."""
+    monkeypatch.setenv("GMAIL_ADDRESS", "")
+    monkeypatch.setenv("GMAIL_APP_PASSWORD", "")

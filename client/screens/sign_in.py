@@ -9,6 +9,7 @@ from config import Config, ConfigError, check_api_url
 from data.auth import SupabaseAuth
 from data.http import HttpRepository
 from data.repository import RepositoryError
+from screens import appearance
 from screens.common import M, S, TOUCH, muted, status_line, title
 
 NOT_CONFIGURED = (
@@ -90,7 +91,14 @@ def sign_in(
         show(message or NOT_CONFIGURED)
         button.disabled = True
 
-    controls: list[ft.Control] = [title("Bastion"), muted("Sign in to see your houses.")]
+    header = ft.Row(
+        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+        controls=[
+            title("Bastion"),
+            appearance.menu(page, ft.Icons.BRIGHTNESS_6_OUTLINED, "Appearance"),
+        ],
+    )
+    controls: list[ft.Control] = [header, muted("Sign in to see your houses.")]
     controls += [email, password, *([server] if server else []), error, busy, button]
     controls.append(
         ft.TextButton("Try the demo", height=TOUCH, on_click=lambda e: on_demo())

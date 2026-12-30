@@ -6,9 +6,11 @@ from decimal import Decimal
 from uuid import UUID, uuid4
 
 from attachment import Attachment
+from core.finance import Finance
 from core.money import MAX_AMOUNT, resolve_vat
 from core.summary import LineAmount, RoomBudget, Summary, summarise
-from data.models import Expense, House, Material, NewExpense, NewLine, Room
+from data.models import Comparable, Document, Expense, FixedCost, House, Material, NewExpense
+from data.models import NewLine, Payment, Profile, Property, Room
 from data.repository import RepositoryError
 from logic.forms import MAX_LINES, MAX_NAME, ExpenseForm
 
@@ -37,6 +39,7 @@ class InMemoryRepository:
         self._materials: dict[UUID, Material] = {}
         self._expenses: dict[UUID, Expense] = {}
         self._drafts: dict[UUID, ExpenseForm] = {}
+        self._properties: dict[UUID, Property] = {}
 
     def refresh(self) -> None:
         """Nothing is cached."""
@@ -216,3 +219,56 @@ class InMemoryRepository:
                 for l in expense.lines
             ],
         )
+
+    # Property
+
+    def property(self, house_id: UUID) -> Property:
+        self._house(house_id)
+        return self._properties.get(house_id, Property())
+
+    def _change(self, house_id: UUID, **changes) -> None:
+        self._properties[house_id] = replace(self.property(house_id), **changes)
+
+    def save_profile(self, house_id: UUID, profile: Profile) -> None:
+        self._change(house_id, profile=profile)
+
+    def add_cost(self, house_id: UUID, cost: FixedCost) -> None:
+        items = (*self.property(house_id).costs, replace(cost, id=uuid4()))
+        self._change(house_id, costs=items)
+
+    def delete_cost(self, house_id: UUID, cost_id: UUID) -> None:
+        items = self.property(house_id).costs
+        self._change(house_id, costs=tuple(c for c in items if c.id != cost_id))
+
+    def lookup_postal_code(self, code: str) -> dict:
+        raise RepositoryError("Postal code search needs a signed-in account.")
+
+    def save_finance(self, house_id: UUID, finance: Finance) -> None:
+        self._change(house_id, finance=finance)
+
+    def add_payment(self, house_id: UUID, payment: Payment) -> None:
+        items = (*self.property(house_id).payments, replace(payment, id=uuid4()))
+        self._change(house_id, payments=tuple(sorted(items, key=lambda p: p.paid_on)))
+
+    def delete_payment(self, house_id: UUID, payment_id: UUID) -> None:
+        items = self.property(house_id).payments
+        self._change(house_id, payments=tuple(p for p in items if p.id != payment_id))
+
+    def add_comparable(self, house_id: UUID, comparable: Comparable) -> None:
+        items = (*self.property(house_id).comparables, replace(comparable, id=uuid4()))
+        self._change(house_id, comparables=items)
+
+    def delete_comparable(self, house_id: UUID, comparable_id: UUID) -> None:
+        items = self.property(house_id).comparables
+        self._change(house_id, comparables=tuple(c for c in items if c.id != comparable_id))
+
+    def add_document(self, house_id: UUID, kind: str, file: Attachment) -> None:
+        items = (*self.property(house_id).documents, Document(uuid4(), kind, file.name))
+        self._change(house_id, documents=items)
+
+    def document_url(self, house_id: UUID, document: Document) -> str | None:
+        return None
+
+    def delete_document(self, house_id: UUID, document_id: UUID) -> None:
+        items = self.property(house_id).documents
+        self._change(house_id, documents=tuple(d for d in items if d.id != document_id))

@@ -4,12 +4,14 @@ from datetime import date
 
 import flet as ft
 
+from attachment import AttachmentError, make_attachment
 from config import Config, ConfigError, load_config
 from data.demo import demo_repository
 from data.repository import Repository, RepositoryError, SignedOutError
 from logic.formatting import parse_amount
 from logic.forms import ExpenseForm
 from logic.insights import new_form, saved_message
+from screens import appearance
 from screens.add_expense import AddExpenseScreen
 from screens.back_button import bind_back_button
 from screens.common import (
@@ -18,6 +20,7 @@ from screens.common import (
 )
 from screens.expenses import expenses
 from screens.overview import overview
+from screens.property import property_view
 from screens.rooms import rooms
 from screens.sign_in import sign_in
 
@@ -26,8 +29,9 @@ DESTINATIONS = [
     ("Overview", ft.Icons.DASHBOARD_OUTLINED, ft.Icons.DASHBOARD),
     ("Rooms", ft.Icons.MEETING_ROOM_OUTLINED, ft.Icons.MEETING_ROOM),
     ("Expenses", ft.Icons.RECEIPT_LONG_OUTLINED, ft.Icons.RECEIPT_LONG),
+    ("Property", ft.Icons.REAL_ESTATE_AGENT_OUTLINED, ft.Icons.REAL_ESTATE_AGENT),
 ]
-VIEWS = [overview, rooms, expenses]
+VIEWS = [overview, rooms, expenses, property_view]
 
 
 class BastionApp:
@@ -40,6 +44,7 @@ class BastionApp:
         self.tab = 0
         self.room_filter = None
         self.form_screen: AddExpenseScreen | None = None
+        self.document_kind = "contract"
         self.wide = self._is_wide(page.width)
         self.picker = ft.FilePicker(on_result=self._files_picked)
 
@@ -140,6 +145,19 @@ class BastionApp:
     def _files_picked(self, e: ft.FilePickerResultEvent) -> None:
         if self.form_screen and e.files:  # Empty when the user cancels.
             self.form_screen.add_files(e.files)
+        elif e.files:
+            self.attempt(lambda: self.add_documents(e.files))
+
+    def add_documents(self, files) -> None:
+        for picked in files:
+            try:
+                file = make_attachment(picked.name, picked.size, picked.bytes)
+            except AttachmentError as error:
+                self.notify(str(error))
+                return
+            self.repo.add_document(self.house.id, self.document_kind, file)
+        self.render()
+        self.notify("Document saved.")
 
     def save(self, form: ExpenseForm, new) -> None:
         expense = self.repo.add_expense(form.house_id, new)
@@ -322,9 +340,21 @@ class BastionApp:
                     ft.Icons.ADD_HOME_OUTLINED, tooltip="New house", width=TOUCH, height=TOUCH,
                     on_click=lambda e: self.new_house(),
                 ),
-                *self._account_buttons(),
+                self._menu(),
             ],
         )
+
+    def _menu(self) -> ft.Control:
+        """Appearance and, when signed in, the account actions."""
+        account = [] if self.repo.is_demo else [
+            ft.PopupMenuItem(
+                content="Reload", icon=ft.Icons.REFRESH, on_click=lambda e: self.reload()
+            ),
+            ft.PopupMenuItem(
+                content="Sign out", icon=ft.Icons.LOGOUT, on_click=lambda e: self.sign_out()
+            ),
+        ]
+        return appearance.menu(self.page, ft.Icons.MORE_VERT, "Menu", account)
 
     def _account_buttons(self) -> list[ft.Control]:
         if self.repo.is_demo:
@@ -483,6 +513,7 @@ def build_page(page: ft.Page) -> None:
     page.dark_theme = theme()
     page.theme_mode = ft.ThemeMode.SYSTEM
     page.padding = 0
+    appearance.restore(page)
     # One app and repository per session: tabs do not share data or sign-ins.
     current: BastionApp | None = None
 

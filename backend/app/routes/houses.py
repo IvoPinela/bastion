@@ -57,7 +57,13 @@ def delete_house(house_id: UUID, db: UserDb, user: User, files: Files) -> None:
             .eq("house_id", str(house_id))
             .order("storage_path")
         )
-        files.remove([a["storage_path"] for a in attachments])
+        documents = every(
+            lambda: db.table("house_documents")
+            .select("storage_path")
+            .eq("house_id", str(house_id))
+            .order("storage_path")
+        )
+        files.remove([a["storage_path"] for a in attachments + documents])
         one(db.table("houses").delete().eq("id", str(house_id)).execute().data, "House")
 
 

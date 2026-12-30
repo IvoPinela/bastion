@@ -1,6 +1,7 @@
 """The app shell and sign-in screen build without a running client."""
 
 import asyncio
+from datetime import date
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -12,6 +13,7 @@ from config import Config
 from data.demo import demo_repository
 from data.memory import InMemoryRepository
 from data.repository import RepositoryError, SignedOutError
+from screens import appearance
 
 
 class Page(SimpleNamespace):
@@ -92,3 +94,41 @@ def test_without_settings_sign_in_is_disabled(monkeypatch):
     page = Page()
     ui.build_page(page)
     assert "Sign-in is not set up" in shown(page)
+
+
+def test_appearance_menu_switches_the_theme():
+    page = Page()
+    menu = appearance.menu(page, ft.Icons.MORE_VERT, "Menu")
+    light, dark, system = menu.items
+    assert system.checked and not dark.checked
+    dark.on_click(None)
+    assert page.theme_mode == ft.ThemeMode.DARK and dark.checked and not system.checked
+    light.on_click(None)
+    assert page.theme_mode == ft.ThemeMode.LIGHT and light.checked and not dark.checked
+
+
+def test_property_screen_renders_the_demo_figures():
+    page = Page()
+    app = ui.BastionApp(page, demo_repository())
+    app.go(3)
+    assert "Still to pay" in shown(page) and "Comparable houses" in shown(page)
+
+
+def test_uploaded_document_is_listed():
+    repo = demo_repository()
+    app = ui.BastionApp(Page(), repo)
+    app.render()
+    app.add_documents([SimpleNamespace(name="CPCV.pdf", size=4, bytes=b"%PDF")])
+    [document] = repo.property(app.house.id).documents
+    assert (document.kind, document.name) == ("contract", "CPCV.pdf")
+
+
+def test_house_details_and_fixed_costs_are_shown():
+    page = Page()
+    repo = demo_repository()
+    app = ui.BastionApp(page, repo)
+    app.go(3)
+    assert "About the house" in shown(page) and "Fixed costs" in shown(page)
+    found = repo.property(app.house.id)
+    assert str(found.monthly_costs()) == "112.00"
+    assert found.profile.age(date(2026, 12, 31)) == 38
