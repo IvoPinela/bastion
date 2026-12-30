@@ -161,3 +161,16 @@ def compare(
         option(plan(left, annual_rate, months, current.instalment)),
         option(plan(left, annual_rate, months)),
     )
+
+
+def progress(found: Plan, months: int) -> tuple[Decimal, Decimal, Decimal]:
+    """Capital repaid, interest paid and capital still owed after ``months``."""
+    done = found.schedule[:max(0, months)]
+    repaid = sum((m.principal for m in done), ZERO)
+    return repaid, sum((m.interest for m in done), ZERO), found.capital - repaid
+
+
+def add_months(start: date, months: int) -> tuple[int, int]:
+    """(month, year) that many months after ``start``."""
+    year, month = divmod(start.year * 12 + start.month - 1 + months, 12)
+    return month + 1, year

@@ -58,3 +58,12 @@ def test_other_houses_are_not_found_and_a_token_is_needed(api, url):
     ok(api.put(f"/houses/{uuid4()}/loan", json=LOAN), 404)
     del api.headers["Authorization"]
     ok(api.get(url), 401)
+
+
+def test_changes_of_conditions(api, db, url):
+    db.tables["loan_changes"] = []
+    change = {"on_date": "2026-03-01", "rate_type": "variable", "rate": "2.500", "spread": "0.900",
+              "capital": "98000.00", "months": 336, "previous_rate": "3.050"}
+    made = ok(api.post(f"{url}/changes", json=change), 201)
+    assert len(ok(api.get(f"{url}/changes"))) == 1
+    ok(api.delete(f"{url}/changes/{made['id']}"), 204)

@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     # Both set: invoice files go to this mailbox instead of Supabase Storage.
     gmail_address: str = ""
     gmail_app_password: SecretStr = SecretStr("")
+    # Home Assistant for one house (specification 008). The token stays here.
+    ha_url: str = ""
+    ha_token: SecretStr = SecretStr("")
+    ha_house_id: str = ""
 
     @field_validator("gmail_app_password")
     @classmethod

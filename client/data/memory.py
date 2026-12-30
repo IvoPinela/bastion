@@ -11,7 +11,9 @@ from core.money import MAX_AMOUNT, resolve_vat
 from core.summary import LineAmount, RoomBudget, Summary, summarise
 from data.models import Comparable, Document, Expense, FixedCost, House, Material, NewExpense
 from data.models import NewLine, Payment, Profile, Property, Room
+from data.invest import InvestMemory
 from data.loan import LoanMemory
+from data.smart import SmartMemory
 from data.plan import PlanMemory
 from data.repository import RepositoryError
 from logic.forms import MAX_LINES, MAX_NAME, ExpenseForm
@@ -34,7 +36,7 @@ def _budget(budget: Decimal) -> Decimal:
     return budget
 
 
-class InMemoryRepository(PlanMemory, SecurityMemory, LoanMemory):
+class InMemoryRepository(PlanMemory, SecurityMemory, LoanMemory, SmartMemory, InvestMemory):
     is_demo = False
 
     def __init__(self) -> None:

@@ -8,6 +8,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 import flet as ft
+import flet.canvas as cv
 import pytest
 
 # test_http puts the backend on the path.
@@ -24,6 +25,7 @@ from data.memory import InMemoryRepository
 from data.repository import RepositoryError
 from data.security import Alert, Device, Port, Scanner, SecurityHttp, SecurityMemory
 from screens import security
+from screens import security_charts as charts
 from screens.security import RISKS, assess, explain, seed_security, security_view
 
 CLIENT = Path(__file__).resolve().parents[1]
@@ -416,17 +418,147 @@ def test_explanations_are_translated(monkeypatch):
 
 def test_every_text_has_every_translation():
     keys = []
-    for name in ("data/security.py", "screens/security.py"):
+    for name in ("data/security.py", "screens/security.py", "screens/security_charts.py"):
         for node in ast.walk(ast.parse((CLIENT / name).read_text(encoding="utf-8"))):
             if (isinstance(node, ast.Call) and getattr(node.func, "id", "") == "tr"
                     and node.args and isinstance(node.args[0], ast.Constant)):
                 keys.append(node.args[0].value)
     keys += [text for r in RISKS for text in (r.why, r.todo)]
     keys += [word for _, word, _ in security.SEVERITIES.values()]
+    keys += [words for *_, words in charts.LEVELS.values()]
+    keys += [text for _, what, how in security.HARDENING for text in (what, how)]
+    keys += [text for text, _ in security.posture_checks(assess([], [], [], NOW), [])]
     for code, catalog in i18n.CATALOG.items():
         assert not [k for k in keys if k not in catalog], code
     lines = (CLIENT / "i18n" / "security.txt").read_text(encoding="utf-8").splitlines()
     assert all(len(line.split("|")) == 5 for line in lines if line)
+
+
+# --- Pictures and checklist -------------------------------------------------------
+
+
+def passed(scanners, devices, alerts):
+    status = assess(scanners, devices, alerts, NOW)
+    return [ok for _, ok in security.posture_checks(status, devices)]
+
+
+def test_gauge_counts_only_what_the_data_shows():
+    scanner = [Scanner(uuid4(), uuid4(), "PC", None, NOW)]
+    assert passed(scanner, [a_device()], []) == [True] * 5
+    # Nothing found is not the same as nothing wrong.
+    assert passed(scanner, [], []) == [True, None, None, None, None]
+    assert passed(scanner, [a_device(known=False, ports=[(23, None)])],
+                  [an_alert("new_device", "warning")]) == [True, False, True, False, False]
+    old = NOW - timedelta(days=8)
+    assert passed([], [a_device(ports=[(445, None)], seen=old)], [])[:3] == [False, True, False]
+
+
+def test_gauge_and_donut_shapes():
+    def filled(shapes):
+        return [s for s in shapes if s.paint.stroke_width > 4]
+
+    assert len(charts.gauge_shapes(3, 5, "x")) == 8
+    assert len(filled(charts.gauge_shapes(3, 5, "x"))) == 3
+    assert filled(charts.gauge_shapes(3, 5, "x", 0)) == []
+    assert filled(charts.gauge_shapes(0, 5, "x")) == []
+    solid, dashed = charts.donut_shapes(2, 2)
+    assert solid.sweep_angle == pytest.approx(dashed.sweep_angle)
+    assert dashed.paint.stroke_dash_pattern and not solid.paint.stroke_dash_pattern
+    assert len(charts.donut_shapes(3, 0)) == len(charts.donut_shapes(0, 0)) == 1
+
+
+@pytest.mark.parametrize("width", [None, 360, 1200])
+def test_map_nodes_are_large_apart_and_inside(width):
+    side = charts.map_side(width)
+    assert width != 360 or side == 288
+    points = charts.positions(charts.ring_capacity(side), side)
+    for index, (x, y) in enumerate(points):
+        assert 24 <= x <= side - 24 and 24 <= y <= side - 24
+        other = points[index - 1]
+        assert ((x - other[0]) ** 2 + (y - other[1]) ** 2) ** 0.5 >= 48
+        assert ((x - side / 2) ** 2 + (y - side / 2) ** 2) ** 0.5 >= 24 + 28
+
+
+def test_router_guess_and_exposed_services():
+    def at(ip, *ports):
+        return Device(uuid4(), uuid4(), "3c:52:82:00:00:01", ip, None, None, None, None, True,
+                      NOW, NOW, tuple(Port(n, "tcp", s, True, NOW, NOW) for n, s in ports))
+
+    first, second = at("192.168.1.254", (80, "http")), at("192.168.1.1", (80, None), (23, None))
+    assert security.find_router([first, second]) is second
+    assert security.find_router([first]) is first
+    assert security.find_router([at("192.168.1.11")]) is None
+    assert [(name, count) for name, count, _ in security.exposed_services([first, second])] == [
+        ("23/tcp", 1), ("80/tcp (http)", 2)]
+
+
+def demo_screen():
+    demo = demo_repository()
+    demo.__class__ = MemoryRepo
+    house_id = demo.list_houses()[0].id
+    if not demo.list_devices(house_id):
+        seed_security(demo, house_id)
+    return open_screen(demo)
+
+
+def node(page, tooltip_start):
+    return next(c for c in controls(page.controls)
+                if isinstance(c, ft.Container) and str(c.tooltip).startswith(tooltip_start))
+
+
+def test_map_tap_shows_the_device():
+    page, app = demo_screen()
+    camera = node(page, "Hall camera")
+    assert "Critical port open" in camera.tooltip and camera.width >= 48
+    assert "3c:52:82:00:00:17" in shown(page)  # in the list below
+    before = shown(page).count("3c:52:82:00:00:17")
+    camera.on_click(None)
+    assert camera.border.top.color == ft.Colors.ON_SURFACE
+    assert shown(page).count("3c:52:82:00:00:17") == before + 1
+    app.render()  # the choice survives a redraw
+    assert node(page, "Hall camera").border.top.color == ft.Colors.ON_SURFACE
+
+
+def test_checklist_is_kept_in_the_session():
+    page, app = demo_screen()
+    assert "0 of 9 done" in shown(page)
+    box = next(c for c in controls(page.controls) if isinstance(c, ft.Checkbox) and c.data == "wps")
+    box.value = True
+    box.on_change(ft.ControlEvent(name="change", control=box))
+    assert "1 of 9 done" in shown(page)
+    app.render()
+    assert "1 of 9 done" in shown(page)
+
+
+def test_pictures_grow_once_and_end_complete(monkeypatch):
+    tasks = []
+    monkeypatch.setattr(charts, "FRAME_SECONDS", 0)
+    def run_task(self, task):
+        if task.__name__ != "reveal_screen":  # the screen transition is not a picture
+            tasks.append(task)
+
+    monkeypatch.setattr(ClientPage, "run_task", run_task, raising=False)
+    monkeypatch.setattr(ui.appearance, "_remember", lambda *a: None)
+    page, app = demo_screen()
+    assert len(tasks) == 2  # gauge and donut
+
+    def canvases():
+        return [c for c in controls(page.controls) if isinstance(c, cv.Canvas)]
+
+    gauge = canvases()[0]
+    empty = len(gauge.shapes)
+    for task in tasks:
+        asyncio.run(task())  # not mounted: update() is refused, the shapes still end full
+    assert len(gauge.shapes) > empty
+    app.render()
+    assert len(tasks) == 2
+
+
+def test_never_scanned_shows_checklist_but_no_gauge(server, repo, house):
+    page, app = open_screen(repo)
+    text = shown(page)
+    assert "Harden your router" in text and "Checks passed" not in text
+    assert "Network map" not in text
 
 
 # --- Demo -------------------------------------------------------------------------

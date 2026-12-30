@@ -145,7 +145,7 @@ def test_http_repository_against_the_api():
     from app.routes import plan as routes
 
     server = Server()
-    server.db.tables.update(plan_rooms=[], plan_items=[])
+    server.db.tables.update(plan_rooms=[], plan_items=[], room_photos=[])
     if not any(getattr(r, "path", "").endswith("/plan") for r in server.api.app.routes):
         server.api.app.include_router(routes.router)
     remove = server.db.remove

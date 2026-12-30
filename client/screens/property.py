@@ -16,6 +16,7 @@ from data.repository import RepositoryError
 from logic.formatting import day, money, parse_amount
 from logic.search import is_similar, map_url, price_range, searches
 from screens.house_map import map_card
+from screens.invest import invest_view
 from screens.loan import loan_view
 from screens.common import (
     DECIMAL_KEYBOARD, M, S, TOUCH, card, grid, heading, muted, pair, secondary_button,
@@ -565,6 +566,26 @@ def property_view(app) -> list[ft.Control]:
     )
     about = _profile_card(app, found.profile)
     similar = _search_card(found.profile, result.value)
-    return [title(tr("Property")), map_card(app, found), grid([
-        about, purchase, value, costs, others, similar, documents,
-    ]), *loan_view(app)]
+    section = getattr(app, "property_section", "house")
+
+    def choose(e):
+        app.property_section = next(iter(e.control.selected))  # a set or a list
+        app.render()
+
+    switch = ft.SegmentedButton(
+        selected=[section], show_selected_icon=False, on_change=choose,
+        segments=[
+            ft.Segment(value="house", label=ft.Text(tr("House")), icon=ft.Icons.HOME_OUTLINED),
+            ft.Segment(value="loan", label=ft.Text(tr("Loan")), icon=ft.Icons.PAYMENTS_OUTLINED),
+            ft.Segment(value="value", label=ft.Text(tr("Renting")), icon=ft.Icons.TRENDING_UP),
+        ],
+    )
+    if section == "loan":
+        body = loan_view(app)
+    elif section == "value":
+        body = invest_view(app)
+    else:
+        body = [map_card(app, found), grid([
+            about, purchase, value, costs, others, similar, documents,
+        ])]
+    return [title(tr("Property")), switch, *body]

@@ -1,0 +1,60 @@
+Sofa|Sofá|Sofá|Canapé|Sofa
+Bed|Cama|Cama|Lit|Bett
+Table|Mesa|Mesa|Table|Tisch
+Chair|Cadeira|Silla|Chaise|Stuhl
+Wardrobe|Roupeiro|Armario|Armoire|Kleiderschrank
+Kitchen counter|Bancada de cozinha|Encimera de cocina|Plan de travail|Küchenarbeitsplatte
+Fridge|Frigorífico|Nevera|Réfrigérateur|Kühlschrank
+Oven and hob|Forno e placa|Horno y placa|Four et plaque|Backofen und Kochfeld
+Sink|Lava-loiça ou lavatório|Fregadero o lavabo|Évier ou lavabo|Spüle oder Waschbecken
+Washing machine|Máquina de lavar roupa|Lavadora|Lave-linge|Waschmaschine
+Toilet|Sanita|Inodoro|Toilettes|Toilette
+Bathtub|Banheira|Bañera|Baignoire|Badewanne
+Shower|Duche|Ducha|Douche|Dusche
+TV unit|Móvel de TV|Mueble de TV|Meuble TV|TV-Möbel
+Desk|Secretária|Escritorio|Bureau|Schreibtisch
+Bookshelf|Estante|Estantería|Étagère|Regal
+Rug|Tapete|Alfombra|Tapis|Teppich
+Plant|Planta decorativa|Planta decorativa|Plante|Zimmerpflanze
+Other object|Outro objeto|Otro objeto|Autre objet|Anderes Objekt
+White|Branco|Blanco|Blanc|Weiß
+Cream|Creme|Crema|Crème|Creme
+Beige|Bege|Beige|Beige|Beige
+Light wood|Madeira clara|Madera clara|Bois clair|Helles Holz
+Dark wood|Madeira escura|Madera oscura|Bois foncé|Dunkles Holz
+Silver grey|Cinzento claro|Gris claro|Gris clair|Hellgrau
+Dark grey|Cinzento escuro|Gris oscuro|Gris foncé|Dunkelgrau
+Black|Preto|Negro|Noir|Schwarz
+Red|Vermelho|Rojo|Rouge|Rot
+Terracotta|Terracota|Terracota|Terre cuite|Terrakotta
+Yellow|Amarelo|Amarillo|Jaune|Gelb
+Sage green|Verde-sálvia|Verde salvia|Vert sauge|Salbeigrün
+Green|Verde|Verde|Vert|Grün
+Light blue|Azul-claro|Azul claro|Bleu clair|Hellblau
+Navy blue|Azul-marinho|Azul marino|Bleu marine|Marineblau
+Pink|Cor-de-rosa|Rosa|Rose|Rosa
+Add a piece of furniture|Adicionar um móvel|Añadir un mueble|Ajouter un meuble|Möbelstück hinzufügen
+Furniture|Mobiliário|Muebles|Mobilier|Möbel
+Look at your photos, add each piece you see and match its colour.|Olha para as tuas fotografias, adiciona cada móvel que vês e escolhe a cor igual.|Mira tus fotos, añade cada mueble que veas e iguala su color.|Regardez vos photos, ajoutez chaque meuble visible et choisissez sa couleur.|Sieh dir deine Fotos an, füge jedes Möbelstück hinzu und wähle die passende Farbe.
+This room has no furniture yet.|Esta divisão ainda não tem móveis.|Esta habitación aún no tiene muebles.|Cette pièce n'a pas encore de meubles.|Dieser Raum hat noch keine Möbel.
+Seen from above. Tap a piece to choose it, then tap where it goes.|Vista de cima. Toca num móvel para o escolher e depois no sítio onde fica.|Vista desde arriba. Toca un mueble para elegirlo y después su sitio.|Vue de dessus. Touchez un meuble pour le choisir, puis son emplacement.|Ansicht von oben. Tippe ein Möbelstück an und dann auf seinen Platz.
+Colour code (#RRGGBB)|Código da cor (#RRGGBB)|Código de color (#RRGGBB)|Code couleur (#RRGGBB)|Farbcode (#RRGGBB)
+Use a code like {0}.|Usa um código como {0}.|Usa un código como {0}.|Utilisez un code comme {0}.|Verwende einen Code wie {0}.
+Move left|Mover para a esquerda|Mover a la izquierda|Déplacer à gauche|Nach links bewegen
+Move up|Mover para cima|Mover arriba|Déplacer vers le haut|Nach oben bewegen
+Move down|Mover para baixo|Mover abajo|Déplacer vers le bas|Nach unten bewegen
+Move right|Mover para a direita|Mover a la derecha|Déplacer à droite|Nach rechts bewegen
+Rotate 90°|Rodar 90°|Girar 90°|Pivoter de 90°|Um 90° drehen
+Duplicate|Duplicar|Duplicar|Dupliquer|Duplizieren
+Remove piece|Remover móvel|Quitar mueble|Retirer le meuble|Möbelstück entfernen
+Depth|Profundidade|Fondo|Profondeur|Tiefe
+Colour|Cor|Color|Couleur|Farbe
+Width of the room in metres|Largura da divisão em metros|Ancho de la habitación en metros|Largeur de la pièce en mètres|Breite des Raums in Metern
+Use a width between {0} and {1} metres.|Usa uma largura entre {0} e {1} metros.|Usa un ancho entre {0} y {1} metros.|Utilisez une largeur entre {0} et {1} mètres.|Verwende eine Breite zwischen {0} und {1} Metern.
+Walls, floor and size|Paredes, chão e tamanho|Paredes, suelo y tamaño|Murs, sol et taille|Wände, Boden und Größe
+Wall colour|Cor das paredes|Color de las paredes|Couleur des murs|Wandfarbe
+Floor colour|Cor do chão|Color del suelo|Couleur du sol|Bodenfarbe
+Standard colours|Cores padrão|Colores estándar|Couleurs standard|Standardfarben
+Photos and furniture|Fotografias e móveis|Fotos y muebles|Photos et meubles|Fotos und Möbel
+This piece no longer exists.|Este móvel já não existe.|Este mueble ya no existe.|Ce meuble n'existe plus.|Dieses Möbelstück gibt es nicht mehr.
+Furniture not found|Móvel não encontrado|Mueble no encontrado|Meuble introuvable|Möbelstück nicht gefunden

@@ -1,0 +1,31 @@
+Add photo of this wall|Adicionar foto desta parede|Añadir foto de esta pared|Ajouter une photo de ce mur|Foto dieser Wand hinzufügen
+Back to the floor plan|Voltar à planta|Volver al plano|Retour au plan|Zurück zum Grundriss
+Bottom wall|Parede de baixo|Pared inferior|Mur du bas|Untere Wand
+Budget, expenses, loan, value and floor plan.|Orçamento, despesas, crédito, valor e planta.|Presupuesto, gastos, hipoteca, valor y plano.|Budget, dépenses, prêt, valeur et plan.|Budget, Ausgaben, Kredit, Wert und Grundriss.
+Controlling devices is not connected yet. It needs to know which smart home system you use.|O controlo dos aparelhos ainda não está ligado. Falta saber que sistema de casa inteligente usas.|El control de dispositivos aún no está conectado. Falta saber qué sistema de hogar inteligente usas.|Le pilotage des appareils n'est pas encore connecté. Il faut savoir quel système domotique vous utilisez.|Die Gerätesteuerung ist noch nicht verbunden. Dafür muss bekannt sein, welches Smart-Home-System du nutzt.
+Cybersecurity|Cibersegurança|Ciberseguridad|Cybersécurité|Cybersicherheit
+Delete the photos of this room first.|Apaga primeiro as fotos desta divisão.|Borra primero las fotos de esta habitación.|Supprimez d'abord les photos de cette pièce.|Lösche zuerst die Fotos dieses Raums.
+Devices on your network, open ports and alerts.|Aparelhos na tua rede, portas abertas e alertas.|Dispositivos en tu red, puertos abiertos y alertas.|Appareils du réseau, ports ouverts et alertes.|Geräte im Netzwerk, offene Ports und Warnungen.
+Go inside (photos)|Entrar (fotos)|Entrar (fotos)|Entrer (photos)|Hineingehen (Fotos)
+Left wall|Parede da esquerda|Pared izquierda|Mur de gauche|Linke Wand
+Name devices and give them a room|Dar nome e divisão aos aparelhos|Poner nombre y habitación a los dispositivos|Nommer les appareils et leur attribuer une pièce|Geräte benennen und Räumen zuordnen
+No devices found yet. Run the network scanner.|Ainda não há aparelhos. Corre o scanner de rede.|Aún no hay dispositivos. Ejecuta el escáner de red.|Aucun appareil pour l'instant. Lancez le scanner réseau.|Noch keine Geräte. Starte den Netzwerkscanner.
+No photo of this wall yet.|Ainda não há foto desta parede.|Aún no hay foto de esta pared.|Pas encore de photo de ce mur.|Noch kein Foto dieser Wand.
+Open|Abrir|Abrir|Ouvrir|Öffnen
+Open alerts|Alertas em aberto|Alertas abiertas|Alertes ouvertes|Offene Warnungen
+Photo deleted.|Foto apagada.|Foto borrada.|Photo supprimée.|Foto gelöscht.
+Photo saved.|Foto guardada.|Foto guardada.|Photo enregistrée.|Foto gespeichert.
+Property and works|Imóvel e obras|Inmueble y obras|Bien immobilier et travaux|Immobilie und Umbau
+Right wall|Parede da direita|Pared derecha|Mur de droite|Rechte Wand
+Smart home|Casa inteligente|Hogar inteligente|Maison connectée|Smart Home
+The photo could not be downloaded.|Não foi possível descarregar a foto.|No se pudo descargar la foto.|Impossible de télécharger la photo.|Das Foto konnte nicht geladen werden.
+This photo cannot be shown.|Esta foto não pode ser mostrada.|Esta foto no se puede mostrar.|Cette photo ne peut pas être affichée.|Dieses Foto kann nicht angezeigt werden.
+Top wall|Parede de cima|Pared superior|Mur du haut|Obere Wand
+Turn left|Virar à esquerda|Girar a la izquierda|Tourner à gauche|Nach links drehen
+Turn right|Virar à direita|Girar a la derecha|Tourner à droite|Nach rechts drehen
+Turn to the wall you want, then add its photo.|Vira para a parede que queres e adiciona a foto.|Gira hasta la pared que quieras y añade su foto.|Tournez vers le mur voulu, puis ajoutez sa photo.|Drehe zur gewünschten Wand und füge ihr Foto hinzu.
+Use a JPEG, PNG or WebP photo.|Usa uma foto JPEG, PNG ou WebP.|Usa una foto JPEG, PNG o WebP.|Utilisez une photo JPEG, PNG ou WebP.|Verwende ein JPEG-, PNG- oder WebP-Foto.
+What do you want to do?|O que queres fazer?|¿Qué quieres hacer?|Que voulez-vous faire ?|Was möchtest du tun?
+Lights and sockets through Home Assistant.|Luzes e tomadas através do Home Assistant.|Luces y enchufes a través de Home Assistant.|Lumières et prises via Home Assistant.|Licht und Steckdosen über Home Assistant.
+Loan|Crédito|Hipoteca|Prêt|Kredit
+Renting|Arrendar|Alquiler|Location|Vermietung

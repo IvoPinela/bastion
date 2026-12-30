@@ -44,6 +44,60 @@ class PlanRoomRead(ResponseModel):
     y: float
     w: float
     h: float
+    wall_color: str = ""
+    floor_color: str = ""
+    width_cm: int = 0
+
+
+Color = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$", to_upper=True)]
+RoomColor = Annotated[str, StringConstraints(pattern=r"^(#[0-9A-Fa-f]{6})?$", to_upper=True)]
+FurnitureKind = Literal[
+    "sofa", "bed", "table", "chair", "wardrobe", "counter", "fridge", "oven", "sink", "washer",
+    "toilet", "bathtub", "shower", "tv_unit", "desk", "shelf", "rug", "plant", "box",
+]
+Centre = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
+FloorSide = Annotated[int, Field(ge=10, le=600)]
+
+
+class RoomStyleWrite(RequestModel):
+    """Empty colours and a width of zero mean "not set"."""
+
+    wall_color: RoomColor = ""
+    floor_color: RoomColor = ""
+    width_cm: int = 0
+
+    @model_validator(mode="after")
+    def _width(self) -> Self:
+        if self.width_cm and not 100 <= self.width_cm <= 3000:
+            raise ValueError("width is out of range")
+        return self
+
+
+class FurnitureWrite(RequestModel):
+    """The centre is in fractions of the room, the sizes are centimetres."""
+
+    room_id: UUID
+    kind: FurnitureKind
+    x: Centre
+    y: Centre
+    width: FloorSide
+    depth: FloorSide
+    height: Annotated[int, Field(ge=1, le=300)]
+    rotation: Literal[0, 90, 180, 270] = 0
+    color: Color
+
+
+class FurnitureRead(ResponseModel):
+    id: UUID
+    room_id: UUID
+    kind: str
+    x: float
+    y: float
+    width: int
+    depth: int
+    height: int
+    rotation: int
+    color: str
 
 
 class PlanItemWrite(RequestModel):
@@ -74,3 +128,12 @@ class PlanItemRead(ResponseModel):
 class PlanRead(ResponseModel):
     rooms: list[PlanRoomRead]
     items: list[PlanItemRead]
+
+
+Wall = Literal["north", "east", "south", "west"]
+
+
+class PhotoRead(ResponseModel):
+    id: UUID
+    room_id: UUID
+    wall: str

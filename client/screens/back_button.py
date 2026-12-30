@@ -16,7 +16,11 @@ def bind_back_button(page: ft.Page, current_app: Callable[[], object | None]) ->
     async def on_back(e) -> None:
         app = current_app()
         target = back_target(app.form_screen is not None, app.tab) if app else Back.EXIT
-        if target is Back.CLOSE_FORM:
+        # From the first tab, back returns to the menu before leaving the app.
+        if target is Back.EXIT and app and getattr(app, "has_hub", False) and not app.hub:
+            app.show_hub()
+            target = Back.HOME
+        elif target is Back.CLOSE_FORM:
             app.leave_form()  # Keeps what was typed as a draft.
         elif target is Back.HOME:
             app.go(HOME_TAB)

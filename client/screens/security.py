@@ -1,7 +1,9 @@
 """Home network security: status, alerts, devices and scanners (specification 003).
 
 The status is words, not a score: a scan of common TCP ports cannot say that a
-network is safe, only what it saw and when.
+network is safe, only what it saw and when. The gauge only counts named checks
+on that data (passed out of total), and the hardening list is what the owner says
+was done, which the scanner cannot verify.
 """
 
 import re
@@ -15,8 +17,9 @@ from data.repository import RepositoryError
 from data.security import MAX_LABEL, Alert, Device, Port, Scanner
 from i18n import tr
 from logic.formatting import day
+from screens import security_charts as charts
 from screens.common import (
-    M, S, TOUCH, card, grid, heading, muted, pair, secondary_button, status_line, title,
+    M, S, TOUCH, XS, card, grid, heading, muted, pair, secondary_button, status_line, title,
 )
 
 STALE_AFTER = timedelta(days=7)
@@ -24,6 +27,7 @@ FIRST_ALERTS = 10
 FIRST_DEVICES = 20
 RECENT_ACKNOWLEDGED = 5
 MAX_HARMLESS_PORTS = 12
+MAX_SERVICE_BARS = 8
 
 
 @dataclass(frozen=True)
@@ -179,7 +183,7 @@ def _device_label(device: Device) -> str:
     return device.name or device.hostname or device.vendor or device.ip or device.mac
 
 
-def _status_card(status: Status, total: int) -> ft.Control:
+def _status_card(status: Status, total: int, picture: list[ft.Control]) -> ft.Control:
     color = ft.Colors.ERROR if status.level == "critical" else None
     rows: list[ft.Control] = [
         ft.Row(spacing=S, controls=[
@@ -195,17 +199,278 @@ def _status_card(status: Status, total: int) -> ft.Control:
         ))
     if status.last_scan:
         rows += [
-            *[pair(tr('Open alerts: {0}', tr(word)), str(status.counts[level]))
-              for level, (_, word, _) in SEVERITIES.items()],
             pair(tr("Risky ports still open"), str(status.risky_open)),
             pair(tr("Devices found"), str(total)),
             pair(tr("Not yet marked as known"), str(status.unknown)),
         ]
+    rows += picture
     rows.append(muted(tr(
         "Limits: only the 1000 most common TCP ports are checked. Passwords, software updates "
         "and access from the internet are not checked, so this is not a guarantee of security."
     )))
     return card(*rows)
+
+
+# --- Posture checks and pictures -------------------------------------------------
+
+
+def posture_checks(status: Status, devices: list[Device]) -> list[tuple[str, bool | None]]:
+    """The gauge: (check, passed). ``None`` means the data cannot tell, which does not pass.
+
+    Every check counts the same, so the gauge reads passed / total.
+    """
+    seen = bool(devices)
+
+    def open_risk(severity: str) -> bool:
+        return any(
+            (risk := _port_risk(p)) and risk.severity == severity
+            for d in devices for p in d.ports if p.open
+        )
+
+    return [
+        ("A scan arrived in the last 7 days", status.last_scan is not None and not status.stale),
+        ("No port with a critical risk is open", not open_risk("critical") if seen else None),
+        ("No other risky port is open", not open_risk("warning") if seen else None),
+        ("Every device is marked as known", status.unknown == 0 if seen else None),
+        ("No alert is waiting for you", not any(status.counts.values()) if seen else None),
+    ]
+
+
+def _gauge_part(app, status: Status, devices: list[Device], animate: bool) -> list[ft.Control]:
+    checks = posture_checks(status, devices)
+    passed = sum(bool(ok) for _, ok in checks)
+    color = ft.Colors.ERROR if status.level == "critical" else ft.Colors.PRIMARY
+    rows: list[ft.Control] = [
+        ft.Row(
+            alignment=ft.MainAxisAlignment.CENTER,
+            controls=[charts.gauge(app.page, passed, len(checks), color, animate)],
+        ),
+    ]
+    for text, ok in checks:
+        if ok is None:
+            rows.append(status_line(ft.Icons.HELP_OUTLINE, tr("Cannot tell: {0}", tr(text))))
+        elif ok:
+            rows.append(status_line(ft.Icons.CHECK_CIRCLE_OUTLINE, tr("Passed: {0}", tr(text))))
+        else:
+            rows.append(status_line(ft.Icons.CANCEL_OUTLINED, tr("Not passed: {0}", tr(text))))
+    rows.append(muted(tr(
+        "How the gauge is counted: checks passed out of {0}, all with the same weight. "
+        "It is not a security rating: one critical port matters more than all the rest.",
+        len(checks),
+    )))
+    return rows
+
+
+def exposed_services(devices: list[Device]) -> list[tuple[str, int, Risk | None]]:
+    """(port and service, devices with it open, risk): risky first, then most common."""
+    found: dict[tuple[int, str], list] = {}
+    for device in devices:
+        for port in device.ports:
+            if not port.open:
+                continue
+            entry = found.setdefault((port.port, port.protocol), [port.service, set(), None])
+            entry[0] = entry[0] or port.service
+            entry[1].add(device.id)
+            entry[2] = entry[2] or _port_risk(port)
+    ordered = sorted(found.items(), key=lambda item: (
+        SEVERITIES[item[1][2].severity][0] if item[1][2] else len(SEVERITIES),
+        -len(item[1][1]), item[0],
+    ))
+    return [
+        (f"{number}/{protocol}" + (f" ({service})" if service else ""), len(ids), risk)
+        for (number, protocol), (service, ids, risk) in ordered
+    ]
+
+
+_SEVERITY_COLORS = {
+    "critical": ft.Colors.ERROR, "warning": ft.Colors.TERTIARY, "info": ft.Colors.PRIMARY,
+}
+
+
+def _charts_section(
+    app, status: Status, devices: list[Device], animate: bool
+) -> list[ft.Control]:
+    cards: list[ft.Control] = []
+    if devices:
+        cards.append(card(
+            heading(tr("Known and unknown devices")),
+            charts.donut(app.page, len(devices) - status.unknown, status.unknown, animate),
+        ))
+    cards.append(card(
+        heading(tr("Open alerts by severity")),
+        charts.bars([
+            charts.Bar(icon, tr(word), status.counts[level], _SEVERITY_COLORS[level])
+            for level, (_, word, icon) in SEVERITIES.items()
+        ]),
+    ))
+    services = exposed_services(devices)
+    if services:
+        items = []
+        for name, count, risk in services[:MAX_SERVICE_BARS]:
+            if risk:
+                _, word, icon = SEVERITIES[risk.severity]
+                items.append(charts.Bar(
+                    icon, f"{name} · {tr(word)}", count, _SEVERITY_COLORS[risk.severity]
+                ))
+            else:
+                items.append(charts.Bar(ft.Icons.LAN_OUTLINED, name, count, ft.Colors.PRIMARY))
+        rows = [
+            heading(tr("Open services")),
+            muted(tr("Number of devices with each port open on your network.")),
+            charts.bars(items),
+        ]
+        if len(services) > MAX_SERVICE_BARS:
+            rows.append(muted(tr('and {0} more', len(services) - MAX_SERVICE_BARS)))
+        cards.append(card(*rows))
+    return [grid(cards)]
+
+
+# --- Network map -----------------------------------------------------------------
+
+
+def device_level(device: Device) -> str:
+    """The worst open risky port, else whether the owner knows the device."""
+    risks = [r.severity for p in device.ports if p.open and (r := _port_risk(p))]
+    if risks:
+        return min(risks, key=lambda s: SEVERITIES[s][0])
+    return "ok" if device.known else "new"
+
+
+def find_router(devices: list[Device]) -> Device | None:
+    """A guess: the API does not say which device is the router.
+
+    Home routers usually take the address ending in .1, some .254.
+    """
+    for ending in (".1", ".254"):
+        for device in devices:
+            if (device.ip or "").endswith(ending):
+                return device
+    return None
+
+
+def _map_detail(app, device: Device | None, rooms: dict) -> ft.Control:
+    if device is None:
+        return ft.Container(key="none")
+    rows: list[ft.Control] = [
+        heading(_device_label(device)),
+        status_line(
+            charts.LEVELS[device_level(device)][2], tr(charts.LEVELS[device_level(device)][3])
+        ),
+        pair(tr("IP address"), device.ip or "-"),
+        pair(tr("MAC address"), device.mac),
+        pair(tr("Room"), rooms.get(device.room_id) or "-"),
+        *_port_rows(device),
+        ft.Row(wrap=True, controls=[secondary_button(
+            tr("Edit device"), lambda e: edit_device(app, device), ft.Icons.EDIT_OUTLINED
+        )]),
+    ]
+    return ft.Container(
+        key=str(device.id), padding=M, border_radius=8,
+        bgcolor=ft.Colors.SURFACE_CONTAINER,
+        content=ft.Column(tight=True, spacing=S, controls=rows,
+                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+    )
+
+
+def _map_section(app, devices: list[Device], rooms: dict) -> list[ft.Control]:
+    if not devices:
+        return []
+    by_key = {str(d.id): d for d in devices}
+    router = find_router(devices)
+    order = list(charts.LEVELS)
+    others = sorted(
+        (d for d in devices if d is not router), key=lambda d: order.index(device_level(d))
+    )
+
+    def node(device: Device) -> charts.Node:
+        return charts.Node(str(device.id), _device_label(device), device_level(device))
+
+    selected = getattr(app, "security_selected", "")
+    return [card(
+        heading(tr("Network map")),
+        muted(tr(
+            "A drawing, not the real wiring: the scan cannot see how devices connect. The "
+            "device with an address ending in .1 or .254 is taken to be the router."
+        )),
+        *charts.network_map(
+            app.page, node(router) if router else None, [node(d) for d in others], selected,
+            lambda key: _map_detail(app, by_key.get(key), rooms),
+            lambda key: setattr(app, "security_selected", key),
+        ),
+    )]
+
+
+# --- Hardening checklist ---------------------------------------------------------
+
+# (key, what to do, why and how). The scanner cannot check any of these.
+HARDENING = (
+    ("wpa", "Wi-Fi uses WPA3, or at least WPA2 (AES)",
+     "In the router's Wi-Fi security settings. Avoid WEP, WPA and TKIP: they can be broken."),
+    ("wifi_password", "The Wi-Fi password is long and is not the one on the label",
+     "Use several unrelated words, at least 15 characters."),
+    ("admin_password", "The router administration password was changed",
+     "Open the address on the router label, often 192.168.1.1 or 192.168.1.254. If the "
+     "operator locks a setting, ask their support."),
+    ("wps", "WPS is off",
+     "Connecting with a button or PIN is convenient, but the PIN can be guessed."),
+    ("upnp", "UPnP is off",
+     "It lets devices open ports to the internet without asking you. Some games may need "
+     "a port opened by hand."),
+    ("remote", "Remote administration and unused port forwarding are off",
+     "Nobody should reach the router's settings from the internet."),
+    ("guest", "Visitors and smart devices use a guest network",
+     "A camera or plug that is taken over then cannot reach your computers."),
+    ("updates", "Router, phones, computers and smart devices are up to date",
+     "Turn on automatic updates where possible. Replace devices that no longer get them."),
+    ("iot_passwords", "No camera or smart device keeps its factory password",
+     "Change it in the device's app, and turn on two-step verification if offered."),
+)
+
+
+def _ticked(app) -> set[str]:
+    """What the owner marked as done for this house, for as long as the app is open."""
+    if not hasattr(app, "security_checklist"):
+        app.security_checklist = {}
+    return app.security_checklist.setdefault(app.house.id, set())
+
+
+def _checklist_section(app) -> list[ft.Control]:
+    done = _ticked(app)
+    progress = ft.Text(weight=ft.FontWeight.W_500)
+    bar = ft.ProgressBar(bar_height=10, border_radius=4)
+
+    def count():
+        progress.value = tr("{0} of {1} done", len(done), len(HARDENING))
+        bar.value = len(done) / len(HARDENING)
+        bar.semantics_label = progress.value
+
+    def toggle(key: str, value: bool) -> None:
+        done.add(key) if value else done.discard(key)
+        count()
+        app.page.update()
+
+    count()
+    rows: list[ft.Control] = [
+        heading(tr("Harden your router and smart devices")),
+        muted(tr(
+            "Tick what you have checked yourself; the scanner cannot verify it. The ticks are "
+            "kept only until you close or reload the app, or sign out."
+        )),
+        progress,
+        bar,
+    ]
+    for key, what, how in HARDENING:
+        rows.append(ft.Row(
+            spacing=XS, vertical_alignment=ft.CrossAxisAlignment.START,
+            controls=[
+                ft.Checkbox(
+                    value=key in done, data=key, semantics_label=tr(what),
+                    on_change=lambda e, k=key: toggle(k, bool(e.control.value)),
+                ),
+                ft.Column(expand=True, spacing=0, controls=[ft.Text(tr(what)), muted(tr(how))]),
+            ],
+        ))
+    return [card(*rows)]
 
 
 # --- Alerts ----------------------------------------------------------------------
@@ -640,14 +905,23 @@ def security_view(app) -> list[ft.Control]:
             secondary_button(tr("Reload"), lambda e: app.reload(), ft.Icons.REFRESH),
         ],
     )
-    body: list[ft.Control] = [header, _status_card(status, len(devices))]
     # Without any result, setting up the scanner is the thing to do.
     if status.last_scan is None:
-        return [*body, _scanners_card(app, scanners)]
+        return [
+            header, _status_card(status, len(devices), []),
+            _scanners_card(app, scanners), *_checklist_section(app),
+        ]
+    # The pictures grow once per session, not again after every action.
+    animate = not getattr(app, "security_animated", False)
+    app.security_animated = True
     return [
-        *body,
+        header,
+        _status_card(status, len(devices), _gauge_part(app, status, devices, animate)),
+        *_charts_section(app, status, devices, animate),
+        *_map_section(app, devices, rooms),
         *_alerts_section(app, alerts, by_id, rooms),
         *_devices_section(app, devices, rooms),
+        *_checklist_section(app),
         *_acknowledged_section(app, by_id),
         _scanners_card(app, scanners),
     ]

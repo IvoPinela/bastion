@@ -60,3 +60,18 @@ Add rooms with a budget or expenses to compare them.|Adiciona divisões com orç
 Upper bar: spent. Lower bar: budget.|Barra de cima: gasto. Barra de baixo: orçamento.|Barra superior: gasto. Barra inferior: presupuesto.|Barre du haut : dépensé. Barre du bas : budget.|Oberer Balken: ausgegeben. Unterer Balken: Budget.
 Budget {0}|Orçamento {0}|Presupuesto {0}|Budget {0}|Budget {0}
 No budget|Sem orçamento|Sin presupuesto|Sans budget|Kein Budget
+Already repaid of the amount borrowed|Já amortizado do valor pedido|Ya amortizado del importe prestado|Déjà remboursé sur le montant emprunté|Vom Darlehen bereits getilgt
+Amount first borrowed (optional)|Valor inicial do empréstimo (opcional)|Importe inicial del préstamo (opcional)|Montant emprunté au départ (facultatif)|Ursprünglicher Darlehensbetrag (optional)
+By|Até|Hasta|D'ici|Bis
+Capital repaid from today|Capital amortizado a partir de hoje|Capital amortizado desde hoy|Capital remboursé à partir d'aujourd'hui|Ab heute getilgtes Kapital
+Changes of conditions|Alterações de condições|Cambios de condiciones|Changements de conditions|Konditionsänderungen
+From (year-month-day)|A partir de (ano-mês-dia)|Desde (año-mes-día)|À partir du (année-mois-jour)|Ab (Jahr-Monat-Tag)
+Instalment|Prestação|Cuota|Mensualité|Rate
+Interest paid from today|Juros pagos a partir de hoje|Intereses pagados desde hoy|Intérêts payés à partir d'aujourd'hui|Ab heute gezahlte Zinsen
+Last instalment|Última prestação|Última cuota|Dernière mensualité|Letzte Rate
+Move to see a date in the future.|Arrasta para ver uma data no futuro.|Desliza para ver una fecha futura.|Faites glisser pour voir une date future.|Schieben, um ein späteres Datum zu sehen.
+New conditions|Novas condições|Nuevas condiciones|Nouvelles conditions|Neue Konditionen
+Record here each new Euribor, spread or fixed rate.|Regista aqui cada nova Euribor, spread ou taxa fixa.|Registra aquí cada nuevo Euríbor, diferencial o tipo fijo.|Notez ici chaque nouvel Euribor, marge ou taux fixe.|Trage hier jeden neuen Euribor, Aufschlag oder Festzins ein.
+The entry is removed. The loan figures stay as they are.|O registo é apagado. Os valores do crédito ficam como estão.|Se elimina el registro. Las cifras de la hipoteca no cambian.|L'entrée est supprimée. Les chiffres du prêt restent inchangés.|Der Eintrag wird entfernt. Die Kreditdaten bleiben unverändert.
+Use the form 2026-03-31.|Usa o formato 2026-03-31.|Usa el formato 2026-03-31.|Utilisez le format 2026-03-31.|Format wie 2026-03-31 verwenden.
+When will it be paid|Quando fica pago|Cuándo estará pagado|Quand sera-t-il remboursé|Wann ist es abbezahlt

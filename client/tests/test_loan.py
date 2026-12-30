@@ -247,3 +247,15 @@ def test_every_new_text_is_translated():
             used.add("".join(a or b for a, b in re.findall(r""""([^"]*)"|'([^']*)'""", call)))
     assert not used - set(own) - shared
     assert not set(own) - used
+
+
+def test_progress_and_new_conditions_by_hand():
+    from data.loan import apply_change
+    from logic.loan import add_months, progress
+
+    found = plan(D("1200"), D("12"), 2)
+    assert progress(found, 1) == (D("597.01"), D("12.00"), D("602.99"))
+    assert add_months(date(2026, 12, 30), 2) == (2, 2027)
+    loan = Loan(D("1000"), "variable", D("2"), D("1"), 12)
+    after, change = apply_change(loan, date(2026, 1, 1), "fixed", D("4"), D("1"))
+    assert (after.spread, change.previous_rate, change.annual_rate) == (0, D("3"), D("4"))

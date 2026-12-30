@@ -6,13 +6,13 @@ from decimal import Decimal
 
 import flet as ft
 
-from data.loan import Loan
+from data.loan import Loan, apply_change
 from data.repository import RepositoryError
 from i18n import tr
 from logic.formatting import money, parse_amount
 from logic.loan import (
-    FIXED, MAX_MONTHS, VARIABLE, Comparison, compare, default_fee_rate, instalment, parse_rate,
-    plan,
+    FIXED, MAX_MONTHS, VARIABLE, Comparison, add_months, compare, default_fee_rate, instalment,
+    parse_rate, plan, progress,
 )
 from screens.charts import capital_chart, kind_chart, room_chart
 from screens.common import (
@@ -26,6 +26,7 @@ def seed_loan(repo, house_id) -> None:
     """Invented figures for the demo."""
     repo.save_loan(house_id, Loan(
         Decimal("98500.00"), VARIABLE, Decimal("2.150"), Decimal("0.900"), 336, Decimal("32.00"),
+        Decimal("116000.00"),
     ))
 
 
@@ -69,6 +70,11 @@ def edit_loan(app, loan: Loan | None) -> None:
         value=f"{loan.insurance:.2f}" if loan and loan.insurance else "", **_MONEY,
     )
 
+    borrowed = ft.TextField(
+        label=tr("Amount first borrowed (optional)"),
+        value=f"{loan.borrowed:.2f}" if loan and loan.borrowed else "", **_MONEY,
+    )
+
     def save(e):
         fixed = rate_type.value == FIXED
         owed = parse_amount(capital.value or "")
@@ -90,12 +96,14 @@ def edit_loan(app, loan: Loan | None) -> None:
             else tr("Use 1 to {0} months.", MAX_MONTHS)
         )
         insurance.error = None if premium is not None else tr("Enter a number.")
-        if any(f.error for f in (capital, rate, spread, months, insurance)):
+        first = parse_amount((borrowed.value or "").strip() or "0")
+        borrowed.error = None if first is not None else tr("Enter a number.")
+        if any(f.error for f in (capital, rate, spread, months, insurance, borrowed)):
             app.page.update()
             return
         try:
             app.repo.save_loan(
-                house_id, Loan(owed, rate_type.value, base, extra, int(left), premium)
+                house_id, Loan(owed, rate_type.value, base, extra, int(left), premium, first)
             )
         except RepositoryError as error:
             app.close_dialog()
@@ -115,7 +123,7 @@ def edit_loan(app, loan: Loan | None) -> None:
                 controls=[
                     muted(tr("Copy these from your bank statement. Bastion never asks for bank "
                              "passwords or connects to your bank.")),
-                    capital, rate_type, rate, spread, months, insurance,
+                    capital, rate_type, rate, spread, months, insurance, borrowed,
                 ],
             ),
             actions=[
@@ -123,6 +131,141 @@ def edit_loan(app, loan: Loan | None) -> None:
                 ft.FilledButton(tr("Save"), height=TOUCH, on_click=save),
             ],
         )
+    )
+
+
+def _month_year(months: int) -> str:
+    month, year = add_months(date.today(), months)
+    return f"{month:02d}/{year}"
+
+
+def new_conditions(app, loan: Loan) -> None:
+    house_id = app.house.id
+    on_date = ft.TextField(label=tr("From (year-month-day)"), value=date.today().isoformat())
+    rate_type = ft.Dropdown(
+        label=tr("Type of rate now"), value=loan.rate_type,
+        options=[
+            ft.DropdownOption(key=VARIABLE, text=tr("Variable (Euribor + spread)")),
+            ft.DropdownOption(key=FIXED, text=tr("Fixed")),
+        ],
+    )
+    rate = ft.TextField(label=tr("Euribor, or the fixed rate, % a year"), value=str(loan.rate),
+                        keyboard_type=DECIMAL_KEYBOARD)
+    spread = ft.TextField(label=tr("Spread, % (variable rate only)"), value=str(loan.spread),
+                          keyboard_type=DECIMAL_KEYBOARD)
+
+    def save(e):
+        fixed = rate_type.value == FIXED
+        base = parse_rate(rate.value)
+        extra = Decimal("0") if fixed else parse_rate(spread.value)
+        try:
+            when = date.fromisoformat((on_date.value or "").strip())
+        except ValueError:
+            when = None
+        on_date.error = None if when else tr("Use the form 2026-03-31.")
+        rate.error = (
+            None if base is not None and -10 <= base <= 100 and not (fixed and base < 0)
+            else tr("Enter a rate, for example 2.35.")
+        )
+        spread.error = (
+            None if extra is not None and 0 <= extra <= 100
+            else tr("Enter a rate, for example 2.35.")
+        )
+        if on_date.error or rate.error or spread.error:
+            app.page.update()
+            return
+        try:
+            after, change = apply_change(loan, when, rate_type.value, base, extra)
+            app.repo.add_loan_change(house_id, change)
+            app.repo.save_loan(house_id, after)
+        except RepositoryError as error:
+            app.close_dialog()
+            app.notify(str(error))
+            return
+        app.close_dialog()
+        app.render()
+        app.notify(tr("Saved."))
+
+    app.page.show_dialog(ft.AlertDialog(
+        title=ft.Text(tr("New conditions")), scrollable=True,
+        content=ft.Column(
+            width=360, tight=True, spacing=M,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+            controls=[on_date, rate_type, rate, spread],
+        ),
+        actions=[
+            ft.TextButton(tr("Cancel"), height=TOUCH, on_click=lambda e: app.close_dialog()),
+            ft.FilledButton(tr("Save"), height=TOUCH, on_click=save),
+        ],
+    ))
+
+
+def _history_card(app, loan: Loan) -> ft.Control:
+    rows: list[ft.Control] = [heading(tr("Changes of conditions"))]
+    changes = app.repo.loan_changes(app.house.id)
+    if not changes:
+        rows.append(muted(tr("Record here each new Euribor, spread or fixed rate.")))
+
+    def delete(change):
+        def action():
+            app.repo.delete_loan_change(app.house.id, change.id)
+            app.render()
+
+        return lambda e: _confirm(app, tr("The entry is removed. The loan figures stay as they are."),
+                                  tr("Delete"), action)
+
+    for c in changes:
+        kind = tr("Fixed") if c.rate_type == FIXED else f"Euribor {_percent(c.rate)} + {_percent(c.spread)}"
+        before = instalment(c.capital, c.previous_rate, c.months)
+        after = instalment(c.capital, c.annual_rate, c.months)
+        rows += [
+            ft.Divider(height=1),
+            ft.Row(controls=[
+                ft.Container(expand=True, content=ft.Text(f"{c.on_date:%d/%m/%Y} · {kind}")),
+                ft.IconButton(ft.Icons.DELETE_OUTLINE, tooltip=tr("Delete"), width=TOUCH,
+                              height=TOUCH, on_click=delete(c)),
+            ]),
+            pair("TAN", f"{_percent(c.previous_rate)} → {_percent(c.annual_rate)}"),
+            pair(tr("Instalment"), f"{money(before)} → {money(after)}"),
+        ]
+    rows.append(secondary_button(
+        tr("New conditions"), lambda e: new_conditions(app, loan), ft.Icons.ADD))
+    return card(*rows)
+
+
+def _progress_card(app, loan: Loan) -> ft.Control:
+    found = plan(loan.capital, loan.annual_rate, loan.months)
+    values = ft.Column(tight=True, spacing=S, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+
+    def show(months: int) -> None:
+        repaid, interest, owed = progress(found, months)
+        rows: list[ft.Control] = [
+            pair(tr("By"), _month_year(months)),
+            pair(tr("Capital repaid from today"), money(repaid)),
+            pair(tr("Interest paid from today"), money(interest)),
+            pair(tr("Capital still owed"), money(owed)),
+        ]
+        if loan.borrowed >= owed and loan.borrowed:
+            done = (loan.borrowed - owed) / loan.borrowed
+            rows += [
+                pair(tr("Already repaid of the amount borrowed"),
+                     f"{money(loan.borrowed - owed)} ({done:.0%})"),
+                ft.ProgressBar(value=float(done), height=8),
+            ]
+        values.controls = rows
+
+    def moved(e):
+        show(int(e.control.value))
+        values.update()
+
+    start = min(12, found.months)
+    show(start)
+    return card(
+        heading(tr("When will it be paid")),
+        pair(tr("Last instalment"), _month_year(found.months)),
+        muted(tr("Move to see a date in the future.")),
+        ft.Slider(min=0, max=max(found.months, 1), value=start, on_change=moved),
+        values,
     )
 
 
@@ -293,6 +436,8 @@ def loan_view(app) -> list[ft.Control]:
         cards = [_summary_card(app, loan)]
         if loan.capital:
             current = plan(loan.capital, loan.annual_rate, loan.months)
+            cards.append(_progress_card(app, loan))
+            cards.append(_history_card(app, loan))
             cards.append(_simulator_card(app, loan))
             cards.append(card(
                 heading(tr("Capital over time")),

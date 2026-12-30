@@ -5,8 +5,9 @@
 """
 
 from dataclasses import asdict, dataclass, replace
+from datetime import date
 from decimal import Decimal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from core.money import MAX_AMOUNT
 from i18n import tr
@@ -24,6 +25,8 @@ class Loan:
     months: int
     insurance: Decimal = Decimal("0.00")
     """Monthly premiums linked to the loan. Zero means not set."""
+    borrowed: Decimal = Decimal("0.00")
+    """Amount first lent. Zero means not set."""
 
     @property
     def annual_rate(self) -> Decimal:
@@ -31,11 +34,38 @@ class Loan:
         return max(self.rate + self.spread, Decimal("0"))
 
 
+@dataclass(frozen=True)
+class LoanChange:
+    """New conditions agreed with the bank, with what they replaced."""
+
+    id: UUID | None
+    on_date: date
+    rate_type: str
+    rate: Decimal
+    spread: Decimal
+    capital: Decimal
+    months: int
+    previous_rate: Decimal
+    """Whole annual rate before the change."""
+
+    @property
+    def annual_rate(self) -> Decimal:
+        return max(self.rate + self.spread, Decimal("0"))
+
+
+def apply_change(loan: Loan, on_date: date, rate_type: str, rate: Decimal,
+                 spread: Decimal) -> tuple[Loan, LoanChange]:
+    new = check_loan(replace(loan, rate_type=rate_type, rate=rate, spread=spread))
+    return new, LoanChange(None, on_date, new.rate_type, new.rate, new.spread, new.capital,
+                           new.months, loan.annual_rate)
+
+
 def check_loan(loan: Loan) -> Loan:
     valid = (
         loan.rate_type in (VARIABLE, FIXED)
         and 0 <= loan.capital <= MAX_AMOUNT
         and 0 <= loan.insurance <= MAX_AMOUNT
+        and 0 <= loan.borrowed <= MAX_AMOUNT
         and -10 <= loan.rate <= 100
         and 0 <= loan.spread <= 100
         and 0 <= loan.months <= MAX_MONTHS
@@ -66,6 +96,19 @@ class LoanMemory:
         self._house(house_id)
         self._loan_store().pop(house_id, None)
 
+    def loan_changes(self, house_id: UUID) -> list[LoanChange]:
+        self._house(house_id)
+        found = self.__dict__.setdefault("_loan_changes", {}).get(house_id, ())
+        return sorted(found, key=lambda c: c.on_date, reverse=True)
+
+    def add_loan_change(self, house_id: UUID, change: LoanChange) -> None:
+        items = [*self.loan_changes(house_id), replace(change, id=uuid4())]
+        self._loan_changes[house_id] = tuple(items)
+
+    def delete_loan_change(self, house_id: UUID, change_id: UUID) -> None:
+        items = [c for c in self.loan_changes(house_id) if c.id != change_id]
+        self._loan_changes[house_id] = tuple(items)
+
 
 def _loan(row: dict) -> Loan:
     return Loan(
@@ -75,6 +118,16 @@ def _loan(row: dict) -> Loan:
         Decimal(str(row["spread"])),
         row["months"],
         Decimal(str(row["insurance"])).quantize(Decimal("0.01")),
+        Decimal(str(row.get("borrowed", 0))).quantize(Decimal("0.01")),
+    )
+
+
+def _change(row: dict) -> LoanChange:
+    return LoanChange(
+        UUID(row["id"]), date.fromisoformat(row["on_date"]), row["rate_type"],
+        Decimal(str(row["rate"])), Decimal(str(row["spread"])),
+        Decimal(str(row["capital"])).quantize(Decimal("0.01")), row["months"],
+        Decimal(str(row["previous_rate"])),
     )
 
 
@@ -95,3 +148,19 @@ class LoanHttp:
 
     def delete_loan(self, house_id: UUID) -> None:
         self._write("DELETE", f"/houses/{house_id}/loan")
+
+    def loan_changes(self, house_id: UUID) -> list[LoanChange]:
+        path = f"/houses/{house_id}/loan/changes"
+        if path not in self._cache:
+            self._cache[path] = [_change(r) for r in self._send("GET", path).json()]
+        return self._cache[path]
+
+    def add_loan_change(self, house_id: UUID, change: LoanChange) -> None:
+        body = {
+            key: value if key in ("rate_type", "months") else str(value)
+            for key, value in asdict(change).items() if key != "id"
+        }
+        self._write("POST", f"/houses/{house_id}/loan/changes", json=body)
+
+    def delete_loan_change(self, house_id: UUID, change_id: UUID) -> None:
+        self._write("DELETE", f"/houses/{house_id}/loan/changes/{change_id}")

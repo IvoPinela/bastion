@@ -2,7 +2,11 @@
 
 A room is a rectangle in fractions (0 to 1) of the plan image, so it stays in place
 at any screen size. The view morphs from the flat plan (``t=0``) to an isometric
-dollhouse (``t=1``): rotate 45 degrees, tilt, and raise the walls.
+dollhouse (``t=1``): rotate 45 degrees, tilt, raise the walls, and then let the
+furniture grow in each room.
+
+The camera looks from the bottom right corner of the plan, so the east and south
+sides of a solid are the ones seen.
 """
 
 import math
@@ -15,10 +19,10 @@ MIN_SIZE = 0.02
 DEFAULT_ASPECT = 4 / 3
 TILT = 0.55
 """Vertical squeeze of the ground in the isometric view."""
-BACK_WALL = 0.13
+BACK_WALL = 0.15
 FRONT_WALL = 0.035
-"""Wall heights as a fraction of the longer side of the plan. Front walls are low
-so the inside of every room stays visible."""
+"""Wall heights as a fraction of the longer side of the plan. Front walls, and walls
+with another room behind them, are low so the inside of every room stays visible."""
 FIT = 0.94
 
 
@@ -141,8 +145,34 @@ class Face:
     room: int
     """Index of the room in the list given to ``scene``."""
     part: str
-    """"floor", "north", "west", "south" or "east"."""
+    """"floor", "north", "west", "south", "east", "shadow" or "solid"."""
     points: tuple[tuple[float, float], ...]
+    color: str = ""
+    """Already shaded colour of a "solid" face."""
+
+
+@dataclass(frozen=True)
+class Solid:
+    """A prism standing in a room, such as a part of a piece of furniture."""
+
+    base: tuple[tuple[float, float], ...]
+    """Corners seen from above, clockwise on the plan, in plan fractions."""
+    z0: float
+    z1: float
+    """Bottom and top, as fractions of the height of a room."""
+    color: str
+    flat: bool = False
+    """Lies on the floor, like a rug: painted before everything standing on it."""
+
+
+def shade(color: str, factor: float) -> str:
+    """``#RRGGBB`` darker (factor below 1) or lighter (above 1)."""
+    channels = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+    if factor <= 1:
+        channels = [c * max(factor, 0) for c in channels]
+    else:
+        channels = [c + (255 - c) * min(factor - 1, 1) for c in channels]
+    return "#" + "".join(f"{round(c):02X}" for c in channels)
 
 
 @dataclass(frozen=True)
@@ -151,6 +181,20 @@ class Scene:
     """In painting order: what comes later covers what came before."""
     labels: tuple[tuple[int, float, float], ...]
     """(room, x, y) of the centre of each floor."""
+
+
+def floor_at(drawn: "Scene", x: float, y: float) -> int | None:
+    """Index of the room whose floor or furniture is under a point of the drawing."""
+    for face in reversed(drawn.faces):
+        if face.part not in ("floor", "solid"):
+            continue
+        inside = False
+        for (ax, ay), (bx, by) in zip(face.points, face.points[1:] + face.points[:1]):
+            if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+                inside = not inside
+        if inside:
+            return face.room
+    return None
 
 
 def draw_order(rects: list[Rect]) -> list[int]:
@@ -178,42 +222,157 @@ def draw_order(rects: list[Rect]) -> list[int]:
     return order
 
 
-def scene(rects: list[Rect], width: float, height: float, t: float) -> Scene:
+def _bounds(solid: Solid) -> tuple[tuple[float, float], ...]:
+    xs, ys = [p[0] for p in solid.base], [p[1] for p in solid.base]
+    return (min(xs), max(xs)), (min(ys), max(ys)), (solid.z0, solid.z1)
+
+
+def solid_order(solids: list[Solid]) -> list[int]:
+    """Painting order. A solid entirely on the far side of another one along x, y or
+    height is painted before it; flat ones always go first."""
+    eps = 1e-6
+    boxes = [_bounds(s) for s in solids]
+
+    def behind(a: int, b: int) -> bool:
+        return any(boxes[a][k][1] <= boxes[b][k][0] + eps for k in range(3))
+
+    def depth(i: int) -> tuple:
+        return (not solids[i].flat, sum(low + high for low, high in boxes[i][:2]),
+                solids[i].z0 + solids[i].z1)
+
+    count = len(solids)
+    after: list[list[int]] = [[] for _ in range(count)]
+    waits = [0] * count
+    for i in range(count):
+        for j in range(count):
+            if i == j:
+                continue
+            if solids[i].flat != solids[j].flat:
+                first = solids[i].flat
+            else:
+                first = behind(i, j) and not behind(j, i)
+            if first:
+                after[i].append(j)
+                waits[j] += 1
+    left = set(range(count))
+    order: list[int] = []
+    while left:
+        free = [i for i in left if not waits[i]]
+        chosen = min(free or left, key=lambda i: (depth(i), i))  # "left": a cycle
+        order.append(chosen)
+        left.remove(chosen)
+        for j in after[chosen]:
+            waits[j] -= 1
+    return order
+
+
+def wall_hidden(rects: list[Rect], index: int, side: str) -> bool:
+    """True when another room lies behind the north or west wall, so a tall wall
+    there would hide it."""
+    eps = 0.011
+    room = rects[index]
+    covered = 0.0
+    for i, other in enumerate(rects):
+        if i == index:
+            continue
+        if side == "north" and abs(other.y + other.h - room.y) <= eps:
+            covered += max(0.0, min(room.x + room.w, other.x + other.w) - max(room.x, other.x))
+        elif side == "west" and abs(other.x + other.w - room.x) <= eps:
+            covered += max(0.0, min(room.y + room.h, other.y + other.h) - max(room.y, other.y))
+    return covered > (room.w if side == "north" else room.h) / 2
+
+
+def back_out(t: float) -> float:
+    """From 0 to 1, going a little past the end before settling."""
+    t = min(max(t, 0.0), 1.0)
+    if t in (0.0, 1.0):
+        return t
+    u = t - 1
+    return 1 + 2.2 * u ** 3 + 1.2 * u ** 2
+
+
+def scene(rects: list[Rect], width: float, height: float, t: float,
+          solids: dict[int, list[Solid]] | None = None, walls: float = 1.0) -> Scene:
     """Everything to draw in a ``width`` by ``height`` frame at step ``t`` of the
-    change from flat plan (0) to isometric view (1)."""
+    change from flat plan (0) to isometric view (1). ``solids`` maps the index of a
+    room to what stands in it; ``walls`` makes all heights taller or lower."""
     t = min(max(t, 0.0), 1.0)
     angle = t * math.pi / 4
     squeeze = 1 - (1 - TILT) * t
     cos, sin = math.cos(angle), math.sin(angle)
     longer = max(width, height)
+    ceiling = BACK_WALL * longer * walls
 
     def project(x: float, y: float, z: float = 0.0) -> tuple[float, float]:
         dx, dy = x * width - width / 2, y * height - height / 2
         return dx * cos - dy * sin, (dx * sin + dy * cos) * squeeze - z
 
-    raw: list[tuple[int, str, list[tuple[float, float]]]] = []
+    def prism(solid: Solid, grow: float) -> list[tuple[list, str]]:
+        """The visible sides and the top, with their colours."""
+        low, high = solid.z0 * ceiling * grow, solid.z1 * ceiling * grow
+        corners = [(x * width, y * height) for x, y in solid.base]
+        faces = []
+        for i, (ax, ay) in enumerate(corners):
+            bx, by = corners[(i + 1) % len(corners)]
+            length = math.hypot(bx - ax, by - ay) or 1.0
+            nx, ny = (by - ay) / length, (ax - bx) / length  # pointing outwards
+            if nx * sin + ny * cos <= 1e-9:
+                continue
+            a, b = solid.base[i], solid.base[(i + 1) % len(solid.base)]
+            faces.append((
+                [project(*a, low), project(*b, low), project(*b, high), project(*a, high)],
+                shade(solid.color, 0.73 + 0.12 * ny - 0.1 * nx),
+            ))
+        faces.append(([project(*p, high) for p in solid.base], shade(solid.color, 1.04)))
+        return faces
+
+    raw: list[tuple[int, str, list[tuple[float, float]], str]] = []
+    framed: list[tuple[float, float]] = []
     labels = []
-    for index in draw_order(rects):
+    order = draw_order(rects)
+    for rank, index in enumerate(order):
         r = rects[index]
         a, b = (r.x, r.y), (r.x + r.w, r.y)
         c, d = (r.x + r.w, r.y + r.h), (r.x, r.y + r.h)
-        raw.append((index, "floor", [project(*p) for p in (a, b, c, d)]))
+        floor = [project(*p) for p in (a, b, c, d)]
+        raw.append((index, "floor", floor, ""))
+        framed += floor
         if t > 0:
-            for part, start, end, share in (
-                ("north", a, b, BACK_WALL), ("west", d, a, BACK_WALL),
-                ("east", b, c, FRONT_WALL), ("south", c, d, FRONT_WALL),
-            ):
-                z = share * longer * t
-                raw.append((index, part, [
-                    project(*start), project(*end), project(*end, z), project(*start, z),
-                ]))
-        labels.append((index, *project(r.x + r.w / 2, r.y + r.h / 2)))
+            def wall(part, start, end, share):
+                z = share * longer * walls * back_out(t)
+                points = [project(*start), project(*end),
+                          project(*end, z), project(*start, z)]
+                framed.extend(points)
+                return index, part, points, ""
+
+            for part, start, end in (("north", a, b), ("west", d, a)):
+                low = wall_hidden(rects, index, part)
+                raw.append(wall(part, start, end, FRONT_WALL if low else BACK_WALL))
+            inside = (solids or {}).get(index, [])
+            # Furniture pops up once the walls are on their way, far rooms first.
+            delay = 0.3 + 0.3 * rank / len(order)
+            grow = back_out((t - delay) / (1 - delay))
+            if inside and grow > 0:
+                for solid in inside:
+                    if not solid.flat and solid.z0 < 0.02:  # a soft shadow on the floor
+                        dx, dy = 3.0 * grow / width, 4.0 * grow / height
+                        raw.append((index, "shadow", [
+                            project(min(max(x + dx, r.x), r.x + r.w),
+                                    min(max(y + dy, r.y), r.y + r.h))
+                            for x, y in solid.base], ""))
+                for i in solid_order(inside):
+                    raw += [(index, "solid", points, color)
+                            for points, color in prism(inside[i], grow)]
+            raw.append(wall("east", b, c, FRONT_WALL))
+            raw.append(wall("south", c, d, FRONT_WALL))
+        # Turned, the name moves to the front of the room, away from the furniture.
+        lower = 0.36 * t if solids and solids.get(index) else 0.0
+        labels.append((index, *project(r.x + r.w / 2, r.y + r.h * (0.5 + lower))))
 
     # At t=0 the frame is exactly the image; it then zooms onto the rooms.
     scale, centre_x, centre_y = 1.0, 0.0, 0.0
-    points = [p for _, _, face in raw for p in face]
-    if points and t > 0:
-        xs, ys = [p[0] for p in points], [p[1] for p in points]
+    if framed and t > 0:
+        xs, ys = [p[0] for p in framed], [p[1] for p in framed]
         span_x, span_y = max(xs) - min(xs), max(ys) - min(ys)
         fit = FIT * min(width / span_x, height / span_y)
         scale = 1 + (fit - 1) * t
@@ -224,14 +383,15 @@ def scene(rects: list[Rect], width: float, height: float, t: float) -> Scene:
         return (x - centre_x) * scale + width / 2, (y - centre_y) * scale + height / 2
 
     return Scene(
-        tuple(Face(i, part, tuple(place(*p) for p in face)) for i, part, face in raw),
+        tuple(Face(i, part, tuple(place(*p) for p in face), color)
+              for i, part, face, color in raw),
         tuple((i, *place(x, y)) for i, x, y in labels),
     )
 
 
 def ease(t: float) -> float:
     """Slow start and end."""
-    return t * t * (3 - 2 * t)
+    return t * t * t * (t * (6 * t - 15) + 10)
 
 
 # Demo drawing

@@ -1,4 +1,5 @@
-"""Floor plan: mark the rooms, record what is in them, and see them in 3D."""
+"""Floor plan: mark the rooms, record what is in them, and see them in 3D with their
+colours and furniture."""
 
 import asyncio
 from dataclasses import dataclass, replace
@@ -16,23 +17,22 @@ from data.plan import (
 )
 from data.repository import RepositoryError
 from i18n import tr
+from logic.furniture import Piece, new_piece, solids
 from logic.plan import (
     DEFAULT_ASPECT, Rect, clamp_rect, demo_plan_png, ease, frame_size, image_size,
-    rect_from_taps, room_at, scene,
+    floor_at, rect_from_taps, room_at, scene,
 )
+from screens.furniture import paint_scene
+from screens.room_photos import room_view
 from screens.common import M, S, TOUCH, card, grid, heading, muted, secondary_button, title
 
 PROPERTY_TAB = 3
 MAX_FRAME_WIDTH = 720
 MAX_FRAME_HEIGHT = 520
-FRAMES = 24
+FRAMES = 36
 FRAME_SECONDS = 0.033
 _SHOWABLE = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"}
 
-_FLOORS = ("#FFCC80", "#A5D6A7", "#90CAF9", "#F48FB1", "#CE93D8", "#80CBC4", "#FFF59D")
-_WALLS = {"north": "#ECEFF1", "west": "#CFD8DC", "east": "#90A4AE", "south": "#A7B9C2"}
-_WALL_TOP = "#FFFFFF"
-_OUTLINE = "#37474F"
 _INK = "#1F2933"
 _DEVICE, _DEVICE_ALERT, _EQUIPMENT = "#00796B", "#C62828", "#EF6C00"
 MAX_CHIPS = 3
@@ -51,8 +51,15 @@ class PlanState:
     marking: bool = False
     first: tuple[float, float] | None = None
     """First corner tapped, in pixels of the frame."""
+    inside: UUID | None = None
+    """Room being visited through its photos."""
+    wall: str = "north"
     run: int = 0
     """Changes when a new animation replaces the current one."""
+    piece: UUID | None = None
+    """Furniture selected in the room being visited."""
+    entering: bool = False
+    """True when the room has just been entered, to animate it."""
 
 
 def _state(app) -> PlanState:
@@ -69,20 +76,26 @@ def _rects(rooms) -> list[Rect]:
     return [Rect(r.x, r.y, r.w, r.h) for r in rooms]
 
 
+def room_solids(plan: Plan, pieces, aspect: float) -> dict:
+    """The solids of the furniture, by the position of its room in the plan."""
+    found: dict = {}
+    for index, room in enumerate(plan.rooms):
+        rect = Rect(room.x, room.y, room.w, room.h)
+        for piece in pieces:
+            if piece.room_id == room.id:
+                found.setdefault(index, []).extend(solids(piece, rect, aspect, room.width_cm))
+    return found
+
+
 def shapes(plan: Plan, width: int, height: int, t: float, over_image: bool,
            first: tuple[float, float] | None = None,
-           marks: dict | None = None) -> list[cv.Shape]:
+           marks: dict | None = None, pieces=()) -> list[cv.Shape]:
     """``marks`` maps a room id to the (text, colour) of what is in that room."""
-    drawn = scene(_rects(plan.rooms), width, height, t)
+    furniture = room_solids(plan, pieces, width / height)
+    drawn = scene(_rects(plan.rooms), width, height, t, furniture)
     floor_opacity = (0.35 + 0.65 * t) if over_image else 1.0
-    result: list[cv.Shape] = []
+    result = paint_scene(drawn, plan.rooms, t, floor_opacity)
     labels = {index: (x, y) for index, x, y in drawn.labels}
-
-    def path(points, style, color, stroke=0.0):
-        elements = [cv.Path.MoveTo(*points[0])]
-        elements += [cv.Path.LineTo(*p) for p in points[1:]]
-        elements.append(cv.Path.Close())
-        return cv.Path(elements, paint=ft.Paint(color=color, style=style, stroke_width=stroke))
 
     def pill(x, y, text, dot=None, bold=False):
         wide = len(text) * 6.4 + 14 + (11 if dot else 0)
@@ -106,6 +119,14 @@ def shapes(plan: Plan, width: int, height: int, t: float, over_image: bool,
         here = (marks or {}).get(room.id, [])
         count = len(plan.in_room(room.id))
         x, y = labels[index]
+        if t and furniture.get(index):
+            # Only dots beside the name: texts would cover the furniture.
+            name = f"{room.name} ({count})" if count else room.name
+            pill(x, y, name, bold=True)
+            for place, (_, colour) in enumerate(here[:MAX_CHIPS]):
+                result.append(cv.Circle(x - 8 * (min(len(here), MAX_CHIPS) - 1) + 16 * place,
+                                        y + 15, 5, paint=ft.Paint(color=colour)))
+            return
         shown = here[:MAX_CHIPS]
         y -= 10 * len(shown)
         pill(x, y, f"{room.name} ({count})" if count else room.name, bold=True)
@@ -113,27 +134,6 @@ def shapes(plan: Plan, width: int, height: int, t: float, over_image: bool,
             more = f" +{len(here) - MAX_CHIPS}" if line == MAX_CHIPS < len(here) else ""
             pill(x, y + 20 * line, text[:18] + more, dot=colour)
 
-    # A soft shadow under the house gives the turned view some depth.
-    if t > 0:
-        for face in drawn.faces:
-            if face.part == "floor":
-                result.append(path(
-                    [(x + 10 * t, y + 16 * t) for x, y in face.points],
-                    ft.PaintingStyle.FILL, ft.Colors.with_opacity(round(0.28 * t, 3), "#000000"),
-                ))
-
-    for face in drawn.faces:
-        if face.part == "floor":
-            color = _FLOORS[face.room % len(_FLOORS)]
-            fill = ft.Colors.with_opacity(round(floor_opacity, 3), color)
-        else:
-            fill = _WALLS[face.part]
-        result.append(path(face.points, ft.PaintingStyle.FILL, fill))
-        result.append(path(face.points, ft.PaintingStyle.STROKE,
-                           ft.Colors.with_opacity(0.55, _OUTLINE), 1.0))
-        if face.part != "floor":  # the light top edge of the wall
-            result.append(cv.Line(*face.points[3], *face.points[2],
-                                  paint=ft.Paint(color=_WALL_TOP, stroke_width=3)))
     for index in labels:
         label(index)
     if first:
@@ -185,10 +185,22 @@ def _floor_plan(app, plan_house) -> tuple[bytes | None, str]:
     return data, ""
 
 
+def _aspect(data: bytes | None) -> float:
+    """Width of the floor plan image divided by its height."""
+    size = image_size(data) if data else None
+    return size[0] / size[1] if size else DEFAULT_ASPECT
+
+
+def _furniture(app) -> list[Piece]:
+    try:
+        return app.repo.furniture(app.house.id)
+    except RepositoryError:
+        return []  # the plan is still useful without the furniture
+
+
 def _viewer(app, plan: Plan, state: PlanState) -> ft.Control:
     data, problem = _floor_plan(app, state.house_id)
-    size = image_size(data) if data else None
-    aspect = size[0] / size[1] if size else DEFAULT_ASPECT
+    aspect = _aspect(data)
     available = (app.page.width or 360) - (97 if getattr(app, "wide", False) else 0) - 72
     width, height = frame_size(aspect, max(240, min(MAX_FRAME_WIDTH, available)), MAX_FRAME_HEIGHT)
     if state.marking:
@@ -199,15 +211,26 @@ def _viewer(app, plan: Plan, state: PlanState) -> ft.Control:
         semantics_label=tr("Floor plan"),
     ) if data else None
     marks = room_marks(app, plan)
+    pieces = _furniture(app)
     canvas = cv.Canvas(
         width=width, height=height,
-        shapes=shapes(plan, width, height, state.t, data is not None, state.first, marks),
+        shapes=shapes(plan, width, height, state.t, data is not None, state.first, marks,
+                      pieces),
     )
 
     def tapped(e):
-        if state.three_d or state.t or e.local_position is None:
+        if e.local_position is None:
             return
         point = (e.local_position.x, e.local_position.y)
+        if state.three_d:
+            # A tap on a floor of the turned view goes into that room.
+            index = floor_at(scene(_rects(plan.rooms), width, height, 1.0,
+                                   room_solids(plan, pieces, width / height)), *point)
+            if state.t == 1 and index is not None:
+                _enter(app, plan.rooms[index])
+            return
+        if state.t:
+            return
         if not state.marking:
             found = room_at(_rects(plan.rooms), point[0] / width, point[1] / height)
             if found is not None:
@@ -240,7 +263,8 @@ def _viewer(app, plan: Plan, state: PlanState) -> ft.Control:
     )
 
     def draw() -> None:
-        canvas.shapes = shapes(plan, width, height, state.t, data is not None, marks=marks)
+        canvas.shapes = shapes(plan, width, height, state.t, data is not None, marks=marks,
+                               pieces=pieces)
         if image:
             image.opacity = round(1 - state.t, 3)
 
@@ -431,6 +455,10 @@ def edit_room(app, room: PlanRoom | None, rect: Rect | None = None) -> None:
 
         def act():
             items = app.repo.plan(house_id).in_room(room.id)
+            try:
+                pieces = [p for p in app.repo.furniture(house_id) if p.room_id == room.id]
+            except RepositoryError:
+                pieces = []
             app.repo.delete_plan_room(house_id, room.id)
             app.render()
 
@@ -438,6 +466,11 @@ def edit_room(app, room: PlanRoom | None, rect: Rect | None = None) -> None:
                 again = app.repo.save_plan_room(house_id, replace(room, id=None))
                 for item in items:
                     app.repo.save_plan_item(house_id, replace(item, id=None, room_id=again.id))
+                if room.wall_color or room.floor_color or room.width_cm:
+                    app.repo.save_room_style(house_id, again.id, room.wall_color,
+                                             room.floor_color, room.width_cm)
+                for piece in pieces:
+                    app.repo.save_furniture(house_id, replace(piece, id=None, room_id=again.id))
                 app.render()
 
             app.notify(tr("{0} deleted.", room.name), undo)
@@ -528,6 +561,13 @@ def _item_row(app, kinds: dict[str, str], item: PlanItem) -> ft.Control:
     )
 
 
+def _enter(app, room: PlanRoom) -> None:
+    state = _state(app)
+    state.inside, state.wall = room.id, "north"
+    state.piece, state.entering = None, True
+    app.render()
+
+
 def _room_card(app, plan: Plan, room: PlanRoom) -> ft.Control:
     rows = [_item_row(app, ITEM_KINDS, i) for i in plan.in_room(room.id)]
     return card(
@@ -536,6 +576,8 @@ def _room_card(app, plan: Plan, room: PlanRoom) -> ft.Control:
         ft.Row(wrap=True, spacing=S, run_spacing=S, controls=[
             secondary_button(tr("Add record"),
                              lambda e: edit_item(app, ITEM_KINDS, room_id=room.id), ft.Icons.ADD),
+            secondary_button(tr("Photos and furniture"), lambda e: _enter(app, room),
+                             ft.Icons.PHOTO_CAMERA_OUTLINED),
             secondary_button(tr("Edit room"), lambda e: edit_room(app, room),
                              ft.Icons.EDIT_OUTLINED),
         ]),
@@ -554,6 +596,9 @@ def _house_card(app, plan: Plan, text: str, kinds: dict[str, str], empty: str) -
 def plan_view(app) -> list[ft.Control]:
     plan = app.repo.plan(app.house.id)
     state = _state(app)
+    room = next((r for r in plan.rooms if r.id == state.inside), None)
+    if room:
+        return room_view(app, state, room, _aspect(_floor_plan(app, state.house_id)[0]))
     if not plan.rooms:
         state.three_d, state.t = False, 0.0
     return [
@@ -594,6 +639,15 @@ def seed_plan(repo, house_id: UUID) -> None:
         name: repo.save_plan_room(house_id, PlanRoom(None, name, r.x, r.y, r.w, r.h)).id
         for name, r in rooms.items()
     }
+    for name, wall, floor, width_cm in (
+        ("Living room", "#FAF3E0", "#C8A27A", 460),
+        ("Kitchen", "#FAFAFA", "#D7CCC8", 340),
+        ("Bathroom", "#CDE7F0", "#B0BEC5", 300),
+        ("Bedroom", "#E3E3E8", "#C8A27A", 420),
+        ("Hall", "#FAF3E0", "#A1887F", 270),
+    ):
+        repo.save_room_style(house_id, ids[name], wall, floor, width_cm)
+    _seed_furniture(repo, house_id, ids)
     for room, kind, detail, year, status in (
         ("Kitchen", "water_heater", "Gas water heater, 11 L", 2019, "done"),
         ("Kitchen", "window", "PVC, double glazing", 2025, "done"),
@@ -611,3 +665,40 @@ def seed_plan(repo, house_id: UUID) -> None:
     ):
         repo.save_plan_item(
             house_id, PlanItem(None, kind, ids.get(room), detail, year, status))
+
+
+# Room, kind, centre (fractions of the room), rotation, colour and, when not the
+# standard ones, width, depth and height in centimetres.
+_DEMO_FURNITURE = (
+    ("Living room", "rug", 0.45, 0.5, 0, "#BF6B4A", 220, 160, 2),
+    ("Living room", "sofa", 0.45, 0.14, 0, "#546E7A", 220, 90, 80),
+    ("Living room", "table", 0.45, 0.48, 0, "#C8A27A", 110, 60, 45),
+    ("Living room", "tv_unit", 0.45, 0.82, 180, "#6D4C41"),
+    ("Living room", "shelf", 0.05, 0.45, 270, "#C8A27A"),
+    ("Living room", "plant", 0.93, 0.1, 0, "#2E7D32"),
+    ("Kitchen", "fridge", 0.1, 0.14, 0, "#CFD8DC"),
+    ("Kitchen", "counter", 0.42, 0.13, 0, "#FAF3E0", 100, 60, 90),
+    ("Kitchen", "oven", 0.66, 0.13, 0, "#B0BEC5"),
+    ("Kitchen", "sink", 0.87, 0.13, 0, "#FAF3E0"),
+    ("Kitchen", "table", 0.55, 0.7, 0, "#A1794F", 100, 70, 75),
+    ("Kitchen", "chair", 0.34, 0.7, 270, "#6D4C41"),
+    ("Kitchen", "chair", 0.76, 0.7, 90, "#6D4C41"),
+    ("Bathroom", "bathtub", 0.29, 0.28, 0, "#FAFAFA", 165, 70, 55),
+    ("Bathroom", "sink", 0.76, 0.2, 0, "#C8A27A", 70, 48, 85),
+    ("Bathroom", "toilet", 0.92, 0.66, 90, "#FAFAFA"),
+    ("Bedroom", "rug", 0.45, 0.6, 0, "#90CAF9", 240, 140, 2),
+    ("Bedroom", "bed", 0.42, 0.44, 0, "#283593"),
+    ("Bedroom", "box", 0.66, 0.11, 0, "#C8A27A", 45, 40, 50),
+    ("Bedroom", "wardrobe", 0.07, 0.4, 270, "#D7CCC8"),
+    ("Bedroom", "desk", 0.84, 0.8, 90, "#FAFAFA", 100, 55, 75),
+    ("Hall", "shelf", 0.5, 0.12, 0, "#6D4C41", 100, 30, 90),
+    ("Hall", "plant", 0.9, 0.8, 0, "#2E7D32"),
+)
+
+
+def _seed_furniture(repo, house_id: UUID, ids: dict) -> None:
+    for room, kind, x, y, rotation, colour, *size in _DEMO_FURNITURE:
+        piece = replace(new_piece(kind, ids[room]), x=x, y=y, rotation=rotation, color=colour)
+        if size:
+            piece = replace(piece, width=size[0], depth=size[1], height=size[2])
+        repo.save_furniture(house_id, piece)
