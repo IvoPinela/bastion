@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_title">Photos and documents</string>
+    <string name="files_back">Back</string>
+    <string name="files_retry">Try again</string>
+    <string name="files_before">Before</string>
+    <string name="files_after">After</string>
+    <string name="files_deposit">Deposit</string>
+    <string name="files_contract">Contract</string>
+    <string name="files_camera">Camera</string>
+    <string name="files_gallery">Photos</string>
+    <string name="files_pdf">PDF</string>
+    <string name="files_preparing">Preparing %1$d of %2$d…</string>
+    <string name="files_sending">Uploading %1$d of %2$d…</string>
+    <string name="files_hint_no_before">Take photos before the tenant moves in, to compare when they leave.</string>
+    <string name="files_hint_counts">Photos before: %1$d · after: %2$d</string>
+    <plurals name="files_hint_missing">
+        <item quantity="one">%1$d \'after\' photo still to take to match.</item>
+        <item quantity="other">%1$d \'after\' photos still to take to match.</item>
+    </plurals>
+    <plurals name="files_count">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="files_delete">Delete</string>
+    <string name="files_cancel">Cancel</string>
+    <string name="files_delete_title">Delete this file?</string>
+    <string name="files_delete_text">%1$s will be deleted. This cannot be undone.</string>
+    <string name="files_demo_no_open">This is the demo: there is no file to open.</string>
+    <string name="files_too_large">The file is too large (10 MB at most).</string>
+    <string name="files_bad_type">Only pictures and PDF files are accepted.</string>
+    <string name="files_failed">That did not work. Please try again.</string>
+    <string name="files_no_camera">No camera app was found.</string>
+    <string name="files_no_app">No app can open this.</string>
+</resources>

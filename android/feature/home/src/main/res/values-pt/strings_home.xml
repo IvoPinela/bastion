@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_sign_out">Terminar sessão</string>
+    <string name="home_retry">Tentar de novo</string>
+    <string name="home_no_house">Ainda não há casas. Cria uma na app do PC.</string>
+    <string name="home_works">Obras e despesas</string>
+    <string name="home_works_hint">Resumo, divisões e faturas</string>
+    <string name="home_property">Imóvel</string>
+    <string name="home_property_hint">Casa, crédito, documentos e valor</string>
+    <string name="home_tenants">Inquilinos</string>
+    <string name="home_tenants_hint">Pessoas, reparações e calendário</string>
+    <string name="home_finance">Dinheiro e mercado</string>
+    <string name="home_finance_hint">Orçamento, previsão, notícias e casas semelhantes</string>
+    <string name="home_design">Planta</string>
+    <string name="home_design_hint">Planta, 3D, mobília e sugestões</string>
+    <string name="home_security">Segurança e casa inteligente</string>
+    <string name="home_security_hint">Dispositivos da rede e automação</string>
+</resources>

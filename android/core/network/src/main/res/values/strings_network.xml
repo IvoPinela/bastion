@@ -1,0 +1,17 @@
+<resources>
+    <string name="login_error_credentials">Wrong email or password, or the account is not confirmed.</string>
+    <string name="login_error_session_ended">Your session has ended. Sign in again.</string>
+    <string name="login_error_too_many">Too many attempts. Wait a moment and try again.</string>
+    <string name="login_error_unreachable">Cannot reach the sign-in service. Check the internet connection.</string>
+    <string name="login_error_service">The sign-in service had a problem. Try again.</string>
+    <string name="login_error_not_configured">This copy of the app is not set up for sign-in. You can try the demo.</string>
+    <string name="api_error_unreachable">Cannot reach the server. Check the connection and the server address.</string>
+    <string name="api_error_forbidden">You are not allowed to do this in this house.</string>
+    <string name="api_error_not_found">Not found. It may have been deleted.</string>
+    <string name="api_error_conflict">This clashes with something that already exists.</string>
+    <string name="api_error_rejected">The server did not accept the data. Check what you typed.</string>
+    <string name="api_error_file_too_large">The file is too large. The limit is 10 MB.</string>
+    <string name="api_error_file_type">Only JPEG, PNG, WebP and PDF files are accepted.</string>
+    <string name="api_error_unavailable">The server is unavailable. Try again later.</string>
+    <string name="api_error_unexpected">The server gave an unexpected answer.</string>
+</resources>

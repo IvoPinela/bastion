@@ -1,0 +1,17 @@
+<resources>
+    <string name="login_error_credentials">Email ou palavra-passe errados, ou a conta não está confirmada.</string>
+    <string name="login_error_session_ended">A sua sessão terminou. Inicie sessão de novo.</string>
+    <string name="login_error_too_many">Demasiadas tentativas. Aguarde um momento e tente de novo.</string>
+    <string name="login_error_unreachable">Não foi possível contactar o serviço de autenticação. Verifique a ligação à internet.</string>
+    <string name="login_error_service">O serviço de autenticação teve um problema. Tente de novo.</string>
+    <string name="login_error_not_configured">Esta cópia da aplicação não está configurada para iniciar sessão. Pode experimentar a demonstração.</string>
+    <string name="api_error_unreachable">Não foi possível contactar o servidor. Verifique a ligação e o endereço do servidor.</string>
+    <string name="api_error_forbidden">Não tem permissão para fazer isto nesta casa.</string>
+    <string name="api_error_not_found">Não encontrado. Pode ter sido eliminado.</string>
+    <string name="api_error_conflict">Isto entra em conflito com algo que já existe.</string>
+    <string name="api_error_rejected">O servidor não aceitou os dados. Verifique o que escreveu.</string>
+    <string name="api_error_file_too_large">O ficheiro é demasiado grande. O limite é de 10 MB.</string>
+    <string name="api_error_file_type">Só são aceites ficheiros JPEG, PNG, WebP e PDF.</string>
+    <string name="api_error_unavailable">O servidor está indisponível. Tente mais tarde.</string>
+    <string name="api_error_unexpected">O servidor deu uma resposta inesperada.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_subtitle">Sign in to your house</string>
+    <string name="login_email">Email</string>
+    <string name="login_password">Password</string>
+    <string name="login_show_password">Show password</string>
+    <string name="login_hide_password">Hide password</string>
+    <string name="login_server">Server address</string>
+    <string name="login_server_hint">Starts with https://</string>
+    <string name="login_sign_in">Sign in</string>
+    <string name="login_retry">Try again with the saved session</string>
+    <string name="login_demo">Try the demo</string>
+    <string name="login_error_missing">Enter your email and password.</string>
+    <string name="login_error_server">Enter a server address that starts with https://.</string>
+</resources>

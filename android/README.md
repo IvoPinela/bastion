@@ -1,0 +1,33 @@
+# Bastion for Android
+
+Kotlin and Jetpack Compose, following Google's recommended app architecture: MVVM with
+unidirectional data flow, a domain layer of use cases, and one module per area.
+
+| Module | What it holds |
+|---|---|
+| `app` | Entry point and navigation between areas |
+| `core:model` | Entities and business rules, with their tests |
+| `core:network` | HTTP client, sign-in and the encrypted session |
+| `core:data` | Repositories: the real API and an in-memory demo |
+| `core:domain` | Use cases, one per action |
+| `core:ui` | Theme and shared formatting |
+| `feature:*` | Screens and view models: login, home, works, property, finance, design, security, tenants, tenant-detail, calendar, files |
+
+Dependencies are passed by hand (no dependency injection library).
+
+## Build
+
+Needs the Android SDK and JDK 17 or newer. From this folder:
+
+    ./gradlew :app:assembleDebug testDebugUnitTest
+
+The APK is `app/build/outputs/apk/debug/app-debug.apk`.
+
+The build reads `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the publishable key only) from `../.env`.
+The server address can be typed on the sign-in screen, or preset with `BASTION_API_URL` in
+`local.properties`.
+
+## Reaching the computer
+
+`..\scripts\start.ps1` shares the API with your Tailscale devices on port 8444. The phone
+needs Tailscale on, signed in with the same account.

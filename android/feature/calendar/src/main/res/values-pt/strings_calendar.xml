@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">Calendário</string>
+    <string name="calendar_back">Voltar</string>
+    <string name="calendar_error">Não foi possível carregar o calendário.</string>
+    <string name="calendar_retry">Tentar novamente</string>
+    <string name="calendar_no_tenants">Ainda não há inquilinos</string>
+    <string name="calendar_no_tenants_hint">Adicione um inquilino para ver a casa dia a dia.</string>
+    <string name="calendar_month_before">Mês anterior</string>
+    <string name="calendar_month_after">Mês seguinte</string>
+    <string name="calendar_empty">Vazia</string>
+    <string name="calendar_day_empty">A casa esteve vazia.</string>
+    <string name="calendar_day_outside">Fora do período contabilizado.</string>
+    <string name="calendar_since">Desde %1$s</string>
+    <string name="calendar_range">%1$s - %2$s</string>
+    <string name="calendar_open">Abrir</string>
+    <string name="calendar_this_month">%1$s de %2$d</string>
+    <string name="calendar_rented_days">Dias arrendados neste mês</string>
+    <string name="calendar_empty_days">Dias vazios neste mês</string>
+    <string name="calendar_year_view">O ano de %1$d</string>
+    <string name="calendar_month_summary">%1$s: dias arrendados %2$d, dias vazios %3$d</string>
+    <string name="calendar_breaks">Intervalos entre inquilinos</string>
+    <string name="calendar_empty_in_year">Dias vazios em %1$d</string>
+    <string name="calendar_empty_in_total">Dias vazios desde o primeiro inquilino</string>
+    <string name="calendar_not_received">À última renda, esses dias são cerca de %1$s que ficaram por receber.</string>
+    <string name="calendar_no_breaks">Sem intervalos: houve sempre um inquilino.</string>
+    <plurals name="calendar_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <string-array name="calendar_months">
+        <item>Janeiro</item><item>Fevereiro</item><item>Março</item><item>Abril</item>
+        <item>Maio</item><item>Junho</item><item>Julho</item><item>Agosto</item>
+        <item>Setembro</item><item>Outubro</item><item>Novembro</item><item>Dezembro</item>
+    </string-array>
+    <string-array name="calendar_months_short">
+        <item>Jan</item><item>Fev</item><item>Mar</item><item>Abr</item>
+        <item>Mai</item><item>Jun</item><item>Jul</item><item>Ago</item>
+        <item>Set</item><item>Out</item><item>Nov</item><item>Dez</item>
+    </string-array>
+    <string-array name="calendar_weekdays">
+        <item>Dom</item><item>Seg</item><item>Ter</item><item>Qua</item>
+        <item>Qui</item><item>Sex</item><item>Sáb</item>
+    </string-array>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_subtitle">Inicie sessão na sua casa</string>
+    <string name="login_email">Email</string>
+    <string name="login_password">Palavra-passe</string>
+    <string name="login_show_password">Mostrar palavra-passe</string>
+    <string name="login_hide_password">Ocultar palavra-passe</string>
+    <string name="login_server">Endereço do servidor</string>
+    <string name="login_server_hint">Começa por https://</string>
+    <string name="login_sign_in">Iniciar sessão</string>
+    <string name="login_retry">Tentar de novo com a sessão guardada</string>
+    <string name="login_demo">Experimentar a demonstração</string>
+    <string name="login_error_missing">Introduza o email e a palavra-passe.</string>
+    <string name="login_error_server">Introduza um endereço de servidor que comece por https://.</string>
+</resources>

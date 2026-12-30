@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_back">Back</string>
+    <string name="calendar_error">Could not load the calendar.</string>
+    <string name="calendar_retry">Try again</string>
+    <string name="calendar_no_tenants">No tenants yet</string>
+    <string name="calendar_no_tenants_hint">Add a tenant to see the home day by day.</string>
+    <string name="calendar_month_before">Month before</string>
+    <string name="calendar_month_after">Month after</string>
+    <string name="calendar_empty">Empty</string>
+    <string name="calendar_day_empty">The home was empty.</string>
+    <string name="calendar_day_outside">Outside the period counted.</string>
+    <string name="calendar_since">Since %1$s</string>
+    <string name="calendar_range">%1$s - %2$s</string>
+    <string name="calendar_open">Open</string>
+    <string name="calendar_this_month">%1$s %2$d</string>
+    <string name="calendar_rented_days">Rented days this month</string>
+    <string name="calendar_empty_days">Empty days this month</string>
+    <string name="calendar_year_view">The year %1$d</string>
+    <string name="calendar_month_summary">%1$s: rented days %2$d, empty days %3$d</string>
+    <string name="calendar_breaks">Breaks between tenants</string>
+    <string name="calendar_empty_in_year">Empty days in %1$d</string>
+    <string name="calendar_empty_in_total">Empty days since the first tenant</string>
+    <string name="calendar_not_received">At the latest rent, those days are about %1$s not received.</string>
+    <string name="calendar_no_breaks">No breaks: there was always a tenant.</string>
+    <plurals name="calendar_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string-array name="calendar_months">
+        <item>January</item><item>February</item><item>March</item><item>April</item>
+        <item>May</item><item>June</item><item>July</item><item>August</item>
+        <item>September</item><item>October</item><item>November</item><item>December</item>
+    </string-array>
+    <string-array name="calendar_months_short">
+        <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item>
+        <item>May</item><item>Jun</item><item>Jul</item><item>Aug</item>
+        <item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>
+    </string-array>
+    <string-array name="calendar_weekdays">
+        <item>Sun</item><item>Mon</item><item>Tue</item><item>Wed</item>
+        <item>Thu</item><item>Fri</item><item>Sat</item>
+    </string-array>
+</resources>

@@ -1,0 +1,108 @@
+package dev.bastion.app.usecase.finance
+
+import dev.bastion.app.data.finance.BudgetRepository
+import dev.bastion.app.data.finance.HouseFinanceRepository
+import dev.bastion.app.domain.finance.ACCOUNT_KINDS
+import dev.bastion.app.domain.finance.Account
+import dev.bastion.app.domain.finance.AmortiseChoice
+import dev.bastion.app.domain.finance.Budget
+import dev.bastion.app.domain.finance.Certificate
+import dev.bastion.app.domain.finance.Due
+import dev.bastion.app.domain.finance.Housing
+import dev.bastion.app.domain.finance.Loan
+import dev.bastion.app.domain.finance.amortiseOrSave
+import dev.bastion.app.domain.finance.confirmSalary
+import dev.bastion.app.domain.finance.euriborUp
+import dev.bastion.app.domain.finance.housingOf
+import dev.bastion.app.domain.finance.isValid
+import dev.bastion.app.domain.finance.monthPlan
+import dev.bastion.app.domain.finance.monthsToGoal
+import dev.bastion.app.domain.finance.proposeSplit
+import dev.bastion.app.domain.finance.roomRent
+import java.math.BigDecimal
+import java.time.LocalDate
+
+/** The figures were out of bounds, or a text looked like an account number. */
+class InvalidFiguresException : Exception()
+
+private suspend fun BudgetRepository.save(change: (Budget) -> Budget): Budget = update {
+    change(it).also { new -> if (new != it && !isValid(new)) throw InvalidFiguresException() }
+}
+
+data class MoneyOverview(val budget: Budget, val housing: Housing, val loan: Loan?)
+
+class LoadMoneyUseCase(private val budgets: BudgetRepository,
+                       private val houses: HouseFinanceRepository) {
+    suspend operator fun invoke(houseId: String): MoneyOverview {
+        val loan = houses.loan(houseId)
+        return MoneyOverview(budgets.budget(),
+            housingOf(houses.property(houseId).costs, loan), loan?.takeIf { it.owes })
+    }
+}
+
+class EditMonthUseCase(private val budgets: BudgetRepository) {
+    /** Only the figures of the month change; accounts, certificates and dates stay. */
+    suspend operator fun invoke(new: Budget) = budgets.save {
+        new.copy(saveRate = it.saveRate, confirmed = it.confirmed, accounts = it.accounts,
+            certificates = it.certificates, payments = it.payments)
+    }
+}
+
+class UpdateBalancesUseCase(private val budgets: BudgetRepository) {
+    suspend operator fun invoke(balances: Map<String, BigDecimal>) = budgets.save {
+        it.copy(accounts = ACCOUNT_KINDS.map { kind -> Account(kind, balances[kind] ?: BigDecimal.ZERO) })
+    }
+}
+
+class AddCertificateUseCase(private val budgets: BudgetRepository) {
+    suspend operator fun invoke(certificate: Certificate) = budgets.save {
+        it.copy(certificates = it.certificates + certificate)
+    }
+}
+
+class DeleteCertificateUseCase(private val budgets: BudgetRepository) {
+    suspend operator fun invoke(certificate: Certificate) = budgets.save {
+        it.copy(certificates = it.certificates - certificate)
+    }
+}
+
+class SetSaveRateUseCase(private val budgets: BudgetRepository) {
+    suspend operator fun invoke(percent: Int) = budgets.save { it.copy(saveRate = percent) }
+}
+
+class ConfirmSalaryUseCase(private val budgets: BudgetRepository) {
+    suspend operator fun invoke(housing: Housing, today: LocalDate) = budgets.save {
+        val plan = monthPlan(it, housing, today.monthValue)
+        confirmSalary(it, plan, proposeSplit(plan, it.saveRate), today)
+    }
+}
+
+class AddPaymentUseCase(private val budgets: BudgetRepository) {
+    suspend operator fun invoke(due: Due) = budgets.save { it.copy(payments = it.payments + due) }
+}
+
+class DeletePaymentUseCase(private val budgets: BudgetRepository) {
+    suspend operator fun invoke(due: Due) = budgets.save { it.copy(payments = it.payments - due) }
+}
+
+class SimulateGoalUseCase {
+    operator fun invoke(goal: BigDecimal, saved: BigDecimal, monthly: BigDecimal): Int? =
+        monthsToGoal(goal, saved, monthly)
+}
+
+class SimulateEuriborRiseUseCase {
+    operator fun invoke(loan: Loan, points: BigDecimal): BigDecimal =
+        euriborUp(loan.capital, loan.annualRate, loan.months, points)
+}
+
+class SimulateRoomRentUseCase {
+    operator fun invoke(rent: BigDecimal, taxRate: BigDecimal, extra: BigDecimal): BigDecimal =
+        roomRent(rent, taxRate, extra)
+}
+
+class SimulateAmortiseUseCase {
+    operator fun invoke(loan: Loan, amount: BigDecimal, savingsRate: BigDecimal,
+                        on: LocalDate): AmortiseChoice =
+        amortiseOrSave(loan.capital, loan.annualRate, loan.months, loan.rateType, amount,
+            savingsRate, on)
+}

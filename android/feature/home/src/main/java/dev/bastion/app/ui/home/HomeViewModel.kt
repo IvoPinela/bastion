@@ -1,0 +1,33 @@
+package dev.bastion.app.ui.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.bastion.app.data.RepositoryException
+import dev.bastion.app.domain.House
+import dev.bastion.app.usecase.GetHousesUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+data class HomeState(
+    val loading: Boolean = true,
+    val houses: List<House> = emptyList(),
+    val error: String? = null,
+)
+
+class HomeViewModel(private val getHouses: GetHousesUseCase) : ViewModel() {
+    private val mutable = MutableStateFlow(HomeState())
+    val state = mutable.asStateFlow()
+
+    /** Called every time the screen comes back, so a new or renamed house shows at once. */
+    fun load() {
+        if (mutable.value.error != null) mutable.value = HomeState()
+        viewModelScope.launch {
+            mutable.value = try {
+                HomeState(loading = false, houses = getHouses())
+            } catch (e: RepositoryException) {
+                HomeState(loading = false, error = e.message)
+            }
+        }
+    }
+}

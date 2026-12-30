@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_title">Fotografias e documentos</string>
+    <string name="files_back">Voltar</string>
+    <string name="files_retry">Tentar novamente</string>
+    <string name="files_before">Antes</string>
+    <string name="files_after">Depois</string>
+    <string name="files_deposit">Caução</string>
+    <string name="files_contract">Contrato</string>
+    <string name="files_camera">Câmara</string>
+    <string name="files_gallery">Fotografias</string>
+    <string name="files_pdf">PDF</string>
+    <string name="files_preparing">A preparar %1$d de %2$d…</string>
+    <string name="files_sending">A enviar %1$d de %2$d…</string>
+    <string name="files_hint_no_before">Tire fotografias antes de o inquilino entrar, para comparar à saída.</string>
+    <string name="files_hint_counts">Fotografias antes: %1$d · depois: %2$d</string>
+    <plurals name="files_hint_missing">
+        <item quantity="one">Falta %1$d fotografia \'depois\' para igualar.</item>
+        <item quantity="other">Faltam %1$d fotografias \'depois\' para igualar.</item>
+    </plurals>
+    <plurals name="files_count">
+        <item quantity="one">%1$d ficheiro</item>
+        <item quantity="other">%1$d ficheiros</item>
+    </plurals>
+    <string name="files_delete">Eliminar</string>
+    <string name="files_cancel">Cancelar</string>
+    <string name="files_delete_title">Eliminar este ficheiro?</string>
+    <string name="files_delete_text">%1$s será eliminado. Não é possível anular.</string>
+    <string name="files_demo_no_open">Esta é a demonstração: não há ficheiro para abrir.</string>
+    <string name="files_too_large">O ficheiro é demasiado grande (máximo 10 MB).</string>
+    <string name="files_bad_type">Só são aceites imagens e ficheiros PDF.</string>
+    <string name="files_failed">Não foi possível. Tente novamente.</string>
+    <string name="files_no_camera">Não foi encontrada nenhuma aplicação de câmara.</string>
+    <string name="files_no_app">Nenhuma aplicação consegue abrir isto.</string>
+</resources>

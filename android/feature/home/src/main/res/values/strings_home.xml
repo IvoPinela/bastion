@@ -1,0 +1,17 @@
+<resources>
+    <string name="home_sign_out">Sign out</string>
+    <string name="home_retry">Try again</string>
+    <string name="home_no_house">No house yet. Create one in the desktop app.</string>
+    <string name="home_works">Works and expenses</string>
+    <string name="home_works_hint">Overview, rooms and invoices</string>
+    <string name="home_property">Property</string>
+    <string name="home_property_hint">House, loan, documents and value</string>
+    <string name="home_tenants">Tenants</string>
+    <string name="home_tenants_hint">People, repairs and calendar</string>
+    <string name="home_finance">Money and market</string>
+    <string name="home_finance_hint">Budget, outlook, news and similar houses</string>
+    <string name="home_design">Floor plan</string>
+    <string name="home_design_hint">Plan, 3D, furniture and suggestions</string>
+    <string name="home_security">Security and smart home</string>
+    <string name="home_security_hint">Network devices and automation</string>
+</resources>
