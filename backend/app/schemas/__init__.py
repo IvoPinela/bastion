@@ -11,17 +11,21 @@ from app.schemas.expenses import (
     ExpenseLineCreate,
     ExpenseLineRead,
     ExpenseRead,
+    ExpenseUpdate,
     LineKind,
+    SignedUrlRead,
 )
 from app.schemas.houses import (
     HouseCreate,
     HouseRead,
+    HouseUpdate,
     MaterialCreate,
     MaterialRead,
     MemberRead,
     MemberRole,
     RoomCreate,
     RoomRead,
+    RoomUpdate,
 )
 from app.schemas.summary import SummaryRead
 
@@ -31,8 +35,10 @@ __all__ = [
     "ExpenseLineCreate",
     "ExpenseLineRead",
     "ExpenseRead",
+    "ExpenseUpdate",
     "HouseCreate",
     "HouseRead",
+    "HouseUpdate",
     "LineKind",
     "MaterialCreate",
     "MaterialRead",
@@ -40,5 +46,7 @@ __all__ = [
     "MemberRole",
     "RoomCreate",
     "RoomRead",
+    "RoomUpdate",
+    "SignedUrlRead",
     "SummaryRead",
 ]

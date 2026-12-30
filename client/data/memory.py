@@ -5,6 +5,7 @@ from dataclasses import replace
 from decimal import Decimal
 from uuid import UUID, uuid4
 
+from attachment import Attachment
 from core.money import MAX_AMOUNT, resolve_vat
 from core.summary import LineAmount, RoomBudget, Summary, summarise
 from data.models import Expense, House, Material, NewExpense, NewLine, Room
@@ -36,6 +37,12 @@ class InMemoryRepository:
         self._materials: dict[UUID, Material] = {}
         self._expenses: dict[UUID, Expense] = {}
         self._drafts: dict[UUID, ExpenseForm] = {}
+
+    def refresh(self) -> None:
+        """Nothing is cached."""
+
+    def attachment_url(self, expense: Expense, file: Attachment) -> str | None:
+        return None
 
     # Houses
 

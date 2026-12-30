@@ -1,14 +1,14 @@
 """The only way the UI reaches data.
 
-An API-backed implementation can replace ``InMemoryRepository`` later. The
-methods are synchronous; an HTTP implementation will have to decide whether
-to keep them so or make the screens async.
+``InMemoryRepository`` backs the demo and ``HttpRepository`` the real data.
+The methods are synchronous.
 """
 
 from decimal import Decimal
 from typing import Protocol
 from uuid import UUID
 
+from attachment import Attachment
 from core.summary import Summary
 from data.models import Expense, House, Material, NewExpense, Room
 from logic.forms import ExpenseForm
@@ -18,8 +18,15 @@ class RepositoryError(ValueError):
     """A refused operation. The message is safe to show to the user."""
 
 
+class SignedOutError(RepositoryError):
+    """The session is over; the user has to sign in again."""
+
+
 class Repository(Protocol):
     is_demo: bool
+
+    def refresh(self) -> None: ...
+    def attachment_url(self, expense: Expense, file: Attachment) -> str | None: ...
 
     def list_houses(self) -> list[House]: ...
     def add_house(self, name: str, budget: Decimal) -> House: ...

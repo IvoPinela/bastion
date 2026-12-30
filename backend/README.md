@@ -35,6 +35,43 @@ RS256). The legacy shared HS256 secret is not supported.
 - Health check: `Invoke-RestMethod http://127.0.0.1:8000/health`
 - API documentation: <http://127.0.0.1:8000/docs>
 
+### From a phone
+
+The API listens only on this computer unless told otherwise. On a trusted home
+network:
+
+```powershell
+.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
+```
+
+This is plain HTTP: access tokens cross the network unencrypted. Allow it through
+Windows Firewall on private networks only, never forward the port on the router,
+and use https for any access from outside.
+
+## Houses and expenses
+
+All routes need `Authorization: Bearer <access token>`.
+
+| Route | Purpose |
+|---|---|
+| `GET`, `POST /houses`; `PATCH`, `DELETE /houses/{house_id}` | Houses; only the owner deletes |
+| `GET`, `POST .../rooms`; `PATCH`, `DELETE .../rooms/{room_id}` | A room used by expenses is not deleted (409) |
+| `GET`, `POST .../materials`; `PATCH`, `DELETE .../materials/{material_id}` | `POST` returns the existing material of that name |
+| `GET`, `POST .../expenses`; `GET`, `PATCH`, `DELETE .../expenses/{expense_id}` | Expenses with their lines and attachments; `PATCH` with `lines` replaces them all |
+| `POST .../expenses/{expense_id}/attachments?filename=` | The file is the raw request body |
+| `GET .../attachments/{attachment_id}/url` | Signed link, valid for 120 seconds |
+| `DELETE .../attachments/{attachment_id}` | Removes the file and its record |
+
+`...` stands for `/houses/{house_id}`.
+
+- Files are at most 10 MiB; PDF, JPEG, PNG, WebP or HEIC, recognised from their
+  content rather than their name.
+- Deleting a house, expense or attachment removes the stored files first. If that
+  fails, the record is kept so the request can be repeated.
+- There is no transaction across tables. A failed second step is undone by the
+  API; if the database becomes unreachable exactly then, an expense without
+  lines can be left behind.
+
 ## Network monitoring
 
 Specification [003](../specs/003-network-monitoring/spec.md).
@@ -75,9 +112,9 @@ responses are faked.
 | `app/config.py` | Settings |
 | `app/auth.py` | Access token verification |
 | `app/db.py` | Per-request Supabase client using the user's JWT |
-| `app/services/` | Pure logic: VAT and summary |
+| `app/services/` | Pure logic: VAT, summary and file type detection |
 | `app/schemas/` | Request and response models |
-| `app/routes/` | HTTP routes |
+| `app/routes/` | HTTP routes: health, houses, rooms, materials, expenses, attachments |
 | `app/network/` | Scanners, scan ingestion, devices and alerts |
 | `app/security_rules/` | Pure analysis of scans into alerts |
 

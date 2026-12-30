@@ -1,8 +1,9 @@
 """Pure logic for invoice attachments. No UI imports, so it is easy to test."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import PurePath
+from uuid import UUID
 
 # File bytes travel in one websocket message, which the web server caps at 16 MiB.
 # Above that cap the session resets before this limit can be checked.
@@ -33,10 +34,19 @@ class Attachment:
     size: int
     kind: Kind
     preview: bytes | None = None
+    data: bytes | None = field(default=None, repr=False, compare=False)
+    """The content of a file picked on this device, kept until it is uploaded."""
+    remote_id: UUID | None = None
+    """Set for a file that is already stored on the server."""
 
     @property
     def size_label(self) -> str:
-        return format_size(self.size)
+        """Empty when the size is unknown."""
+        return format_size(self.size) if self.size else ""
+
+    @property
+    def label(self) -> str:
+        return f"{self.name} ({self.size_label})" if self.size else self.name
 
 
 def format_size(size: int) -> str:
@@ -76,4 +86,4 @@ def make_attachment(name: str, size: int, data: bytes | None) -> Attachment:
         )
 
     preview = data if data and suffix in _PREVIEWABLE else None
-    return Attachment(name=name, size=size, kind=kind, preview=preview)
+    return Attachment(name=name, size=size, kind=kind, preview=preview, data=data)

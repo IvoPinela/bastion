@@ -1,7 +1,7 @@
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, ClassVar, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.services.money import MAX_AMOUNT, MAX_RATE
 
@@ -14,6 +14,21 @@ Text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
 
 class RequestModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class UpdateModel(RequestModel):
+    """A partial update: only the fields that are sent change."""
+
+    NULLABLE: ClassVar[frozenset[str]] = frozenset()
+
+    @model_validator(mode="after")
+    def _check_fields(self) -> Self:
+        if not self.model_fields_set:
+            raise ValueError("nothing to update")
+        for name in self.model_fields_set - self.NULLABLE:
+            if getattr(self, name) is None:
+                raise ValueError(f"{name} cannot be null")
+        return self
 
 
 class ResponseModel(BaseModel):

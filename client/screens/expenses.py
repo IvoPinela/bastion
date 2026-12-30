@@ -2,6 +2,7 @@
 
 import flet as ft
 
+from data.repository import RepositoryError
 from logic.formatting import day, money, rate
 from screens.common import (
     S, card, empty_state, heading, muted, pair, secondary_button, status_line, title,
@@ -29,8 +30,19 @@ def _expense_card(app, expense, names) -> ft.Control:
         heading(expense.supplier),
         muted(f"{', '.join(where)} · VAT {money(expense.vat)}"),
         invoice,
-        on_click=lambda e: show_expense(app, expense),
+        on_click=lambda e: app.attempt(lambda: show_expense(app, expense)),
     )
+
+
+def _attachment_row(app, expense, file) -> ft.Control:
+    try:
+        url = app.repo.attachment_url(expense, file)
+    except RepositoryError as error:
+        return status_line(ft.Icons.ERROR_OUTLINE, f"{file.label}: {error}", ft.Colors.ERROR)
+    if url:
+        # The link is fetched with the dialog, so it opens on the tap itself.
+        return secondary_button(f"Open {file.label}", None, ft.Icons.OPEN_IN_NEW, url=url)
+    return status_line(ft.Icons.ATTACH_FILE, file.label)
 
 
 def show_expense(app, expense) -> None:
@@ -52,7 +64,7 @@ def show_expense(app, expense) -> None:
     if expense.note:
         rows.append(muted(expense.note))
     for file in expense.attachments:
-        rows.append(status_line(ft.Icons.ATTACH_FILE, f"{file.name} ({file.size_label})"))
+        rows.append(_attachment_row(app, expense, file))
     app.page.show_dialog(
         ft.AlertDialog(
             title=ft.Text(expense.supplier),

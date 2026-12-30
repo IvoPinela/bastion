@@ -3,7 +3,7 @@ from decimal import Decimal
 from enum import StrEnum
 from uuid import UUID
 
-from app.schemas.common import Money, Name, RequestModel, ResponseModel
+from app.schemas.common import Money, Name, RequestModel, ResponseModel, UpdateModel
 
 
 class MemberRole(StrEnum):
@@ -16,6 +16,11 @@ class HouseCreate(RequestModel):
     name: Name
     budget: Money
     """Total budget, VAT included."""
+
+
+class HouseUpdate(UpdateModel):
+    name: Name | None = None
+    budget: Money | None = None
 
 
 class HouseRead(ResponseModel):
@@ -37,6 +42,11 @@ class RoomCreate(RequestModel):
     name: Name
     budget: Money
     """Room budget, VAT included."""
+
+
+class RoomUpdate(UpdateModel):
+    name: Name | None = None
+    budget: Money | None = None
 
 
 class RoomRead(ResponseModel):

@@ -1,6 +1,28 @@
 [project]
-name = "casa-client"
+name = "bastion"
 version = "0.1.0"
 description = "Bastion web and Android client"
 requires-python = ">=3.12"
-dependencies = ["flet==1.2.2"]
+# Everything the app imports beyond the standard library must be listed here:
+# the APK is built from this list, not from requirements.txt.
+dependencies = ["flet==1.2.2", "httpx==0.28.1"]
+
+[tool.flet]
+product = "Bastion"
+# Changing the id later makes Android treat the APK as a different app.
+bundle_id = "app.bastion.home"
+
+[tool.flet.app]
+exclude = [".pytest_cache", "README.md", "docs", "tests", "tools"]
+
+[tool.flet.splash]
+color = "#FFFFFF"
+dark_color = "#121212"
+
+[tool.flet.android]
+adaptive_icon_background = "#00695C"
+
+# Only what is needed. Photos and PDFs come through the system file picker,
+# which needs no storage or camera permission.
+[tool.flet.android.permission]
+"android.permission.INTERNET" = true

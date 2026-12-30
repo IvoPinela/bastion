@@ -7,3 +7,5 @@ __pycache__/
 !.env.example
 build/
 storage/
+# Public settings packed into the APK
+client/settings.env

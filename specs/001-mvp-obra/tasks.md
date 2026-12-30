@@ -12,11 +12,11 @@
 - [x] T007 FastAPI: JWT verification and per-request Supabase client
 
 ## US1 and US2: houses and rooms
-- [ ] T008 Tests and endpoints for houses and rooms
+- [x] T008 Tests and endpoints for houses and rooms
 - [ ] T009 Sign-in, house selector and room screens
 
 ## US3: expenses
-- [ ] T010 Tests and endpoints for expenses, lines (VAT, kind, material, room), materials and attachments
+- [x] T010 Tests and endpoints for expenses, lines (VAT, kind, material, room), materials and attachments
 - [ ] T011 New expense screen with multiple lines and invoice
 
 ## US4: summary

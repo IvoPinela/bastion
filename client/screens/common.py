@@ -12,6 +12,8 @@ XS, S, M, L = 4, 8, 16, 24
 TOUCH = 48
 WIDE_BREAKPOINT = 720
 MAX_CONTENT_WIDTH = 960
+# Android's numeric keyboard (NUMBER) has no decimal key; the phone keypad has one.
+DECIMAL_KEYBOARD = ft.KeyboardType.PHONE
 
 
 def theme() -> ft.Theme:
@@ -95,8 +97,10 @@ def budget_bar(summary: HouseSummary) -> list[ft.Control]:
     return controls
 
 
-def secondary_button(text: str, on_click: Callable, icon: ft.IconData | None = None) -> ft.Control:
-    return ft.OutlinedButton(text, icon=icon, height=TOUCH, on_click=on_click)
+def secondary_button(
+    text: str, on_click: Callable | None, icon: ft.IconData | None = None, url: str | None = None
+) -> ft.Control:
+    return ft.OutlinedButton(text, icon=icon, height=TOUCH, on_click=on_click, url=url)
 
 
 def empty_state(icon: ft.IconData, text: str, button: ft.Control | None = None) -> ft.Control:

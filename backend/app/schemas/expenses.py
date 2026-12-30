@@ -13,6 +13,7 @@ from app.schemas.common import (
     RequestModel,
     ResponseModel,
     Text,
+    UpdateModel,
     VatRate,
 )
 from app.services.money import resolve_vat
@@ -63,6 +64,21 @@ class ExpenseCreate(RequestModel):
     supplier: Name
     note: Text | None = None
     lines: list[ExpenseLineCreate] = Field(min_length=1, max_length=200)
+
+
+class ExpenseUpdate(UpdateModel):
+    NULLABLE = frozenset({"note"})
+
+    spent_on: date | None = None
+    supplier: Name | None = None
+    note: Text | None = None
+    lines: list[ExpenseLineCreate] | None = Field(default=None, min_length=1, max_length=200)
+
+
+class SignedUrlRead(ResponseModel):
+    url: str
+    expires_in: int
+    """Seconds until the URL stops working."""
 
 
 class AttachmentRead(ResponseModel):

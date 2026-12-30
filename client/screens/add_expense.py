@@ -11,7 +11,7 @@ from logic.formatting import day, money, rate
 from logic.forms import MAX_LINES, ExpenseForm, LineForm, line_values, totals, validate
 from logic.insights import recent_suppliers
 from screens.common import (
-    M, S, TOUCH, card, heading, muted, secondary_button, status_line, title,
+    DECIMAL_KEYBOARD, M, S, TOUCH, card, heading, muted, secondary_button, status_line, title,
 )
 
 _NEW = "new"
@@ -158,7 +158,7 @@ class AddExpenseScreen:
         many = len(self.form.lines) > 1
         amount = self._field(
             line, "amount", f"{index}.amount", "Amount before VAT", prefix="€ ",
-            keyboard_type=ft.KeyboardType.NUMBER, autofocus=index == 0 and not line.amount,
+            keyboard_type=DECIMAL_KEYBOARD, autofocus=index == 0 and not line.amount,
         )
 
         def set_room(e):
@@ -239,11 +239,11 @@ class AddExpenseScreen:
         controls: list[ft.Control] = [
             self._field(
                 line, "rate", f"{index}.rate", "VAT rate", suffix="%",
-                keyboard_type=ft.KeyboardType.NUMBER,
+                keyboard_type=DECIMAL_KEYBOARD,
             ),
             self._field(
                 line, "vat", f"{index}.vat", "VAT on the invoice, if different", prefix="€ ",
-                keyboard_type=ft.KeyboardType.NUMBER,
+                keyboard_type=DECIMAL_KEYBOARD,
             ),
             ft.Dropdown(
                 label="Kind", value=line.kind.value, expanded_insets=ft.Padding.all(0),
@@ -280,7 +280,7 @@ class AddExpenseScreen:
             controls.append(
                 ft.Row(
                     controls=[
-                        ft.Text(f"{file.name} ({file.size_label})", expand=True),
+                        ft.Text(file.label, expand=True),
                         ft.IconButton(
                             ft.Icons.CLOSE, tooltip=f"Remove {file.name}",
                             width=TOUCH, height=TOUCH,
@@ -305,6 +305,10 @@ class AddExpenseScreen:
             ),
             muted(f"Optional. Up to {format_size(MAX_FILE_BYTES)} each."),
         ]
+        page = self.app.page
+        if page.platform == ft.PagePlatform.ANDROID and not page.web:
+            # The system file picker cannot take a photo.
+            controls.append(muted("For a paper invoice, take a photo first, then attach it."))
         return card(*controls)
 
     def build(self) -> list[ft.Control]:

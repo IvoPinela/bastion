@@ -1,12 +1,15 @@
 from fastapi import FastAPI
 
 from app.network.router import router as network_router
-from app.routes import health
+from app.routes import attachments, expenses, health, houses
 
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Bastion API", version="0.1.0")
     app.include_router(health.router)
+    app.include_router(houses.router)
+    app.include_router(expenses.router)
+    app.include_router(attachments.router)
     app.include_router(network_router)
     return app
 
