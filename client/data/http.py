@@ -22,6 +22,7 @@ from attachment import Attachment, Kind
 from core.finance import Finance
 from core.money import CENT
 from core.summary import LineAmount, RoomBudget, Summary, summarise
+from data.tenants import TenantsHttp
 from data.auth import TIMEOUT, Session, SupabaseAuth
 from data.models import Expense, House, LineKind, Material, NewExpense, NewLine
 from data.models import Comparable, Document, FixedCost, Payment, Profile, Property, Room
@@ -149,7 +150,7 @@ def _detail(response: httpx.Response) -> str | None:
     return detail if isinstance(detail, str) else None
 
 
-class HttpRepository(PlanHttp, SecurityHttp, LoanHttp, SmartHttp, InvestHttp, OutlookHttp, VisionHttp, ListingsHttp, BudgetHttp):
+class HttpRepository(PlanHttp, SecurityHttp, LoanHttp, SmartHttp, InvestHttp, OutlookHttp, VisionHttp, ListingsHttp, BudgetHttp, TenantsHttp):
     is_demo = False
 
     def __init__(

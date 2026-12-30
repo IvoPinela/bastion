@@ -9,6 +9,7 @@ from attachment import Attachment, Kind
 from core.finance import Finance
 from core.money import MAX_AMOUNT, resolve_vat
 from core.summary import LineAmount, RoomBudget, Summary, summarise
+from data.tenants import TenantsMemory
 from data.models import Comparable, Document, Expense, FixedCost, House, Material, NewExpense
 from data.models import NewLine, Payment, Profile, Property, Room
 from data.invest import InvestMemory
@@ -41,7 +42,7 @@ def _budget(budget: Decimal) -> Decimal:
     return budget
 
 
-class InMemoryRepository(PlanMemory, SecurityMemory, LoanMemory, SmartMemory, InvestMemory, OutlookMemory, VisionMemory, ListingsMemory, BudgetMemory):
+class InMemoryRepository(PlanMemory, SecurityMemory, LoanMemory, SmartMemory, InvestMemory, OutlookMemory, VisionMemory, ListingsMemory, BudgetMemory, TenantsMemory):
     is_demo = False
 
     def __init__(self) -> None:

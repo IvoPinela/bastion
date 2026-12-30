@@ -1,0 +1,18 @@
+Empty|Vazia|Vacía|Vide|Leer
+Calendar of the year|Calendário do ano|Calendario del año|Calendrier de l'année|Jahreskalender
+Year before|Ano anterior|Año anterior|Année précédente|Vorjahr
+Year after|Ano seguinte|Año siguiente|Année suivante|Folgejahr
+Months with a tenant|Meses ocupada|Meses ocupada|Mois occupés|Vermietete Monate
+Empty months|Meses vazia|Meses vacía|Mois vides|Leere Monate
+At the latest rent, the empty months are about {0} not received.|À última renda, os meses vazios são cerca de {0} por receber.|Con la última renta, los meses vacíos son unos {0} sin cobrar.|Au dernier loyer, les mois vides représentent environ {0} non perçus.|Zur letzten Miete sind die Leermonate etwa {0} entgangen.
+Paste the text or the link of a listing|Cola o texto ou o link de um anúncio|Pega el texto o el enlace de un anuncio|Collez le texte ou le lien d'une annonce|Text oder Link einer Anzeige einfügen
+No price or link found. Copy the whole page of the listing.|Não encontrei preço nem link. Copia a página toda do anúncio.|No hay precio ni enlace. Copia toda la página.|Ni prix ni lien. Copiez toute la page.|Kein Preis oder Link. Kopiere die ganze Seite.
+Paste a listing from any site|Colar um anúncio de qualquer site|Pegar un anuncio de cualquier web|Coller une annonce de n'importe quel site|Anzeige von jeder Seite einfügen
+Read the listing|Ler o anúncio|Leer el anuncio|Lire l'annonce|Anzeige lesen
+Check the figures below and save.|Confirma os valores em baixo e guarda.|Revisa las cifras y guarda.|Vérifiez les chiffres ci-dessous et enregistrez.|Werte unten prüfen und speichern.
+This looks like a monthly rent. Saved listings are for homes on sale.|Parece uma renda mensal. Os anúncios guardados são de casas à venda.|Parece un alquiler mensual. Los guardados son de venta.|Cela ressemble à un loyer. Les annonces gardées sont à vendre.|Sieht nach Monatsmiete aus. Gespeichert werden Verkaufsanzeigen.
+A button in your browser|Um botão no teu browser|Un botón en tu navegador|Un bouton dans votre navigateur|Ein Knopf im Browser
+Create a bookmark and put this code as its address. On a listing, open the bookmark: it copies the page. Then paste it here.|Cria um favorito e põe este código como endereço. Num anúncio, abre o favorito: copia a página. Depois cola aqui.|Crea un marcador con este código como dirección. En un anuncio, ábrelo: copia la página. Luego pega aquí.|Créez un favori avec ce code comme adresse. Sur une annonce, ouvrez-le : il copie la page. Puis collez ici.|Lesezeichen mit diesem Code als Adresse anlegen. Auf einer Anzeige öffnen: die Seite wird kopiert. Dann hier einfügen.
+Copy the code|Copiar o código|Copiar el código|Copier le code|Code kopieren
+On the phone, copy the text of the listing and paste it. A link alone fills only the link.|No telemóvel, copia o texto do anúncio e cola. Só o link preenche apenas o link.|En el móvil, copia el texto del anuncio y pégalo. Un enlace solo rellena el enlace.|Sur le téléphone, copiez le texte de l'annonce et collez-le. Un lien seul ne remplit que le lien.|Am Handy den Text der Anzeige kopieren und einfügen. Ein Link füllt nur den Link.
+Copied.|Copiado.|Copiado.|Copié.|Kopiert.

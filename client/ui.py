@@ -68,6 +68,8 @@ class BastionApp:
         self.wall = "north"
         """Room and wall that picked photos belong to, while inside a room."""
         self.room_filter = None
+        self.tenant_target = None
+        """Tenant and kind that picked files belong to, while a tenant is open."""
         self.form_screen: AddExpenseScreen | None = None
         self.document_kind = "contract"
         self.map_step = 0
@@ -176,6 +178,8 @@ class BastionApp:
     def _files_picked(self, e: ft.FilePickerResultEvent) -> None:
         if self.form_screen and e.files:  # Empty when the user cancels.
             self.form_screen.add_files(e.files)
+        elif e.files and self.tenant_target:
+            self.attempt(lambda: self.add_tenant_files(e.files))
         elif e.files and self.photo_room:
             self.attempt(lambda: self.add_photos(e.files))
         elif e.files:
@@ -189,6 +193,18 @@ class BastionApp:
                 self.notify(str(error))
                 return
             self.repo.add_photo(self.house.id, self.photo_room, self.wall, file)
+        self.render()
+        self.notify(tr("Photo saved."))
+
+    def add_tenant_files(self, files) -> None:
+        tenant_id, phase = self.tenant_target
+        for picked in files:
+            try:
+                file = make_attachment(picked.name, picked.size, picked.bytes)
+            except AttachmentError as error:
+                self.notify(str(error))
+                return
+            self.repo.add_tenant_file(self.house.id, tenant_id, phase, file)
         self.render()
         self.notify(tr("Photo saved."))
 
@@ -479,6 +495,7 @@ class BastionApp:
                 return
         screen = self.form_screen
         self.photo_room = None
+        self.tenant_target = None
         view = home_view if self.hub else VIEWS[self.tab]
         body = screen.build() if screen else [self._house_bar(), *view(self)]
         banner = [self._demo_banner()] if self.repo.is_demo else []

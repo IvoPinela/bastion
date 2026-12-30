@@ -30,6 +30,21 @@ Start the API first (see the backend README).
 
 The browser opens at <http://127.0.0.1:8550>. Press Ctrl+C to stop. Use `--port 8600` if port 8550 is busy.
 
+## Phone from anywhere, with Tailscale
+
+The computer runs the app and the local AI; the phone reaches it over a private,
+encrypted network. Nothing is opened on the router or on the local network.
+
+1. Install [Tailscale](https://tailscale.com/download) on the computer and on the phone,
+   and sign in to both with the same account.
+2. On the computer, from the repository root: `.\scripts\start.ps1`
+3. The first time, Tailscale may print a link to turn on HTTPS for your network. Open it,
+   accept, and run the script again.
+4. On the phone, with Tailscale on, open the `https://...ts.net` address the script prints.
+
+The computer must be on and awake. `.\scripts\start.ps1 -Off` stops the sharing. Anyone on
+your Tailscale network can open the sign-in page, so add only your own devices.
+
 ## Android phone, in the browser
 
 The phone and the computer must be on the same trusted Wi-Fi network.

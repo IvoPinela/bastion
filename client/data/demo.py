@@ -14,6 +14,7 @@ from screens.budget import seed_budget
 from screens.invest import seed_invest
 from screens.loan import seed_loan
 from screens.outlook import seed_outlook
+from screens.tenants import seed_tenants
 from screens.plan import seed_plan
 from screens.security import seed_security
 
@@ -94,6 +95,7 @@ def demo_repository(today: date | None = None) -> InMemoryRepository:
     seed_loan(repo, home.id)
     seed_invest(repo, home.id)
     seed_outlook(repo, home.id)
+    seed_tenants(repo, home.id)
     repo.save_draft(
         ExpenseForm(home.id, today, supplier="Tile Depot", lines=[LineForm(room_id=kitchen.id)])
     )

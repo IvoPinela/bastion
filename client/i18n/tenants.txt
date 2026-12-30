@@ -1,0 +1,48 @@
+Before renting|Antes de arrendar|Antes de alquilar|Avant la location|Vor der Vermietung
+After renting|Depois de arrendar|Después de alquilar|Après la location|Nach der Vermietung
+Deposit proof|Comprovativo da caução|Justificante de la fianza|Justificatif de caution|Kautionsnachweis
+Contract|Contrato|Contrato|Contrat|Vertrag
+The date they left is before the date they came in.|A data de saída é anterior à de entrada.|La salida es anterior a la entrada.|La sortie précède l'entrée.|Auszug liegt vor dem Einzug.
+Use a JPEG, PNG or WebP photo, or a PDF.|Usa uma foto JPEG, PNG ou WebP, ou um PDF.|Usa una foto JPEG, PNG o WebP, o un PDF.|Utilisez une photo JPEG, PNG ou WebP, ou un PDF.|JPEG-, PNG- oder WebP-Foto oder PDF verwenden.
+This tenant no longer exists.|Este inquilino já não existe.|Este inquilino ya no existe.|Ce locataire n'existe plus.|Diesen Mieter gibt es nicht mehr.
+Cannot download the file.|Não é possível descarregar o ficheiro.|No se puede descargar el archivo.|Impossible de télécharger le fichier.|Datei kann nicht geladen werden.
+Monthly rent, €|Renda mensal, €|Alquiler mensual, €|Loyer mensuel, €|Monatsmiete, €
+Deposit paid to you, €|Caução que te pagaram, €|Fianza que te pagaron, €|Caution reçue, €|Erhaltene Kaution, €
+Deposit you gave back, €|Caução que devolveste, €|Fianza devuelta, €|Caution rendue, €|Zurückgezahlte Kaution, €
+Your costs per month (loan, condominium, insurance, IMI), €|Os teus custos por mês (crédito, condomínio, seguro, IMI), €|Tus gastos al mes (hipoteca, comunidad, seguro, IBI), €|Vos frais par mois (crédit, charges, assurance, taxe), €|Deine Kosten pro Monat (Kredit, Hausgeld, Versicherung, Steuer), €
+Repairs and other costs of this tenant, €|Reparações e outros custos deste inquilino, €|Reparaciones y otros gastos de este inquilino, €|Réparations et autres frais de ce locataire, €|Reparaturen und Kosten dieses Mieters, €
+Name of the tenant|Nome do inquilino|Nombre del inquilino|Nom du locataire|Name des Mieters
+Came in (day/month/year)|Entrou (dia/mês/ano)|Entró (día/mes/año)|Entrée (jour/mois/année)|Einzug (Tag/Monat/Jahr)
+Left (empty if still there)|Saiu (vazio se ainda lá está)|Salió (vacío si sigue)|Sortie (vide s'il est là)|Auszug (leer, falls noch da)
+Months of rent not paid|Meses de renda por pagar|Meses de alquiler sin pagar|Mois de loyer impayés|Unbezahlte Monatsmieten
+Use day/month/year.|Usa dia/mês/ano.|Usa día/mes/año.|Format jour/mois/année.|Tag/Monat/Jahr verwenden.
+Use day/month/year, after the date they came in.|Usa dia/mês/ano, depois da entrada.|Usa día/mes/año, después de la entrada.|Jour/mois/année, après l'entrée.|Tag/Monat/Jahr, nach dem Einzug.
+Edit tenant|Editar inquilino|Editar inquilino|Modifier le locataire|Mieter bearbeiten
+Add tenant|Adicionar inquilino|Añadir inquilino|Ajouter un locataire|Mieter hinzufügen
+Who was there, and when|Quem lá esteve, e quando|Quién estuvo y cuándo|Qui était là, et quand|Wer wann da war
+Green made money, red lost. Gaps are months with nobody.|Verde deu lucro, vermelho deu prejuízo. Os espaços são meses sem ninguém.|Verde ganó, rojo perdió. Los huecos son meses vacíos.|Vert : gain, rouge : perte. Les vides sont des mois sans locataire.|Grün Gewinn, Rot Verlust. Lücken sind Leerstand.
+What you are adding|O que estás a adicionar|Qué añades|Ce que vous ajoutez|Was du hinzufügst
+Add photo or PDF|Adicionar foto ou PDF|Añadir foto o PDF|Ajouter photo ou PDF|Foto oder PDF hinzufügen
+Their photos and papers are deleted too.|As fotos e documentos dele também são apagados.|Sus fotos y documentos también se borran.|Ses photos et documents sont aussi supprimés.|Fotos und Unterlagen werden mitgelöscht.
+today|hoje|hoy|aujourd'hui|heute
+{0} to {1} · {2} months|{0} a {1} · {2} meses|{0} a {1} · {2} meses|{0} au {1} · {2} mois|{0} bis {1} · {2} Monate
+Profit {0}|Lucro {0}|Ganancia {0}|Bénéfice {0}|Gewinn {0}
+Loss {0}|Prejuízo {0}|Pérdida {0}|Perte {0}|Verlust {0}
+Your costs|Os teus custos|Tus gastos|Vos frais|Deine Kosten
+Deposit paid to you|Caução paga|Fianza pagada|Caution versée|Gezahlte Kaution
+Deposit you kept|Caução que ficou contigo|Fianza retenida|Caution conservée|Einbehaltene Kaution
+Deposit you are holding|Caução que tens contigo|Fianza en tu poder|Caution détenue|Verwahrte Kaution
+Hide photos|Esconder fotos|Ocultar fotos|Masquer les photos|Fotos ausblenden
+Photos and papers|Fotos e documentos|Fotos y documentos|Photos et documents|Fotos und Unterlagen
+Folders for your Drive|Pastas para o teu Drive|Carpetas para tu Drive|Dossiers pour votre Drive|Ordner für dein Drive
+One folder per tenant, with Before, After, Deposit and Contract, and a summary for Excel.|Uma pasta por inquilino, com Antes, Depois, Caução e Contrato, e um resumo para Excel.|Una carpeta por inquilino, con Antes, Después, Fianza y Contrato, y un resumen para Excel.|Un dossier par locataire (Avant, Après, Caution, Contrat) et un résumé pour Excel.|Ein Ordner je Mieter (Vorher, Nachher, Kaution, Vertrag) und eine Übersicht für Excel.
+Download the folders (ZIP)|Descarregar as pastas (ZIP)|Descargar las carpetas (ZIP)|Télécharger les dossiers (ZIP)|Ordner herunterladen (ZIP)
+To copy them on their own, install Google Drive for desktop and set BASTION_DRIVE_FOLDER in the .env file of the computer.|Para serem copiadas sozinhas, instala o Google Drive para computador e define BASTION_DRIVE_FOLDER no ficheiro .env do computador.|Para copiarlas solas, instala Google Drive para ordenador y define BASTION_DRIVE_FOLDER en el .env.|Pour les copier automatiquement, installez Google Drive pour ordinateur et définissez BASTION_DRIVE_FOLDER dans .env.|Für automatisches Kopieren Google Drive für den Computer installieren und BASTION_DRIVE_FOLDER in .env setzen.
+These are other people's data: keep only what you need and share the folder with nobody.|São dados de outras pessoas: guarda só o necessário e não partilhes a pasta.|Son datos de otras personas: guarda solo lo necesario y no compartas la carpeta.|Ce sont des données d'autrui : gardez le nécessaire et ne partagez pas le dossier.|Es sind Daten anderer: nur Nötiges speichern und den Ordner nicht teilen.
+All tenants together|Todos os inquilinos juntos|Todos los inquilinos|Tous les locataires|Alle Mieter zusammen
+Tenants|Inquilinos|Inquilinos|Locataires|Mieter
+Months rented|Meses arrendados|Meses alquilados|Mois loués|Vermietete Monate
+Add a tenant with the date they came in, the rent and the deposit.|Adiciona um inquilino com a data de entrada, a renda e a caução.|Añade un inquilino con la fecha de entrada, el alquiler y la fianza.|Ajoutez un locataire : date d'entrée, loyer et caution.|Mieter mit Einzug, Miete und Kaution anlegen.
+Figures|Contas|Cuentas|Chiffres|Zahlen
+Delete {0}?|Apagar {0}?|¿Borrar {0}?|Supprimer {0} ?|{0} löschen?
+Edit|Editar|Editar|Modifier|Bearbeiten

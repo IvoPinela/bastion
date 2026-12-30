@@ -12,6 +12,7 @@ from data.repository import RepositoryError
 from i18n import tr
 from logic.formatting import money, parse_amount
 from logic.geo import project, tiles, view
+from logic.paste import BOOKMARKLET, Pasted, read_listing
 from logic.listings import (
     RENT, SALE, filtered, from_row, median, portal_links, rooms_of, safe_url,
 )
@@ -266,12 +267,61 @@ def _search_section(app, operation: str) -> list[ft.Control]:
     return [*rows, links]
 
 
+def _paste_card(app) -> ft.Control:
+    text = ft.TextField(label=tr("Paste the text or the link of a listing"), multiline=True,
+                        min_lines=3, max_lines=6)
+
+    def read(e):
+        found = read_listing(text.value or "")
+        if found.price is None and not found.url:
+            text.error = tr("No price or link found. Copy the whole page of the listing.")
+            app.page.update()
+            return
+        app.similar_draft = found
+        app.render()
+
+    draft = getattr(app, "similar_draft", None)
+    rows: list[ft.Control] = [
+        heading(tr("Paste a listing from any site")), text,
+        secondary_button(tr("Read the listing"), read, ft.Icons.CONTENT_PASTE),
+    ]
+    if draft:
+        rows.append(muted(tr("Check the figures below and save.")))
+        if draft.looks_like_rent:
+            rows.append(ft.Text(tr("This looks like a monthly rent. Saved listings are for "
+                                   "homes on sale."), color=ft.Colors.ERROR))
+    return card(*rows)
+
+
+def _button_card(app) -> ft.Control:
+    def copy(e):
+        async def run() -> None:
+            await ft.Clipboard().set(BOOKMARKLET)
+            app.notify(tr("Copied."))
+
+        app.page.run_task(run)
+
+    return card(
+        heading(tr("A button in your browser")),
+        muted(tr("Create a bookmark and put this code as its address. On a listing, open the "
+                 "bookmark: it copies the page. Then paste it here.")),
+        ft.TextField(value=BOOKMARKLET, read_only=True, multiline=True, max_lines=3,
+                     text_size=11),
+        ft.OutlinedButton(tr("Copy the code"), icon=ft.Icons.COPY, height=TOUCH, on_click=copy),
+        muted(tr("On the phone, copy the text of the listing and paste it. A link alone fills only the link.")),
+    )
+
+
 def _add_form(app) -> ft.Control:
-    link = ft.TextField(label=tr("Link of the listing"), hint_text="https://")
-    name = ft.TextField(label=tr("Short name"))
-    price = ft.TextField(label=tr("Price, €"), keyboard_type=DECIMAL_KEYBOARD)
-    area = ft.TextField(label=tr("Area, m²"), keyboard_type=DECIMAL_KEYBOARD)
-    code = ft.TextField(label=tr("Postal code, to show it on the map"), hint_text="0000-000")
+    draft = getattr(app, "similar_draft", None) or Pasted()
+    link = ft.TextField(label=tr("Link of the listing"), hint_text="https://", value=draft.url)
+    name = ft.TextField(label=tr("Short name"), value=draft.title)
+    price = ft.TextField(label=tr("Price, €"), keyboard_type=DECIMAL_KEYBOARD,
+                         value=f"{draft.price:f}" if draft.price is not None else "")
+    area = ft.TextField(label=tr("Area, m²"), keyboard_type=DECIMAL_KEYBOARD,
+                        value=f"{draft.area:f}" if draft.area is not None else "")
+    code = ft.TextField(label=tr("Postal code, to show it on the map"), hint_text="0000-000",
+                        value=draft.postal_code)
 
     def add(e):
         values = [parse_amount((f.value or "").strip()) for f in (price, area)]
@@ -288,6 +338,7 @@ def _add_form(app) -> ft.Control:
             app.repo.add_comparable(app.house.id, Comparable(
                 None, name.value.strip()[:120], values[0], values[1], False, date.today(),
                 address, (code.value or "").strip()))
+            app.similar_draft = None
             app.render()
             app.notify(tr("Saved."))
 
@@ -327,7 +378,7 @@ def _saved_section(app) -> list[ft.Control]:
             ft.Row(wrap=True, controls=buttons),
         ))
     empty = [] if kept else [muted(tr("Nothing kept yet. Keep a listing to compare it."))]
-    return [*empty, grid([*cards, _add_form(app)])]
+    return [grid([_paste_card(app), _add_form(app), _button_card(app)]), *empty, grid(cards)]
 
 
 def _map_section(app) -> list[ft.Control]:

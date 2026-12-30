@@ -20,6 +20,7 @@ from screens.house_map import map_card
 from screens.invest import invest_view
 from screens.loan import loan_view
 from screens.outlook import outlook_view
+from screens.tenants import tenants_view
 from screens.common import (
     DECIMAL_KEYBOARD, M, S, TOUCH, card, grid, heading, muted, pair, secondary_button,
     status_line, title,
@@ -586,7 +587,18 @@ def property_view(app) -> list[ft.Control]:
     if section == "loan":
         body = loan_view(app)
     elif section == "value":
-        body = invest_view(app)
+        part = getattr(app, "rent_part", "figures")
+
+        def pick(e):
+            app.rent_part = next(iter(e.control.selected))
+            app.render()
+
+        chooser = ft.SegmentedButton(
+            selected=[part], show_selected_icon=False, on_change=pick,
+            segments=[ft.Segment(value="figures", label=ft.Text(tr("Figures"))),
+                      ft.Segment(value="tenants", label=ft.Text(tr("Tenants")))],
+        )
+        body = [chooser, *(tenants_view(app) if part == "tenants" else invest_view(app))]
     elif section == "outlook":
         body = outlook_view(app)
     else:

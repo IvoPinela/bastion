@@ -1,0 +1,30 @@
+January|Janeiro|Enero|Janvier|Januar
+February|Fevereiro|Febrero|Février|Februar
+March|Março|Marzo|Mars|März
+April|Abril|Abril|Avril|April
+June|Junho|Junio|Juin|Juni
+July|Julho|Julio|Juillet|Juli
+August|Agosto|Agosto|Août|August
+September|Setembro|Septiembre|Septembre|September
+October|Outubro|Octubre|Octobre|Oktober
+November|Novembro|Noviembre|Novembre|November
+December|Dezembro|Diciembre|Décembre|Dezember
+Sun|Dom|Dom|Dim|So
+Mon|Seg|Lun|Lun|Mo
+Tue|Ter|Mar|Mar|Di
+Wed|Qua|Mié|Mer|Mi
+Thu|Qui|Jue|Jeu|Do
+Fri|Sex|Vie|Ven|Fr
+Sat|Sáb|Sáb|Sam|Sa
+Calendar|Calendário|Calendario|Calendrier|Kalender
+Month before|Mês anterior|Mes anterior|Mois précédent|Vormonat
+Month after|Mês seguinte|Mes siguiente|Mois suivant|Folgemonat
+Rented|Arrendada|Alquilada|Louée|Vermietet
+Rented days this month|Dias arrendada neste mês|Días alquilada este mes|Jours loués ce mois|Vermietete Tage im Monat
+Empty days this month|Dias vazia neste mês|Días vacía este mes|Jours vides ce mois|Leertage im Monat
+Breaks between tenants|Quebras entre inquilinos|Huecos entre inquilinos|Vacances entre locataires|Leerstand zwischen Mietern
+Empty days in {0}|Dias de quebra em {0}|Días vacíos en {0}|Jours vides en {0}|Leertage {0}
+Empty days since the first tenant|Dias de quebra desde o primeiro inquilino|Días vacíos desde el primer inquilino|Jours vides depuis le premier locataire|Leertage seit dem ersten Mieter
+At the latest rent, those days are about {0} not received.|À última renda, esses dias são cerca de {0} por receber.|Con la última renta, esos días son unos {0} sin cobrar.|Au dernier loyer, ces jours représentent environ {0} non perçus.|Zur letzten Miete sind diese Tage etwa {0} entgangen.
+{0} days|{0} dias|{0} días|{0} jours|{0} Tage
+No breaks: there was always a tenant.|Sem quebras: houve sempre inquilino.|Sin huecos: siempre hubo inquilino.|Aucune vacance : toujours un locataire.|Kein Leerstand: immer vermietet.

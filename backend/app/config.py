@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import jwt
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     gmail_address: str = ""
     gmail_app_password: SecretStr = SecretStr("")
     # Home Assistant for one house (specification 008). The token stays here.
+    # A folder synced with a drive, for a tidy second copy of tenant files.
+    drive_folder: str = Field("", validation_alias="BASTION_DRIVE_FOLDER")
     ha_url: str = ""
     ha_token: SecretStr = SecretStr("")
     ha_house_id: str = ""

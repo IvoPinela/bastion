@@ -1,0 +1,14 @@
+Phone|Telefone|Teléfono|Téléphone|Telefon
+Write an amount or what happened.|Escreve um valor ou o que aconteceu.|Escribe un importe o qué pasó.|Indiquez un montant ou ce qui s'est passé.|Betrag oder Ereignis angeben.
+What happened|O que aconteceu|Qué pasó|Ce qui s'est passé|Was geschah
+Date (day/month/year)|Data (dia/mês/ano)|Fecha (día/mes/año)|Date (jour/mois/année)|Datum (Tag/Monat/Jahr)
+Amount, € (if any)|Valor, € (se houver)|Importe, € (si hay)|Montant, € (s'il y en a)|Betrag, € (falls vorhanden)
+Details|Detalhes|Detalles|Détails|Details
+Add to the history|Adicionar ao histórico|Añadir al historial|Ajouter à l'historique|Zum Verlauf hinzufügen
+Each colour is a tenant. Gaps are times with nobody.|Cada cor é um inquilino. Os espaços são tempos sem ninguém.|Cada color es un inquilino. Los huecos son periodos vacíos.|Chaque couleur est un locataire. Les vides sont sans locataire.|Jede Farbe ist ein Mieter. Lücken sind Leerstand.
+Hide history|Esconder histórico|Ocultar historial|Masquer l'historique|Verlauf ausblenden
+History|Histórico|Historial|Historique|Verlauf
+Repair|Reparação|Reparación|Réparation|Reparatur
+Contact|Contacto|Contacto|Contact|Kontakt
+Came in|Entrou|Entró|Entrée|Einzug
+Left|Saiu|Salió|Sortie|Auszug

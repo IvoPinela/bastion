@@ -14,7 +14,8 @@ from storage3.exceptions import StorageApiError
 
 CHILDREN = ("rooms", "materials", "expenses", "expense_lines", "attachments",
             "house_finance", "payments", "comparables", "house_documents",
-            "house_profile", "fixed_costs")
+            "house_profile", "fixed_costs", "tenants", "tenant_files", "tenant_events",
+            "tenant_people")
 EMBEDS = {"lines:expense_lines(*)": ("lines", "expense_lines"),
           "attachments(*)": ("attachments", "attachments")}
 

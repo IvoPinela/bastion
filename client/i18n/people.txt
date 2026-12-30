@@ -1,0 +1,24 @@
+Not said|Não indicado|Sin indicar|Non précisé|Keine Angabe
+Normal wear|Desgaste normal|Desgaste normal|Usure normale|Normale Abnutzung
+Damage by the tenant|Estrago do inquilino|Daño del inquilino|Dégât du locataire|Schaden durch Mieter
+Accident|Acidente|Accidente|Accident|Unfall
+Problem of the building|Problema do prédio|Problema del edificio|Problème de l'immeuble|Problem am Gebäude
+Other cause|Outra causa|Otra causa|Autre cause|Andere Ursache
+Me|Eu|Yo|Moi|Ich
+The tenant|O inquilino|El inquilino|Le locataire|Der Mieter
+From the deposit|Da caução|De la fianza|Sur la caution|Aus der Kaution
+What broke or had to be done|O que se estragou ou foi preciso fazer|Qué se rompió o hubo que hacer|Ce qui a cassé ou a dû être fait|Was kaputt war oder zu tun war
+Where (room)|Onde (divisão)|Dónde (habitación)|Où (pièce)|Wo (Raum)
+Who paid|Quem pagou|Quién pagó|Qui a payé|Wer hat bezahlt
+Already solved|Já resolvido|Ya resuelto|Déjà résolu|Schon erledigt
+Relation (holder, partner, child...)|Relação (titular, companheiro, filho...)|Relación (titular, pareja, hijo...)|Lien (titulaire, conjoint, enfant...)|Beziehung (Mieter, Partner, Kind...)
+Add a person|Adicionar pessoa|Añadir persona|Ajouter une personne|Person hinzufügen
+Who lives there|Quem lá vive|Quién vive allí|Qui y vit|Wer dort wohnt
+{0} years old|{0} anos|{0} años|{0} ans|{0} Jahre
+Paid: {0}|Pagou: {0}|Pagó: {0}|Payé par : {0}|Bezahlt: {0}
+Not solved yet|Por resolver|Sin resolver|Pas encore résolu|Noch offen
+People|Pessoas|Personas|Personnes|Personen
+Contacts written down|Contactos registados|Contactos anotados|Contacts notés|Notierte Kontakte
+Repairs|Reparações|Reparaciones|Réparations|Reparaturen
+{0} repairs still to solve|{0} reparações por resolver|{0} reparaciones pendientes|{0} réparations en attente|{0} Reparaturen offen
+People and history|Pessoas e histórico|Personas e historial|Personnes et historique|Personen und Verlauf
