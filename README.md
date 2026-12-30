@@ -13,4 +13,20 @@ python -m venv .venv
 Copy-Item .env.example .env
 ```
 
+## Tests
+
+```powershell
+.venv\Scripts\python -m pytest backend
+```
+
+```powershell
+.venv\Scripts\python -m pytest client
+```
+
+## Components
+- [backend](backend/README.md): FastAPI service
+- [client](client/README.md): Flet app
+- [supabase](supabase/README.md): database migrations and isolation tests
+
+## Configuration
 Fill in `.env` with your Supabase project URL and public (anon) key.
