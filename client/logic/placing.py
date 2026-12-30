@@ -39,6 +39,15 @@ def piece_from_photo(room_id: UUID, wall: str, seen: dict) -> Piece:
                    color=color if is_color(color) else piece.color)
 
 
+def same_room(a, b) -> bool:
+    """Whether two rectangles of a plan (x, y, w, h) cover mostly the same floor."""
+    width = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
+    height = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
+    if width <= 0 or height <= 0:
+        return False
+    return width * height > 0.5 * min(a[2] * a[3], b[2] * b[3])
+
+
 def without_repeats(found: list[Piece], there: list[Piece]) -> list[Piece]:
     """One piece seen in two photos, or already placed, is suggested only once."""
     kept: list[Piece] = []

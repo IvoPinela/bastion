@@ -8,7 +8,7 @@ from data.plan import PlanRoom
 from data.repository import RepositoryError
 from i18n import tr
 from logic.furniture import KINDS
-from logic.placing import piece_from_photo, without_repeats
+from logic.placing import piece_from_photo, same_room, without_repeats
 from screens.common import TOUCH, muted
 
 
@@ -77,8 +77,11 @@ def rooms_button(app, document) -> ft.Control:
     house_id = app.house.id
 
     def then(seen):
-        known = {r.name.casefold() for r in app.repo.plan(house_id).rooms}
-        rooms = [r for r in seen if r["name"].casefold() not in known]
+        there = app.repo.plan(house_id).rooms
+        known = {r.name.casefold() for r in there}
+        # A plan without written names gives "Room", so the place counts too.
+        rooms = [r for r in seen if r["name"].casefold() not in known and not any(
+            same_room((r["x"], r["y"], r["w"], r["h"]), (o.x, o.y, o.w, o.h)) for o in there)]
         _offer(app, tr("Rooms seen on the plan"), rooms, lambda r: r["name"],
                lambda r: app.repo.save_plan_room(
                    house_id, PlanRoom(None, r["name"], r["x"], r["y"], r["w"], r["h"])))

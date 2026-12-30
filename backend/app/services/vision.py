@@ -12,7 +12,11 @@ import urllib.request
 URL = "http://127.0.0.1:11434/api/generate"
 MODEL = "qwen3-vl:8b"
 TIMEOUT = 600
-NUM_CTX = 4096
+# (context, longest answer) in tokens. A plan fits in a small context, which leaves
+# almost the whole model on an 8 GB graphics card. With a room photo the model tends
+# to reason at length before answering, even when told not to, and needs the space.
+PLAN_LIMITS = (4096, 1500)
+PHOTO_LIMITS = (8192, 6000)
 
 FURNITURE_PROMPT = (
     "This photo shows one wall of a room. List every piece of furniture, large "
@@ -38,15 +42,14 @@ class VisionError(Exception):
     """``str`` is a sentence for the owner."""
 
 
-def _ask(prompt: str, image: bytes, item: dict, extra: dict | None = None) -> dict:
+def _ask(prompt: str, image: bytes, item: dict, limits: tuple[int, int],
+         extra: dict | None = None) -> dict:
     properties = {**(extra or {}), "items": {"type": "array", "maxItems": 30, "items": {
         "type": "object", "properties": item, "required": list(item)}}}
     body = {
         "model": MODEL, "prompt": prompt, "stream": False, "think": False,
         "images": [base64.b64encode(image).decode()],
-        # A context of 4096 leaves almost the whole model on an 8 GB graphics card;
-        # the limit stops an answer padded with blank space.
-        "options": {"temperature": 0, "num_ctx": NUM_CTX, "num_predict": 1500},
+        "options": {"temperature": 0, "num_ctx": limits[0], "num_predict": limits[1]},
         "format": {"type": "object", "properties": properties, "required": list(properties)},
     }
     request = urllib.request.Request(
@@ -80,7 +83,7 @@ def furniture_in(image: bytes, kinds: list[str]) -> list[dict]:
     answer = _ask(FURNITURE_PROMPT, image, {
         "kind": {"type": "string", "enum": list(kinds)},
         "color": {"type": "string"}, "bbox_2d": _BBOX,
-    }, {"floor_line": {"type": "integer"}})
+    }, PHOTO_LIMITS, {"floor_line": {"type": "integer"}})
     try:
         floor = min(max(float(answer["floor_line"]) / 1000, 0.3), 0.9)
     except (KeyError, TypeError, ValueError):
@@ -98,7 +101,8 @@ def furniture_in(image: bytes, kinds: list[str]) -> list[dict]:
 
 
 def rooms_in(image: bytes) -> list[dict]:
-    answer = _ask(PLAN_PROMPT, image, {"bbox_2d": _BBOX, "label": {"type": "string"}})
+    answer = _ask(
+        PLAN_PROMPT, image, {"bbox_2d": _BBOX, "label": {"type": "string"}}, PLAN_LIMITS)
     found, used = [], {}
     for row in answer["items"][:30]:
         box = _box(row)

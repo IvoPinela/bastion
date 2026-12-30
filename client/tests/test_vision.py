@@ -22,16 +22,32 @@ def test_photo_positions_follow_the_wall():
 
 
 def test_answers_of_the_model_are_checked(monkeypatch):
-    monkeypatch.setattr(vision, "_ask", lambda *a: [
-        {"name": "Kitchen", "x1": -5, "y1": 0, "x2": 500, "y2": 2000},
-        {"name": "", "x1": 0, "y1": 0, "x2": 500, "y2": 500},
-        {"name": "Thin", "x1": 0, "y1": 0, "x2": 1, "y2": 500},
-    ])
-    assert vision.rooms_in(b"x") == [{"name": "Kitchen", "x": 0.0, "y": 0.0, "w": 0.5, "h": 1.0}]
-    raw = {**SEEN, "x1": 100, "y1": 300, "x2": 300, "y2": 600}
-    monkeypatch.setattr(vision, "_ask", lambda *a: [
-        raw, {**raw, "kind": "rocket"}, {**raw, "x2": 50}])
+    plan = [
+        {"label": "Room", "bbox_2d": [-5, 0, 500, 2000]},
+        {"label": "Room", "bbox_2d": [500, 0, 900, 500]},
+        {"label": "", "bbox_2d": [0, 0, 500, 500]},
+        {"label": "Thin", "bbox_2d": [0, 0, 1, 500]},
+        {"label": "Short", "bbox_2d": [0, 0]},
+    ]
+    monkeypatch.setattr(vision, "_ask", lambda *a: {"items": plan})
+    assert vision.rooms_in(b"x") == [
+        {"name": "Room", "x": 0.0, "y": 0.0, "w": 0.5, "h": 1.0},
+        {"name": "Room 2", "x": 0.5, "y": 0.0, "w": 0.4, "h": 0.5},
+    ]
+    raw = {"kind": "sofa", "color": "#607d8b", "bbox_2d": [100, 300, 300, 600]}
+    rows = [raw, {**raw, "kind": "rocket"}, {**raw, "bbox_2d": [100, 300, 50, 600]}]
+    monkeypatch.setattr(vision, "_ask", lambda *a: {"items": rows, "floor_line": 700})
+    assert vision.furniture_in(b"x", ["sofa"]) == [{**SEEN, "floor": 0.7}]
+    monkeypatch.setattr(vision, "_ask", lambda *a: {"items": [raw]})
     assert vision.furniture_in(b"x", ["sofa"]) == [SEEN]
+
+
+def test_depth_follows_the_floor_line_of_each_photo():
+    def away(y2, foot):
+        return piece_from_photo(uuid4(), "north", {**SEEN, "y2": y2, "floor": foot}).y
+
+    assert away(0.78, 0.75) == 0.1  # just below the line: against the wall
+    assert away(1.0, 0.75) > away(0.9, 0.75) > away(0.9, 0.85)
 
 
 def test_demo_repository_uses_the_newest_photo_of_each_wall(monkeypatch):
@@ -78,3 +94,10 @@ def test_backend_copies_are_the_same():
     for name in ("vision.py", "pdf_image.py"):
         assert (root / "client/logic" / name).read_bytes() == (
             root / "backend/app/services" / name).read_bytes()
+
+
+def test_a_room_already_on_the_plan_is_recognised_by_its_place():
+    from logic.placing import same_room
+
+    assert same_room((0.0, 0.0, 0.5, 0.5), (0.02, 0.01, 0.5, 0.5))
+    assert not same_room((0.0, 0.0, 0.5, 0.5), (0.5, 0.0, 0.5, 0.5))
