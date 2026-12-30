@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///C:/Program Files (x86)/Nmap/nmap.xsl" type="text/xsl"?>
+<!-- Hand-written example of Nmap XML output; not from a real network. -->
+<nmaprun scanner="nmap" version="7.95" start="1798630000" xmloutputversion="1.05">
+  <host>
+    <status state="up" reason="arp-response"/>
+    <address addr="192.168.1.1" addrtype="ipv4"/>
+    <address addr="aa:bb:cc:00:00:01" addrtype="mac" vendor="Example Networks"/>
+    <hostnames><hostname name="router.lan" type="PTR"/></hostnames>
+    <ports>
+      <extraports state="closed" count="997"/>
+      <port protocol="tcp" portid="80"><state state="open"/><service name="http" method="table"/></port>
+      <port protocol="tcp" portid="23"><state state="open"/><service name="telnet" method="table"/></port>
+      <port protocol="tcp" portid="443"><state state="filtered"/><service name="https"/></port>
+    </ports>
+  </host>
+  <host>
+    <status state="up" reason="arp-response"/>
+    <address addr="192.168.1.20" addrtype="ipv4"/>
+    <address addr="AA:BB:CC:00:00:02" addrtype="mac"/>
+    <hostnames/>
+  </host>
+  <host>
+    <status state="down" reason="no-response"/>
+    <address addr="192.168.1.30" addrtype="ipv4"/>
+  </host>
+  <host>
+    <status state="up" reason="localhost-response"/>
+    <address addr="192.168.1.40" addrtype="ipv4"/>
+  </host>
+  <host timedout="true">
+    <status state="up" reason="arp-response"/>
+    <address addr="192.168.1.50" addrtype="ipv4"/>
+    <address addr="AA:BB:CC:00:00:05" addrtype="mac"/>
+  </host>
+  <runstats><finished time="1798630060" exit="success"/><hosts up="4" down="250" total="254"/></runstats>
+</nmaprun>

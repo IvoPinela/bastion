@@ -1,6 +1,6 @@
 # Specification 003: Home network monitoring
 
-2026-12-30 · Status: draft, queued after the renovation screens
+2026-12-30 · Status: implemented, not yet run against a real Nmap; no screens yet
 
 ## Goal
 Know which devices are on each house's network, what they expose, and be told when something changes.

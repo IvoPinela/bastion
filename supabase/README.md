@@ -1,12 +1,15 @@
 # Supabase
 
-Database schema, access rules and isolation tests (tasks T004, T005, T006).
+Database schema, access rules and isolation tests (tasks T004, T005, T006, and
+`specs/003-network-monitoring` work package A).
 
 ```
 migrations/20261230000001_tables.sql    tables, constraints, indexes
 migrations/20261230000002_rls.sql       privileges, triggers, Row Level Security
 migrations/20261230000003_storage.sql   private "attachments" bucket and its policies
+migrations/20261230000004_monitoring.sql  scanners, devices, ports, alerts, scanner functions
 tests/001_isolation.sql                 isolation and integrity tests
+tests/002_monitoring.sql                monitoring isolation and token abuse tests
 ```
 
 ## Apply the migrations
@@ -29,6 +32,28 @@ error; messages starting with `FAIL` name the broken rule. The test rolls everyt
 the editor then reports an aborted transaction, run `rollback;`.
 
 The tests exercise the database policies. They do not call the Storage HTTP API or signed URLs.
+
+`tests/002_monitoring.sql` runs the same way; success is `ALL MONITORING TESTS PASSED`.
+
+## Network monitoring
+
+- `scanners.token_hash` is the hex SHA-256 of the token. Clients can insert it (owners only) but
+  never read it, so list the columns explicitly: `select *` on `scanners` is refused.
+  Tokens must be 32 to 256 characters.
+- Revocation (`revoked_at`) is permanent. Only owners manage scanners.
+- Owners and editors can name, place, mark as known and delete devices, and acknowledge alerts.
+  Devices, ports and alerts are created only by `submit_scan`.
+- `scanner_state` and `submit_scan` are called with the anon (publishable) key, not with a user
+  session. Error codes: `28000` unknown or revoked token, `22023` invalid input,
+  `54000` limit exceeded.
+- MAC addresses are stored and returned lowercase with `:`. Compare them in that form.
+- Every device needs `mac`, a private IPv4 `ip` and a `ports` array. `scanned_at` needs a time
+  zone and must be at most 30 days old. A device already updated by a newer scan is skipped.
+- Limits per scan: 2 MiB, 1024 devices, 8192 ports, 2048 alerts. Per house: 4096 devices,
+  50000 ports, 10000 unacknowledged alerts.
+
+The Supabase security advisor warns that `anon` can execute these two `security definer`
+functions. That is intended: the token check is their access control.
 
 ## Notes for the application
 

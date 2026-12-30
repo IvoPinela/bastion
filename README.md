@@ -27,6 +27,7 @@ Copy-Item .env.example .env
 - [backend](backend/README.md): FastAPI service
 - [client](client/README.md): Flet app
 - [supabase](supabase/README.md): database migrations and isolation tests
+- [agent](agent/README.md): local network scanner
 
 ## Configuration
 Fill in `.env` with your Supabase project URL and public (anon) key.
