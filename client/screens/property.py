@@ -16,6 +16,7 @@ from data.repository import RepositoryError
 from logic.formatting import day, money, parse_amount
 from logic.search import is_similar, map_url, price_range, searches
 from screens.house_map import map_card
+from screens.loan import loan_view
 from screens.common import (
     DECIMAL_KEYBOARD, M, S, TOUCH, card, grid, heading, muted, pair, secondary_button,
     status_line, title,
@@ -564,6 +565,6 @@ def property_view(app) -> list[ft.Control]:
     )
     about = _profile_card(app, found.profile)
     similar = _search_card(found.profile, result.value)
-    return [title(tr("Property")), grid([
-        about, map_card(app, found), purchase, value, costs, others, similar, documents,
-    ])]
+    return [title(tr("Property")), map_card(app, found), grid([
+        about, purchase, value, costs, others, similar, documents,
+    ]), *loan_view(app)]

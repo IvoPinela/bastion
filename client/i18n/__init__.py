@@ -14,7 +14,9 @@ LANGUAGES = {"en": "English", "pt": "Português", "es": "Español", "fr": "Fran�
 
 def _load() -> dict[str, dict[str, str]]:
     catalog: dict[str, dict[str, str]] = {code: {} for code in LANGUAGES if code != "en"}
-    text = (Path(__file__).parent / "catalog.txt").read_text(encoding="utf-8")
+    text = "\n".join(
+        f.read_text(encoding="utf-8") for f in sorted(Path(__file__).parent.glob("*.txt"))
+    )
     for line in text.splitlines():
         if line:
             english, *others = line.split("|")

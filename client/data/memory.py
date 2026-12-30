@@ -11,9 +11,12 @@ from core.money import MAX_AMOUNT, resolve_vat
 from core.summary import LineAmount, RoomBudget, Summary, summarise
 from data.models import Comparable, Document, Expense, FixedCost, House, Material, NewExpense
 from data.models import NewLine, Payment, Profile, Property, Room
+from data.loan import LoanMemory
+from data.plan import PlanMemory
 from data.repository import RepositoryError
 from logic.forms import MAX_LINES, MAX_NAME, ExpenseForm
 from i18n import tr
+from data.security import SecurityMemory
 
 
 def _name(name: str) -> str:
@@ -31,7 +34,7 @@ def _budget(budget: Decimal) -> Decimal:
     return budget
 
 
-class InMemoryRepository:
+class InMemoryRepository(PlanMemory, SecurityMemory, LoanMemory):
     is_demo = False
 
     def __init__(self) -> None:
@@ -270,6 +273,7 @@ class InMemoryRepository:
     def add_document(self, house_id: UUID, kind: str, file: Attachment) -> None:
         items = (*self.property(house_id).documents, Document(uuid4(), kind, file.name))
         self._change(house_id, documents=items)
+        self.keep_plan_image(house_id, kind, file)
 
     def document_url(self, house_id: UUID, document: Document) -> str | None:
         return None

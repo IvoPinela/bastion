@@ -12,6 +12,8 @@ from logic.formatting import parse_amount
 from logic.forms import ExpenseForm
 from logic.insights import new_form, saved_message
 from screens import appearance
+from screens.plan import plan_view
+from screens.security import security_view
 from screens.add_expense import AddExpenseScreen
 from screens.back_button import bind_back_button
 from screens.common import (
@@ -31,8 +33,10 @@ DESTINATIONS = [
     ("Rooms", ft.Icons.MEETING_ROOM_OUTLINED, ft.Icons.MEETING_ROOM),
     ("Expenses", ft.Icons.RECEIPT_LONG_OUTLINED, ft.Icons.RECEIPT_LONG),
     ("Property", ft.Icons.REAL_ESTATE_AGENT_OUTLINED, ft.Icons.REAL_ESTATE_AGENT),
+    ("Floor plan", ft.Icons.ARCHITECTURE_OUTLINED, ft.Icons.ARCHITECTURE),
+    ("Security", ft.Icons.SECURITY_OUTLINED, ft.Icons.SECURITY),
 ]
-VIEWS = [overview, rooms, expenses, property_view]
+VIEWS = [overview, rooms, expenses, property_view, plan_view, security_view]
 
 
 class BastionApp:

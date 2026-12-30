@@ -1,0 +1,54 @@
+No floor plan yet. Upload a photo or a scan of it.|Ainda não há planta. Carrega uma fotografia ou digitalização.|Aún no hay plano. Sube una foto o un escaneado.|Pas encore de plan. Ajoutez une photo ou un scan.|Noch kein Grundriss. Lade ein Foto oder einen Scan hoch.
+The floor plan is a PDF or another format that cannot be drawn on. Upload it as a JPEG or PNG image.|A planta está em PDF ou noutro formato onde não se pode desenhar. Carrega-a como imagem JPEG ou PNG.|El plano es un PDF u otro formato sobre el que no se puede dibujar. Súbelo como imagen JPEG o PNG.|Le plan est un PDF ou un autre format sur lequel on ne peut pas dessiner. Ajoutez-le en image JPEG ou PNG.|Der Grundriss ist ein PDF oder ein anderes Format, auf dem man nicht zeichnen kann. Lade ihn als JPEG- oder PNG-Bild hoch.
+The floor plan image cannot be shown.|Não é possível mostrar a imagem da planta.|No se puede mostrar la imagen del plano.|Impossible d'afficher l'image du plan.|Das Grundrissbild kann nicht angezeigt werden.
+The floor plan could not be downloaded.|Não foi possível descarregar a planta.|No se pudo descargar el plano.|Impossible de télécharger le plan.|Der Grundriss konnte nicht heruntergeladen werden.
+Go to documents|Ir para os documentos|Ir a los documentos|Aller aux documents|Zu den Dokumenten
+Show flat plan|Ver planta|Ver plano|Voir le plan|Grundriss anzeigen
+Show in 3D|Ver em 3D|Ver en 3D|Voir en 3D|In 3D anzeigen
+Now tap the opposite corner.|Agora toca no canto oposto.|Ahora toca la esquina opuesta.|Touchez maintenant le coin opposé.|Tippe jetzt auf die gegenüberliegende Ecke.
+Tap one corner of the room on the plan.|Toca num canto da divisão na planta.|Toca una esquina de la habitación en el plano.|Touchez un coin de la pièce sur le plan.|Tippe auf eine Ecke des Raums im Grundriss.
+Tap a room to edit it.|Toca numa divisão para a editar.|Toca una habitación para editarla.|Touchez une pièce pour la modifier.|Tippe auf einen Raum, um ihn zu bearbeiten.
+Mark each room with two taps on opposite corners.|Marca cada divisão com dois toques em cantos opostos.|Marca cada habitación con dos toques en esquinas opuestas.|Marquez chaque pièce en touchant deux coins opposés.|Markiere jeden Raum durch Antippen zweier gegenüberliegender Ecken.
+The two corners are too close. Tap them again.|Os dois cantos estão demasiado próximos. Toca novamente.|Las dos esquinas están demasiado juntas. Tócalas de nuevo.|Les deux coins sont trop proches. Touchez-les à nouveau.|Die beiden Ecken liegen zu nah beieinander. Tippe sie erneut an.
+Cancel marking|Cancelar marcação|Cancelar marcado|Annuler le marquage|Markieren abbrechen
+Mark a room|Marcar divisão|Marcar habitación|Marquer une pièce|Raum markieren
+Add room with sliders|Adicionar divisão com controlos|Añadir habitación con controles|Ajouter une pièce avec des curseurs|Raum mit Reglern hinzufügen
+Or pick a room of the house|Ou escolhe uma divisão da casa|O elige una habitación de la casa|Ou choisissez une pièce de la maison|Oder wähle einen Raum des Hauses
+From the left|A partir da esquerda|Desde la izquierda|Depuis la gauche|Von links
+From the top|A partir de cima|Desde arriba|Depuis le haut|Von oben
+Width|Largura|Ancho|Largeur|Breite
+Height|Altura|Alto|Hauteur|Höhe
+Details (brand, type, colour...)|Detalhes (marca, tipo, cor...)|Detalles (marca, tipo, color...)|Détails (marque, type, couleur...)|Details (Marke, Art, Farbe...)
+Year (optional)|Ano (opcional)|Año (opcional)|Année (facultatif)|Jahr (optional)
+Status|Estado|Estado|État|Status
+Edit record|Editar registo|Editar registro|Modifier la fiche|Eintrag bearbeiten
+Add record|Adicionar registo|Añadir registro|Ajouter une fiche|Eintrag hinzufügen
+Nothing recorded in this room yet.|Ainda não há registos nesta divisão.|Aún no hay registros en esta habitación.|Rien d'enregistré dans cette pièce.|In diesem Raum ist noch nichts erfasst.
+Whole house|Casa toda|Toda la casa|Toute la maison|Ganzes Haus
+Water heater, heating and anything that serves the whole house.|Esquentador, aquecimento e tudo o que serve a casa toda.|Calentador, calefacción y todo lo que sirve a toda la casa.|Chauffe-eau, chauffage et tout ce qui sert toute la maison.|Warmwasser, Heizung und alles, was das ganze Haus versorgt.
+Features|Características|Características|Caractéristiques|Ausstattung
+Attic, garage and parking.|Sótão, garagem e estacionamento.|Desván, garaje y aparcamiento.|Combles, garage et stationnement.|Dachboden, Garage und Stellplatz.
+Building works|Obras no edifício|Obras del edificio|Travaux du bâtiment|Gebäudearbeiten
+Insulation, roof, lift and facade, done or planned.|Capoto, telhado, elevador e fachada, feitos ou planeados.|Aislamiento, tejado, ascensor y fachada, hechos o previstos.|Isolation, toiture, ascenseur et façade, faits ou prévus.|Dämmung, Dach, Aufzug und Fassade, erledigt oder geplant.
+Water heater|Esquentador ou termoacumulador (AQS)|Calentador de agua|Chauffe-eau|Warmwasserbereiter
+Central heating|Aquecimento central|Calefacción central|Chauffage central|Zentralheizung
+Window type|Tipo de janela|Tipo de ventana|Type de fenêtre|Fensterart
+Paint|Pintura|Pintura|Peinture|Anstrich
+Electrics|Instalação elétrica|Instalación eléctrica|Électricité|Elektrik
+Plumbing|Canalização|Fontanería|Plomberie|Sanitär
+Attic|Sótão|Desván|Combles|Dachboden
+Garage|Garagem|Garaje|Garage|Garage
+Private parking space|Lugar de estacionamento privado|Plaza de aparcamiento privada|Place de parking privée|Privater Stellplatz
+External insulation (ETICS)|Isolamento exterior (capoto, ETICS)|Aislamiento exterior (SATE)|Isolation extérieure (ITE)|Wärmedämmverbundsystem (WDVS)
+Roof|Telhado|Tejado|Toiture|Dach
+Lift|Elevador|Ascensor|Ascenseur|Aufzug
+Facade|Fachada|Fachada|Façade|Fassade
+Done|Feito|Hecho|Fait|Erledigt
+Planned|Planeado|Previsto|Prévu|Geplant
+The room must be inside the plan.|A divisão tem de estar dentro da planta.|La habitación debe estar dentro del plano.|La pièce doit être dans le plan.|Der Raum muss innerhalb des Grundrisses liegen.
+This room no longer exists.|Esta divisão já não existe.|Esta habitación ya no existe.|Cette pièce n'existe plus.|Diesen Raum gibt es nicht mehr.
+This record no longer exists.|Este registo já não existe.|Este registro ya no existe.|Cette fiche n'existe plus.|Diesen Eintrag gibt es nicht mehr.
+The room does not belong to this house|A divisão não pertence a esta casa|La habitación no pertenece a esta casa|La pièce n'appartient pas à cette maison|Der Raum gehört nicht zu diesem Haus
+Room not found|Divisão não encontrada|Habitación no encontrada|Pièce introuvable|Raum nicht gefunden
+Record not found|Registo não encontrado|Registro no encontrado|Fiche introuvable|Eintrag nicht gefunden
+The data was rejected|Os dados foram rejeitados|Los datos fueron rechazados|Les données ont été refusées|Die Daten wurden abgelehnt

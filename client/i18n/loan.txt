@@ -1,0 +1,62 @@
+{0} years and {1} months|{0} anos e {1} meses|{0} años y {1} meses|{0} ans et {1} mois|{0} Jahre und {1} Monate
+Capital still owed|Capital em dívida|Capital pendiente|Capital restant dû|Restschuld
+Type of rate now|Tipo de taxa atual|Tipo de interés actual|Type de taux actuel|Aktuelle Zinsart
+Variable (Euribor + spread)|Variável (Euribor + spread)|Variable (Euríbor + diferencial)|Variable (Euribor + marge)|Variabel (Euribor + Marge)
+Fixed|Fixa|Fijo|Fixe|Fest
+Euribor, or the fixed rate, % a year|Euribor, ou a taxa fixa, % ao ano|Euríbor, o el tipo fijo, % anual|Euribor, ou le taux fixe, % par an|Euribor oder Festzins, % pro Jahr
+Spread, % (variable rate only)|Spread, % (só na taxa variável)|Diferencial, % (solo tipo variable)|Marge, % (taux variable seulement)|Marge, % (nur variabler Zins)
+Months left|Meses em falta|Meses restantes|Mois restants|Verbleibende Monate
+Monthly insurance (optional)|Seguros mensais (opcional)|Seguros mensuales (opcional)|Assurance mensuelle (facultatif)|Monatliche Versicherung (optional)
+Enter a rate, for example 2.35.|Escreve uma taxa, por exemplo 2,35.|Escribe un tipo, por ejemplo 2,35.|Saisissez un taux, par exemple 2,35.|Gib einen Zinssatz ein, z. B. 2,35.
+Use 1 to {0} months.|Usa de 1 a {0} meses.|Usa de 1 a {0} meses.|Utilisez de 1 à {0} mois.|Verwende 1 bis {0} Monate.
+Home loan|Crédito habitação|Hipoteca|Crédit immobilier|Immobilienkredit
+Copy these from your bank statement. Bastion never asks for bank passwords or connects to your bank.|Copia estes valores do extrato do banco. A Bastion nunca pede palavras-passe do banco nem se liga ao teu banco.|Copia estos datos del extracto del banco. Bastion nunca pide contraseñas bancarias ni se conecta a tu banco.|Recopiez ces chiffres de votre relevé bancaire. Bastion ne demande jamais vos mots de passe bancaires et ne se connecte pas à votre banque.|Übernimm diese Angaben vom Kontoauszug. Bastion fragt nie nach Bankpasswörtern und verbindet sich nicht mit deiner Bank.
+The loan figures of this house are removed from Bastion.|Os dados do crédito desta casa são removidos da Bastion.|Los datos del préstamo de esta casa se eliminan de Bastion.|Les données du crédit de cette maison sont retirées de Bastion.|Die Kreditdaten dieses Hauses werden aus Bastion entfernt.
+Loan removed.|Crédito removido.|Préstamo eliminado.|Crédit supprimé.|Kredit entfernt.
+Loan paid off.|Crédito liquidado.|Préstamo liquidado.|Crédit remboursé.|Kredit abbezahlt.
+Estimated monthly instalment|Prestação mensal estimada|Cuota mensual estimada|Mensualité estimée|Geschätzte Monatsrate
+With insurance|Com seguros|Con seguros|Avec assurance|Mit Versicherung
+Annual rate|Taxa anual|Tipo anual|Taux annuel|Jahreszins
+Time left|Prazo restante|Plazo restante|Durée restante|Restlaufzeit
+Interest still to pay|Juros ainda por pagar|Intereses por pagar|Intérêts restant à payer|Noch zu zahlende Zinsen
+Estimate at today's rate. Your bank's figures may differ.|Estimativa à taxa de hoje. Os valores do banco podem ser diferentes.|Estimación al tipo de hoy. Las cifras del banco pueden variar.|Estimation au taux actuel. Les chiffres de la banque peuvent différer.|Schätzung zum heutigen Zins. Die Zahlen der Bank können abweichen.
+Edit loan|Editar crédito|Editar préstamo|Modifier le crédit|Kredit bearbeiten
+Remove loan|Remover crédito|Quitar préstamo|Supprimer le crédit|Kredit entfernen
+New instalment|Nova prestação|Nueva cuota|Nouvelle mensualité|Neue Rate
+Interest saved|Juros poupados|Intereses ahorrados|Intérêts économisés|Gesparte Zinsen
+Saved after the fee|Poupança após a comissão|Ahorro tras la comisión|Économie après les frais|Ersparnis nach Gebühr
+Insurance not paid|Seguros que deixa de pagar|Seguros que dejas de pagar|Assurance non payée|Entfallende Versicherung
+This only updates the figures in Bastion. Ask your bank to make the repayment, then check the new figures on your statement.|Isto só atualiza os valores na Bastion. Pede ao banco para fazer a amortização e depois confirma os novos valores no extrato.|Esto solo actualiza los datos en Bastion. Pide al banco que haga la amortización y comprueba las nuevas cifras en el extracto.|Cela met seulement à jour les chiffres dans Bastion. Demandez le remboursement à votre banque, puis vérifiez les nouveaux chiffres sur votre relevé.|Dies ändert nur die Angaben in Bastion. Veranlasse die Sondertilgung bei deiner Bank und prüfe danach den Kontoauszug.
+Loan updated.|Crédito atualizado.|Préstamo actualizado.|Crédit mis à jour.|Kredit aktualisiert.
+Fee|Comissão|Comisión|Frais|Gebühr
+You pay today|Pagas hoje|Pagas hoy|Vous payez aujourd'hui|Du zahlst heute
+Shorter term|Reduzir o prazo|Reducir el plazo|Réduire la durée|Laufzeit verkürzen
+Lower instalment|Reduzir a prestação|Reducir la cuota|Réduire la mensualité|Rate senken
+Apply shorter term|Aplicar redução do prazo|Aplicar plazo más corto|Appliquer la durée réduite|Kürzere Laufzeit übernehmen
+Apply lower instalment|Aplicar redução da prestação|Aplicar cuota menor|Appliquer la mensualité réduite|Niedrigere Rate übernehmen
+Capital over time|Capital em dívida ao longo do tempo|Capital pendiente en el tiempo|Capital restant dû dans le temps|Restschuld im Zeitverlauf
+Today's loan|Crédito atual|Préstamo actual|Crédit actuel|Aktueller Kredit
+Amount to repay early|Valor a amortizar|Importe a amortizar|Montant à rembourser par anticipation|Sondertilgungsbetrag
+Early repayment fee, %|Comissão de reembolso antecipado, %|Comisión por amortización anticipada, %|Indemnité de remboursement anticipé, %|Vorfälligkeitsgebühr, %
+Enter an amount up to {0}.|Escreve um valor até {0}.|Escribe un importe de hasta {0}.|Saisissez un montant jusqu'à {0}.|Gib einen Betrag bis {0} ein.
+Legal maximum: 2% of the amount repaid during a fixed-rate period.|Máximo legal: 2% do valor reembolsado em período de taxa fixa.|Máximo legal: 2% del importe reembolsado en periodo de tipo fijo.|Maximum légal : 2 % du montant remboursé en période de taux fixe.|Gesetzliches Maximum: 2 % des getilgten Betrags bei Festzins.
+Legal maximum on variable rate: 0.5% until 31 December 2026. The 2027 State Budget ends it from 1 January 2027; confirm with your bank before paying.|Máximo legal na taxa variável: 0,5% até 31 de dezembro de 2026. O Orçamento do Estado para 2027 acaba com a comissão a partir de 1 de janeiro de 2027; confirma com o banco antes de pagar.|Máximo legal con tipo variable: 0,5% hasta el 31 de diciembre de 2026. El Presupuesto del Estado portugués de 2027 la suprime desde el 1 de enero de 2027; confírmalo con tu banco antes de pagar.|Maximum légal à taux variable : 0,5 % jusqu'au 31 décembre 2026. Le budget de l'État portugais 2027 la supprime à partir du 1er janvier 2027 ; confirmez avec votre banque avant de payer.|Gesetzliches Maximum bei variablem Zins: 0,5 % bis 31. Dezember 2026. Der portugiesische Staatshaushalt 2027 schafft sie ab 1. Januar 2027 ab; vor der Zahlung bei der Bank prüfen.
+Repay early|Amortização antecipada|Amortización anticipada|Remboursement anticipé|Sondertilgung
+This is an estimate. Taxes on the fee and later rate changes are not included.|Isto é uma estimativa. Não inclui impostos sobre a comissão nem alterações futuras da taxa.|Es una estimación. No incluye impuestos sobre la comisión ni cambios futuros del tipo.|Ceci est une estimation. Les taxes sur les frais et les variations futures du taux ne sont pas incluses.|Dies ist eine Schätzung. Steuern auf die Gebühr und spätere Zinsänderungen sind nicht enthalten.
+Compare|Comparar|Comparar|Comparer|Vergleichen
+Type the figures from your bank statement to see the instalment and try an early repayment.|Escreve os valores do extrato do banco para veres a prestação e simulares uma amortização.|Escribe los datos del extracto para ver la cuota y simular una amortización.|Saisissez les chiffres de votre relevé pour voir la mensualité et simuler un remboursement anticipé.|Gib die Werte vom Kontoauszug ein, um die Rate zu sehen und eine Sondertilgung zu testen.
+Add loan|Adicionar crédito|Añadir préstamo|Ajouter un crédit|Kredit hinzufügen
+Loan and charts|Crédito e gráficos|Préstamo y gráficos|Crédit et graphiques|Kredit und Diagramme
+Check the loan figures.|Verifica os dados do crédito.|Revisa los datos del préstamo.|Vérifiez les données du crédit.|Prüfe die Kreditdaten.
+Nothing left to pay.|Nada por pagar.|No queda nada por pagar.|Plus rien à payer.|Nichts mehr zu zahlen.
+Line chart of the capital owed. The table below has the values.|Gráfico de linhas do capital em dívida. A tabela abaixo tem os valores.|Gráfico de líneas del capital pendiente. La tabla inferior contiene los valores.|Graphique en courbes du capital restant dû. Le tableau ci-dessous donne les valeurs.|Liniendiagramm der Restschuld. Die Tabelle darunter enthält die Werte.
+Now|Agora|Ahora|Maintenant|Jetzt
+Month {0}|Mês {0}|Mes {0}|Mois {0}|Monat {0}
+Year {0}|Ano {0}|Año {0}|Année {0}|Jahr {0}
+Spending by kind|Despesas por tipo|Gastos por tipo|Dépenses par type|Ausgaben nach Art
+No expenses yet.|Ainda não há despesas.|Aún no hay gastos.|Aucune dépense pour l'instant.|Noch keine Ausgaben.
+Rooms: spent and budget|Divisões: gasto e orçamento|Habitaciones: gasto y presupuesto|Pièces : dépenses et budget|Räume: Ausgaben und Budget
+Add rooms with a budget or expenses to compare them.|Adiciona divisões com orçamento ou despesas para as comparar.|Añade habitaciones con presupuesto o gastos para compararlas.|Ajoutez des pièces avec un budget ou des dépenses pour les comparer.|Füge Räume mit Budget oder Ausgaben hinzu, um sie zu vergleichen.
+Upper bar: spent. Lower bar: budget.|Barra de cima: gasto. Barra de baixo: orçamento.|Barra superior: gasto. Barra inferior: presupuesto.|Barre du haut : dépensé. Barre du bas : budget.|Oberer Balken: ausgegeben. Unterer Balken: Budget.
+Budget {0}|Orçamento {0}|Presupuesto {0}|Budget {0}|Budget {0}
+No budget|Sem orçamento|Sin presupuesto|Sans budget|Kein Budget

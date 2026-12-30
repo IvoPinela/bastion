@@ -29,9 +29,9 @@ if (Test-Path $envFile) {
 }
 
 if (-not $ApiUrl) {
-    $ip = Get-NetIPAddress -AddressFamily IPv4 |
-        Where-Object PrefixOrigin -eq 'Dhcp' |
-        Select-Object -First 1 -ExpandProperty IPAddress
+    # The adapter with a route to the router: virtual adapters have none.
+    $ip = Get-NetIPConfiguration | Where-Object IPv4DefaultGateway |
+        Select-Object -First 1 | ForEach-Object { $_.IPv4Address.IPAddress }
     if ($ip) { $ApiUrl = "http://${ip}:8000" }
 }
 
@@ -62,7 +62,7 @@ if ($LASTEXITCODE -ne 0) { throw 'flet-cli could not be installed.' }
 $env:PYTHONUTF8 = '1'
 Push-Location $root
 try {
-    & (Join-Path $root '.venv\Scripts\flet.exe') build apk client --split-per-abi
+    & (Join-Path $root '.venv\Scripts\flet.exe') build apk client --split-per-abi --yes
     if ($LASTEXITCODE -ne 0) { throw 'The build failed; see the messages above.' }
 }
 finally { Pop-Location }

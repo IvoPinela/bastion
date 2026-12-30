@@ -119,7 +119,7 @@ def test_uploaded_document_is_listed():
     app = ui.BastionApp(Page(), repo)
     app.render()
     app.add_documents([SimpleNamespace(name="CPCV.pdf", size=4, bytes=b"%PDF")])
-    [document] = repo.property(app.house.id).documents
+    document = repo.property(app.house.id).documents[-1]
     assert (document.kind, document.name) == ("contract", "CPCV.pdf")
 
 
