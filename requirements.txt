@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+supabase
+pyjwt[crypto]
+flet
+flet-web
+pytest
+httpx
