@@ -48,6 +48,8 @@ def _ask(prompt: str, image: bytes, item: dict, limits: tuple[int, int],
         "type": "object", "properties": item, "required": list(item)}}}
     body = {
         "model": MODEL, "prompt": prompt, "stream": False, "think": False,
+        # Free the memory soon after: long enough for the next wall of the same room.
+        "keep_alive": "30s",
         "images": [base64.b64encode(image).decode()],
         "options": {"temperature": 0, "num_ctx": limits[0], "num_predict": limits[1]},
         "format": {"type": "object", "properties": properties, "required": list(properties)},

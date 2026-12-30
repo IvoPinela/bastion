@@ -80,7 +80,8 @@ def _keep(app, listing):
     return go
 
 
-def _listing_card(app, listing, operation: str, saved_links: set) -> ft.Control:
+def _listing_card(app, listing, operation: str, saved_links: set,
+                  mine: list) -> ft.Control:
     facts = " · ".join(filter(None, [
         f"{listing.area_m2:g} m²" if listing.area_m2 else "",
         f"T{listing.rooms}" if listing.rooms else "",
@@ -99,6 +100,9 @@ def _listing_card(app, listing, operation: str, saved_links: set) -> ft.Control:
         ft.Text(listing.title, weight=ft.FontWeight.W_600),
         ft.Text(_price(listing.price, operation), size=22, weight=ft.FontWeight.W_700),
         muted(facts),
+        *([muted(_against(figure, mine[0][1]))]
+          if mine and (figure := listing.price if operation == RENT else listing.per_m2)
+          else []),
         ft.Row(wrap=True, controls=buttons),
     )
 
@@ -131,6 +135,48 @@ def _links_card(app, operation: str, profile) -> ft.Control:
             ft.OutlinedButton(label, height=TOUCH, url=url) for label, url in links
         ]),
     ]
+    return card(*rows)
+
+
+def _against(value: Decimal, mine: Decimal) -> str:
+    """How a figure of the listings stands next to the owner's, in words."""
+    change = round((value - mine) / mine * 100)
+    if not change:
+        return tr("The same as yours")
+    return (tr("{0}% above yours", change) if change > 0
+            else tr("{0}% below yours", -change))
+
+
+def _mine(app, found, operation: str) -> list[tuple[str, Decimal]]:
+    """The owner's own figures that the listings can be compared with."""
+    house_id = app.house.id
+    if operation == RENT:
+        rental = app.repo.invest(house_id)
+        return [(tr("Your rent"), rental.rent)] if rental and rental.rent else []
+    area, paid = found.finance.area_m2, found.finance.purchase_price
+    if not area:
+        return []
+    value = found.valuation(app.repo.summary(house_id).house.spent.total).value
+    return [(label, (figure / area).quantize(Decimal("0.01")))
+            for label, figure in ((tr("Your estimate per m²"), value),
+                                  (tr("What you paid per m²"), paid)) if figure]
+
+
+def _compare_card(app, found, operation: str, middle: Decimal | None) -> ft.Control:
+    rows: list[ft.Control] = [heading(tr("Compared with your home"))]
+    mine = _mine(app, found, operation)
+    if not mine:
+        rows.append(muted(tr("Add your rent in Renting to compare." if operation == RENT
+                             else "Add the area and the price of your home to compare.")))
+    elif not middle:
+        rows.append(muted(tr("No listing matches. Change the filters.")))
+    else:
+        rows.append(pair(tr("Middle price" if operation == RENT else "Middle price per m²"),
+                         money(middle)))
+        for label, figure in mine:
+            rows += [pair(label, money(figure)),
+                     ft.Text(tr("Listings are {0}", _against(middle, figure).lower()),
+                             weight=ft.FontWeight.W_600)]
     return card(*rows)
 
 
@@ -208,9 +254,13 @@ def _search_section(app, operation: str) -> list[ft.Control]:
             on_click=lambda e: (_results(app, operation, True), app.render())))
 
     saved_links = {c.link for c in found.comparables if c.link}
-    rows: list[ft.Control] = [card(*summary)]
+    mine_figures = _mine(app, found, operation)
+    rows: list[ft.Control] = [grid([
+        card(*summary),
+        _compare_card(app, found, operation, middle if operation == RENT else per_m2),
+    ])]
     if shown:
-        rows.append(grid([_listing_card(app, x, operation, saved_links) for x in shown]))
+        rows.append(grid([_listing_card(app, x, operation, saved_links, mine_figures) for x in shown]))
     else:
         rows.append(muted(tr("No listing matches. Change the filters.")))
     return [*rows, links]

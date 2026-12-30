@@ -38,3 +38,13 @@ Start with https://|Começa por https://|Empieza por https://|Commencez par http
 Keep a listing by its link|Guardar um anúncio pela ligação|Guardar un anuncio por su enlace|Garder une annonce par son lien|Anzeige per Link merken
 Nothing kept yet. Keep a listing to compare it.|Ainda não guardaste nada. Guarda um anúncio para comparar.|Aún no hay nada guardado. Guarda un anuncio para comparar.|Rien d'enregistré. Gardez une annonce pour comparer.|Noch nichts gemerkt. Merke eine Anzeige zum Vergleichen.
 Red is your home. Touch a price to open its listing.|A vermelho é a tua casa. Toca num preço para abrir o anúncio.|En rojo está tu casa. Toca un precio para abrir el anuncio.|En rouge, chez vous. Touchez un prix pour ouvrir l'annonce.|Rot ist dein Zuhause. Tippe auf einen Preis, um die Anzeige zu öffnen.
+The same as yours|Igual à tua|Igual que la tuya|Comme le vôtre|Wie bei dir
+{0}% above yours|{0}% acima da tua|{0}% por encima de la tuya|{0} % au-dessus du vôtre|{0}% über deinem
+{0}% below yours|{0}% abaixo da tua|{0}% por debajo de la tuya|{0} % en dessous du vôtre|{0}% unter deinem
+Your rent|A tua renda|Tu alquiler|Votre loyer|Deine Miete
+Your estimate per m²|A tua estimativa por m²|Tu estimación por m²|Votre estimation au m²|Deine Schätzung pro m²
+What you paid per m²|O que pagaste por m²|Lo que pagaste por m²|Ce que vous avez payé au m²|Dein Kaufpreis pro m²
+Compared with your home|Comparação com a tua casa|Comparación con tu casa|Comparaison avec votre logement|Vergleich mit deinem Zuhause
+Add your rent in Renting to compare.|Mete a tua renda em Arrendar para comparar.|Añade tu alquiler en Alquilar para comparar.|Ajoutez votre loyer dans Louer pour comparer.|Trage deine Miete unter Vermieten ein.
+Add the area and the price of your home to compare.|Mete a área e o preço da tua casa para comparar.|Añade la superficie y el precio de tu casa para comparar.|Ajoutez la surface et le prix de votre logement pour comparer.|Trage Fläche und Preis deines Hauses ein.
+Listings are {0}|Os anúncios estão: {0}|Los anuncios están: {0}|Les annonces sont : {0}|Die Anzeigen liegen: {0}
