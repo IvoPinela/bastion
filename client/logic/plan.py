@@ -5,8 +5,8 @@ at any screen size. The view morphs from the flat plan (``t=0``) to an isometric
 dollhouse (``t=1``): rotate 45 degrees, tilt, raise the walls, and then let the
 furniture grow in each room.
 
-The camera looks from the bottom right corner of the plan, so the east and south
-sides of a solid are the ones seen.
+At first the camera looks from the bottom right corner of the plan. ``yaw`` turns the
+model further, so which walls and sides are near the eye follows from the angle.
 """
 
 import math
@@ -149,6 +149,8 @@ class Face:
     points: tuple[tuple[float, float], ...]
     color: str = ""
     """Already shaded colour of a "solid" face."""
+    tag: int = -1
+    """The ``tag`` of the solid, to know which piece was tapped."""
 
 
 @dataclass(frozen=True)
@@ -163,6 +165,7 @@ class Solid:
     color: str
     flat: bool = False
     """Lies on the floor, like a rug: painted before everything standing on it."""
+    tag: int = -1
 
 
 def shade(color: str, factor: float) -> str:
@@ -183,30 +186,55 @@ class Scene:
     """(room, x, y) of the centre of each floor."""
 
 
+def _inside(points, x: float, y: float) -> bool:
+    inside = False
+    for (ax, ay), (bx, by) in zip(points, points[1:] + points[:1]):
+        if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+            inside = not inside
+    return inside
+
+
 def floor_at(drawn: "Scene", x: float, y: float) -> int | None:
     """Index of the room whose floor or furniture is under a point of the drawing."""
     for face in reversed(drawn.faces):
-        if face.part not in ("floor", "solid"):
-            continue
-        inside = False
-        for (ax, ay), (bx, by) in zip(face.points, face.points[1:] + face.points[:1]):
-            if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
-                inside = not inside
-        if inside:
+        if face.part in ("floor", "solid") and _inside(face.points, x, y):
             return face.room
     return None
 
 
-def draw_order(rects: list[Rect]) -> list[int]:
-    """Rooms from the farthest to the nearest, seen from the bottom right corner."""
+def solid_at(drawn: "Scene", x: float, y: float) -> int | None:
+    """Tag of the solid seen at a point of the drawing."""
+    for face in reversed(drawn.faces):
+        if face.part == "solid" and face.tag >= 0 and _inside(face.points, x, y):
+            return face.tag
+    return None
+
+
+_TOWARD = (1.0, 1.0)
+"""Direction on the plan from the model to the eye: the bottom right corner."""
+
+
+def _far_side(a: tuple[float, float], b: tuple[float, float], toward: float) -> bool:
+    """True when the span ``a`` is entirely farther from the eye than ``b``."""
     eps = 1e-6
+    if toward > eps:
+        return a[1] <= b[0] + eps
+    if toward < -eps:
+        return a[0] >= b[1] - eps
+    return False
+
+
+def draw_order(rects: list[Rect], toward: tuple[float, float] = _TOWARD) -> list[int]:
+    """Rooms from the farthest to the nearest, seen from the ``toward`` direction."""
 
     def behind(a: Rect, b: Rect) -> bool:
-        return a.x + a.w <= b.x + eps or a.y + a.h <= b.y + eps
+        return (_far_side((a.x, a.x + a.w), (b.x, b.x + b.w), toward[0])
+                or _far_side((a.y, a.y + a.h), (b.y, b.y + b.h), toward[1]))
 
     waiting = sorted(
         range(len(rects)),
-        key=lambda i: rects[i].x + rects[i].w / 2 + rects[i].y + rects[i].h / 2,
+        key=lambda i: (toward[0] * (rects[i].x + rects[i].w / 2)
+                       + toward[1] * (rects[i].y + rects[i].h / 2)),
     )
     order: list[int] = []
     while waiting:
@@ -227,17 +255,19 @@ def _bounds(solid: Solid) -> tuple[tuple[float, float], ...]:
     return (min(xs), max(xs)), (min(ys), max(ys)), (solid.z0, solid.z1)
 
 
-def solid_order(solids: list[Solid]) -> list[int]:
+def solid_order(solids: list[Solid], toward: tuple[float, float] = _TOWARD) -> list[int]:
     """Painting order. A solid entirely on the far side of another one along x, y or
     height is painted before it; flat ones always go first."""
     eps = 1e-6
     boxes = [_bounds(s) for s in solids]
 
     def behind(a: int, b: int) -> bool:
-        return any(boxes[a][k][1] <= boxes[b][k][0] + eps for k in range(3))
+        return (_far_side(boxes[a][0], boxes[b][0], toward[0])
+                or _far_side(boxes[a][1], boxes[b][1], toward[1])
+                or boxes[a][2][1] <= boxes[b][2][0] + eps)
 
     def depth(i: int) -> tuple:
-        return (not solids[i].flat, sum(low + high for low, high in boxes[i][:2]),
+        return (not solids[i].flat, sum(toward[k] * sum(boxes[i][k]) for k in range(2)),
                 solids[i].z0 + solids[i].z1)
 
     count = len(solids)
@@ -266,20 +296,33 @@ def solid_order(solids: list[Solid]) -> list[int]:
     return order
 
 
+_OUTWARD = {"north": (0, -1), "west": (-1, 0), "east": (1, 0), "south": (0, 1)}
+
+
 def wall_hidden(rects: list[Rect], index: int, side: str) -> bool:
-    """True when another room lies behind the north or west wall, so a tall wall
-    there would hide it."""
+    """True when another room lies beyond that wall, so a tall wall there could
+    hide it."""
     eps = 0.011
     room = rects[index]
     covered = 0.0
+    across = max(0.0, room.x), room.x + room.w
+    down = room.y, room.y + room.h
     for i, other in enumerate(rects):
         if i == index:
             continue
-        if side == "north" and abs(other.y + other.h - room.y) <= eps:
-            covered += max(0.0, min(room.x + room.w, other.x + other.w) - max(room.x, other.x))
-        elif side == "west" and abs(other.x + other.w - room.x) <= eps:
-            covered += max(0.0, min(room.y + room.h, other.y + other.h) - max(room.y, other.y))
-    return covered > (room.w if side == "north" else room.h) / 2
+        touching = {
+            "north": abs(other.y + other.h - room.y),
+            "south": abs(room.y + room.h - other.y),
+            "west": abs(other.x + other.w - room.x),
+            "east": abs(room.x + room.w - other.x),
+        }[side] <= eps
+        if not touching:
+            continue
+        if side in ("north", "south"):
+            covered += max(0.0, min(across[1], other.x + other.w) - max(across[0], other.x))
+        else:
+            covered += max(0.0, min(down[1], other.y + other.h) - max(down[0], other.y))
+    return covered > (room.w if side in ("north", "south") else room.h) / 2
 
 
 def back_out(t: float) -> float:
@@ -292,12 +335,16 @@ def back_out(t: float) -> float:
 
 
 def scene(rects: list[Rect], width: float, height: float, t: float,
-          solids: dict[int, list[Solid]] | None = None, walls: float = 1.0) -> Scene:
+          solids: dict[int, list[Solid]] | None = None, walls: float = 1.0,
+          yaw: float = 0.0) -> Scene:
     """Everything to draw in a ``width`` by ``height`` frame at step ``t`` of the
     change from flat plan (0) to isometric view (1). ``solids`` maps the index of a
-    room to what stands in it; ``walls`` makes all heights taller or lower."""
+    room to what stands in it; ``walls`` makes all heights taller or lower; ``yaw``
+    turns the model, in radians."""
     t = min(max(t, 0.0), 1.0)
-    angle = t * math.pi / 4
+    # The extra turn unwinds as the view goes back to the flat plan.
+    yaw = math.remainder(yaw, math.tau)
+    angle = t * (math.pi / 4 + yaw)
     squeeze = 1 - (1 - TILT) * t
     cos, sin = math.cos(angle), math.sin(angle)
     longer = max(width, height)
@@ -326,28 +373,39 @@ def scene(rects: list[Rect], width: float, height: float, t: float,
         faces.append(([project(*p, high) for p in solid.base], shade(solid.color, 1.04)))
         return faces
 
-    raw: list[tuple[int, str, list[tuple[float, float]], str]] = []
+    raw: list[tuple[int, str, list[tuple[float, float]], str, int]] = []
     framed: list[tuple[float, float]] = []
     labels = []
-    order = draw_order(rects)
+    toward = (sin, cos)
+    order = draw_order(rects, toward)
     for rank, index in enumerate(order):
         r = rects[index]
         a, b = (r.x, r.y), (r.x + r.w, r.y)
         c, d = (r.x + r.w, r.y + r.h), (r.x, r.y + r.h)
         floor = [project(*p) for p in (a, b, c, d)]
-        raw.append((index, "floor", floor, ""))
+        raw.append((index, "floor", floor, "", -1))
         framed += floor
         if t > 0:
-            def wall(part, start, end, share):
+            ends = {"north": (a, b), "west": (d, a), "east": (b, c), "south": (c, d)}
+            far, near = [], []
+            for part, (start, end) in ends.items():
+                # Above zero the wall is between the eye and the room.
+                facing = _OUTWARD[part][0] * sin + _OUTWARD[part][1] * cos
+                share = FRONT_WALL
+                if facing < 0 and not wall_hidden(rects, index, part):
+                    # It grows gently as it turns away, instead of jumping.
+                    share += (BACK_WALL - FRONT_WALL) * min(-facing / 0.3, 1.0)
                 z = share * longer * walls * back_out(t)
                 points = [project(*start), project(*end),
                           project(*end, z), project(*start, z)]
                 framed.extend(points)
-                return index, part, points, ""
-
-            for part, start, end in (("north", a, b), ("west", d, a)):
-                low = wall_hidden(rects, index, part)
-                raw.append(wall(part, start, end, FRONT_WALL if low else BACK_WALL))
+                face = (index, part, points, "", -1)
+                if facing > 1e-9:
+                    near.append(face)
+                else:
+                    far.append((round(facing, 6), face))
+            # The back wall first, the ones seen from the side over its ends.
+            raw += [face for _, face in sorted(far, key=lambda item: item[0])]
             inside = (solids or {}).get(index, [])
             # Furniture pops up once the walls are on their way, far rooms first.
             delay = 0.3 + 0.3 * rank / len(order)
@@ -359,21 +417,35 @@ def scene(rects: list[Rect], width: float, height: float, t: float,
                         raw.append((index, "shadow", [
                             project(min(max(x + dx, r.x), r.x + r.w),
                                     min(max(y + dy, r.y), r.y + r.h))
-                            for x, y in solid.base], ""))
-                for i in solid_order(inside):
-                    raw += [(index, "solid", points, color)
+                            for x, y in solid.base], "", -1))
+                for i in solid_order(inside, toward):
+                    raw += [(index, "solid", points, color, inside[i].tag)
                             for points, color in prism(inside[i], grow)]
-            raw.append(wall("east", b, c, FRONT_WALL))
-            raw.append(wall("south", c, d, FRONT_WALL))
+            raw += near
         # Turned, the name moves to the front of the room, away from the furniture.
         lower = 0.36 * t if solids and solids.get(index) else 0.0
-        labels.append((index, *project(r.x + r.w / 2, r.y + r.h * (0.5 + lower))))
+        front = (math.sin(angle) * math.sqrt(2), math.cos(angle) * math.sqrt(2))
+        if not angle:
+            front = (0.0, 1.0)
+        labels.append((index, *project(
+            r.x + r.w * (0.5 + lower * front[0] * 0.7),
+            r.y + r.h * (0.5 + lower * front[1] * 0.7))))
 
     # At t=0 the frame is exactly the image; it then zooms onto the rooms.
     scale, centre_x, centre_y = 1.0, 0.0, 0.0
     if framed and t > 0:
         xs, ys = [p[0] for p in framed], [p[1] for p in framed]
         span_x, span_y = max(xs) - min(xs), max(ys) - min(ys)
+        # Once turned by hand the size stays put: measured on the circle the plan
+        # sweeps, not on its outline, which changes with every degree.
+        steady = min(abs(yaw) / 0.35, 1.0)
+        if steady:
+            ground = [(x * width, y * height) for r in rects
+                      for x in (r.x, r.x + r.w) for y in (r.y, r.y + r.h)]
+            middle = tuple((max(v) + min(v)) / 2 for v in zip(*ground))
+            across = 2 * max(math.dist(middle, p) for p in ground)
+            span_x += max(across - span_x, 0.0) * steady
+            span_y += max(across * squeeze + ceiling - span_y, 0.0) * steady
         fit = FIT * min(width / span_x, height / span_y)
         scale = 1 + (fit - 1) * t
         centre_x = (max(xs) + min(xs)) / 2 * t
@@ -383,8 +455,8 @@ def scene(rects: list[Rect], width: float, height: float, t: float,
         return (x - centre_x) * scale + width / 2, (y - centre_y) * scale + height / 2
 
     return Scene(
-        tuple(Face(i, part, tuple(place(*p) for p in face), color)
-              for i, part, face, color in raw),
+        tuple(Face(i, part, tuple(place(*p) for p in face), color, tag)
+              for i, part, face, color, tag in raw),
         tuple((i, *place(x, y)) for i, x, y in labels),
     )
 

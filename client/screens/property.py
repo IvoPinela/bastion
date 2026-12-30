@@ -15,9 +15,11 @@ from data.models import (
 from data.repository import RepositoryError
 from logic.formatting import day, money, parse_amount
 from logic.search import is_similar, map_url, price_range, searches
+from screens import chart_kit as kit
 from screens.house_map import map_card
 from screens.invest import invest_view
 from screens.loan import loan_view
+from screens.outlook import outlook_view
 from screens.common import (
     DECIMAL_KEYBOARD, M, S, TOUCH, card, grid, heading, muted, pair, secondary_button,
     status_line, title,
@@ -575,17 +577,58 @@ def property_view(app) -> list[ft.Control]:
     switch = ft.SegmentedButton(
         selected=[section], show_selected_icon=False, on_change=choose,
         segments=[
-            ft.Segment(value="house", label=ft.Text(tr("House")), icon=ft.Icons.HOME_OUTLINED),
-            ft.Segment(value="loan", label=ft.Text(tr("Loan")), icon=ft.Icons.PAYMENTS_OUTLINED),
-            ft.Segment(value="value", label=ft.Text(tr("Renting")), icon=ft.Icons.TRENDING_UP),
+            ft.Segment(value="house", label=ft.Text(tr("House"))),
+            ft.Segment(value="loan", label=ft.Text(tr("Loan"))),
+            ft.Segment(value="value", label=ft.Text(tr("Renting"))),
+            ft.Segment(value="outlook", label=ft.Text(tr("Outlook"))),
         ],
     )
     if section == "loan":
         body = loan_view(app)
     elif section == "value":
         body = invest_view(app)
+    elif section == "outlook":
+        body = outlook_view(app)
     else:
-        body = [map_card(app, found), grid([
-            about, purchase, value, costs, others, similar, documents,
+        price = finance.purchase_price
+        if not price:
+            next_step = (tr("Set the price paid"), lambda e: edit_figures(app))
+            says = tr("Start with the price you paid. Then add the area of the house.")
+        elif result.value is None:
+            next_step = (tr("Add the area or a value"), lambda e: edit_figures(app))
+            says = tr("With the area and a comparable house, Bastion estimates the value.")
+        elif not found.profile.property_type:
+            next_step = (tr("Describe the house"), lambda e: edit_profile(app))
+            says = tr("Say if it is an apartment or a house, and where it is.")
+        else:
+            next_step = (tr("Add payment"), lambda e: add_payment(app))
+            says = (tr("It is worth about {0} more than you put in.",
+                       money(result.value - result.invested))
+                    if result.value >= result.invested else
+                    tr("You put in about {0} more than it is worth today.",
+                       money(result.invested - result.value)))
+        top = kit.summary(
+            tr("Estimated value"), _or_unknown(result.value), says,
+            [pair(tr("Still to pay"), money(result.remaining) if price else "-"),
+             pair(tr("Fixed costs per month"), money(found.monthly_costs()))],
+            next_step)
+        body = [ft.Column(tight=True, spacing=M,
+                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
+            top,
+            kit.fold(app, "house_about", tr("The house"),
+                     [map_card(app, found), grid([about, documents])],
+                     tr("Where it is, what it is like and its papers.")),
+            kit.fold(app, "house_money", tr("Money: purchase and costs"),
+                     [grid([purchase, value, costs])],
+                     tr("What you paid, what it is worth, what it costs.")),
+            kit.fold(app, "house_market", tr("Compare with other houses"),
+                     [grid([others, similar])]),
+            kit.words(app, "house_words", [
+                (tr("Appraisal"), tr("The value given by an expert, usually for the bank.")),
+                (tr("Comparable house"),
+                 tr("A similar house nearby that was sold or is for sale.")),
+                (tr("Energy class"), tr("From A+ (spends little) to F (spends a lot).")),
+                (tr("Fixed costs"), tr("What you pay every month or year just for having it.")),
+            ]),
         ])]
     return [title(tr("Property")), switch, *body]

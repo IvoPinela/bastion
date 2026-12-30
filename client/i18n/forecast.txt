@@ -1,0 +1,22 @@
+Cautious|Prudente|Prudente|Prudent|Vorsichtig
+Middle|Médio|Medio|Médian|Mittel
+Optimistic|Otimista|Optimista|Optimiste|Optimistisch
+Prices grow {0}% a year. An assumption, not a forecast.|Os preços sobem {0}% ao ano. É uma hipótese, não uma previsão.|Los precios suben un {0}% al año. Es un supuesto, no una previsión.|Les prix montent de {0} % par an. Une hypothèse, pas une prévision.|Preise steigen {0}% pro Jahr. Eine Annahme, keine Prognose.
+Over many years a high rate gives unlikely values.|Ao longo de muitos anos, uma taxa alta dá valores pouco prováveis.|A muchos años, una tasa alta da valores poco probables.|Sur de longues années, un taux élevé donne des valeurs peu probables.|Über viele Jahre ergibt eine hohe Rate unwahrscheinliche Werte.
+Chart of value, debt and what is yours over 30 years|Gráfico do valor, da dívida e do que é teu ao longo de 30 anos|Gráfico del valor, la deuda y lo tuyo a 30 años|Graphique de la valeur, de la dette et de votre part sur 30 ans|Diagramm zu Wert, Schuld und Eigenanteil über 30 Jahre
+Touch the chart or move the slider to see a year.|Toca no gráfico ou move o controlo para ver um ano.|Toca el gráfico o mueve el control para ver un año.|Touchez le graphique ou le curseur pour voir une année.|Diagramm antippen oder Regler bewegen, um ein Jahr zu sehen.
+Your loan at the bank|O teu crédito no banco|Tu préstamo en el banco|Votre prêt à la banque|Dein Kredit bei der Bank
+Paid off.|Está pago.|Está pagado.|Remboursé.|Abbezahlt.
+Add the loan in the Loan section to see it here.|Junta o crédito na secção Crédito para o veres aqui.|Añade el préstamo en la sección de préstamo para verlo aquí.|Ajoutez le prêt dans la section Prêt pour le voir ici.|Trage den Kredit im Kreditbereich ein, um ihn hier zu sehen.
+Fixed rate|Taxa fixa|Tipo fijo|Taux fixe|Fester Zins
+Insurance a month|Seguros por mês|Seguros al mes|Assurances par mois|Versicherung pro Monat
+Total a month|Total por mês|Total al mes|Total par mois|Gesamt pro Monat
+From what you typed. Bastion never connects to the bank.|Com o que escreveste. A Bastion nunca se liga ao banco.|Con lo que escribiste. Bastion nunca se conecta al banco.|D'après votre saisie. Bastion ne se connecte jamais à la banque.|Aus deinen Angaben. Bastion verbindet sich nie mit der Bank.
+What if the Euribor changes|E se a Euribor mudar|Y si cambia el Euríbor|Et si l'Euribor change|Was, wenn sich der Euribor ändert
+Needs a loan with capital still owed.|Precisa de um crédito com capital em dívida.|Necesita un préstamo con capital pendiente.|Il faut un prêt avec un capital restant dû.|Benötigt einen Kredit mit Restschuld.
+Your rate is fixed: the Euribor does not change the instalment while it stays fixed.|A tua taxa é fixa: a Euribor não muda a prestação enquanto se mantiver fixa.|Tu tipo es fijo: el Euríbor no cambia la cuota mientras siga fijo.|Votre taux est fixe : l'Euribor ne change pas la mensualité tant qu'il reste fixe.|Dein Zins ist fest: Der Euribor ändert die Rate nicht, solange er fest ist.
+Euribor change, points|Variação da Euribor, pontos|Cambio del Euríbor, puntos|Variation de l'Euribor, points|Euribor-Änderung, Punkte
+Difference a month|Diferença por mês|Diferencia al mes|Écart par mois|Unterschied pro Monat
+Difference a year|Diferença por ano|Diferencia al año|Écart par an|Unterschied pro Jahr
+Move to try a rise or a fall. These are scenarios, not a forecast.|Move para testar uma subida ou descida. São cenários, não uma previsão.|Mueve para probar una subida o bajada. Son escenarios, no una previsión.|Déplacez pour tester une hausse ou une baisse. Des scénarios, pas une prévision.|Regler bewegen für Anstieg oder Rückgang. Szenarien, keine Prognose.
+The bank applies a new Euribor only at the next review of the loan.|O banco só aplica uma nova Euribor na próxima revisão do crédito.|El banco aplica un nuevo Euríbor solo en la próxima revisión.|La banque n'applique un nouvel Euribor qu'à la prochaine révision.|Die Bank wendet einen neuen Euribor erst bei der nächsten Anpassung an.

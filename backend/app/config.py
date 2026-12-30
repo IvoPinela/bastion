@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     ha_token: SecretStr = SecretStr("")
     ha_house_id: str = ""
 
+    # Idealista's official Search API (developers.idealista.com), optional.
+    idealista_api_key: SecretStr = SecretStr("")
+    idealista_api_secret: SecretStr = SecretStr("")
+    idealista_monthly_limit: int = 100
+
     @field_validator("gmail_app_password")
     @classmethod
     def _drop_spaces(cls, value: SecretStr) -> SecretStr:

@@ -1,4 +1,4 @@
-"""The first screen: choose one of the three modes."""
+"""The first screen: choose one of the modes."""
 
 import flet as ft
 
@@ -38,5 +38,9 @@ def home_view(app) -> list[ft.Control]:
                   tr("Devices on your network, open ports and alerts."), 5, security),
             _mode(app, ft.Icons.LIGHTBULB_OUTLINE, tr("Smart home"),
                   tr("Lights and sockets through Home Assistant."), 6, []),
+            _mode(app, ft.Icons.SAVINGS_OUTLINED, tr("My money"),
+                  tr("Salary, pockets, savings certificates and what is left each month."), 7, []),
+            _mode(app, ft.Icons.TRAVEL_EXPLORE_OUTLINED, tr("Similar houses"),
+                  tr("Homes like yours for sale or rent, with links and a map."), 8, []),
         ]),
     ]

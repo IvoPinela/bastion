@@ -22,6 +22,10 @@ def packaged_sources():
             yield path
 
 
+# Imported inside try, for the computer only: there is no Android build of them.
+OPTIONAL = {"pypdfium2"}
+
+
 def test_every_import_is_packaged():
     local = {p.stem for p in CLIENT.glob("*.py")} | {
         p.name for p in CLIENT.iterdir() if p.is_dir() and p.name not in EXCLUDED
@@ -41,7 +45,7 @@ def test_every_import_is_packaged():
                 continue
             for name in names:
                 top = name.split(".")[0]
-                if top not in local | declared | sys.stdlib_module_names:
+                if top not in local | declared | OPTIONAL | sys.stdlib_module_names:
                     missing.add(f"{path.name}: {top}")
     assert not missing
 

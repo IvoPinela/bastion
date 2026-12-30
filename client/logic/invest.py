@@ -5,6 +5,7 @@ Money is ``Decimal``, rounded half up to cents. Everything here is an estimate.
 Official figures used (checked on 30 December 2026, see specs/009-value-and-rent):
 - INE, House Price Index (IPHab): annual average change 2016-2025 and the
   year-on-year change of the 3rd quarter of 2026 (published 23 December 2026).
+- INE, rent update coefficient for 2027: 1.0256 (Aviso 24199/2026/2).
 - IRS Code art. 72 (rental rates and reductions) and art. 41 (deductions).
 - Decree-Law 97/2026, EBF art. 45-C (10% on moderate rents).
 """
@@ -32,6 +33,18 @@ INE_AVERAGE = (sum(INE_ANNUAL.values()) / len(INE_ANNUAL)).quantize(
     Decimal("0.1"), rounding=ROUND_HALF_UP
 )
 ECB_TARGET = Decimal("2")
+
+# Default scenarios. Cautious on purpose: compounding a recent average over many
+# years gives values nobody should plan with.
+DEFAULT_LOW = ZERO
+"""Prices stop."""
+DEFAULT_BASE = ECB_TARGET
+"""Prices follow the European Central Bank inflation target."""
+DEFAULT_HIGH = INE_AVERAGE
+"""The past ten years repeat."""
+
+RENT_UPDATE_2027 = Decimal("2.56")
+"""Highest yearly update of a running contract in 2027, percent."""
 
 MODERATE_RENT = Decimal("2300")
 """Monthly limit of the 10% rate: 2.5 times the 2026 minimum wage."""
@@ -64,9 +77,9 @@ class Rental:
     """Percent of the rent received."""
     contract: str = "standard"
     tax_rate: Decimal = CONTRACT_RATES["standard"]
-    appreciation_low: Decimal = ECB_TARGET
-    appreciation_base: Decimal = INE_AVERAGE
-    appreciation_high: Decimal = INE_LATEST
+    appreciation_low: Decimal = DEFAULT_LOW
+    appreciation_base: Decimal = DEFAULT_BASE
+    appreciation_high: Decimal = DEFAULT_HIGH
     years: int = 10
     sale_tax_rate: Decimal = Decimal("35")
     """The owner's marginal IRS rate, applied to half of the gain."""
@@ -221,21 +234,40 @@ def rental_years(rental: Rental, loan=None) -> list[Year]:
 
 def sale_costs(
     sale: Decimal, fee_rate: Decimal, price: Decimal, costs: Decimal, works: Decimal,
-    tax_rate: Decimal,
+    tax_rate: Decimal, coefficient: Decimal = Decimal(1), reinvested: Decimal = ZERO,
+    loan_repaid: Decimal = ZERO,
 ) -> tuple[Decimal, Decimal]:
     """(agency fee, IRS on the gain). Half of the gain is taxed.
 
-    The inflation coefficient and the reinvestment exclusion are not applied.
+    ``fee_rate`` includes VAT. ``coefficient`` is the official inflation
+    coefficient on the price paid, which applies after 24 months of ownership.
+    ``works`` counts invoiced works of the last 12 years. ``reinvested`` is what
+    goes into another permanent home: the gain is excluded in proportion to the
+    sale value left after ``loan_repaid``.
     """
     fee = cents(sale * fee_rate / 100)
-    gain = max(sale - fee - price - costs - works, ZERO)
+    gain = max(sale - fee - cents(price * coefficient) - costs - works, ZERO)
+    free = sale - loan_repaid
+    if reinvested > 0 and free > 0:
+        gain = gain * (1 - min(reinvested / free, Decimal(1)))
     return fee, cents(gain / 2 * tax_rate / 100)
 
 
-def net_sale(sale, fee_rate, price, costs, works, tax_rate) -> Decimal:
+def net_sale(sale, fee_rate, price, costs, works, tax_rate, coefficient=Decimal(1),
+             reinvested=ZERO, loan_repaid=ZERO) -> Decimal:
     """What is left of a sale after the fee and the tax, before the loan."""
-    fee, tax = sale_costs(sale, fee_rate, price, costs, works, tax_rate)
+    fee, tax = sale_costs(sale, fee_rate, price, costs, works, tax_rate, coefficient,
+                          reinvested, loan_repaid)
     return sale - fee - tax
+
+
+def updated_rent(rent: Decimal, rate: Decimal = RENT_UPDATE_2027) -> Decimal:
+    return cents(rent * (1 + rate / 100))
+
+
+def todays_money(value: Decimal, inflation: Decimal, years: int) -> Decimal:
+    """What a future amount is worth in today's prices."""
+    return cents(value / _growth(inflation, years))
 
 
 def choose(

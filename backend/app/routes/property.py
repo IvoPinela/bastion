@@ -1,5 +1,6 @@
 """Purchase and value of a house, and its documents (specs/007-property)."""
 
+import time
 from contextlib import suppress
 from typing import Annotated
 from uuid import UUID, uuid4
@@ -30,6 +31,7 @@ from app.schemas.property import (
 )
 from app.services.files import detect_type, safe_name
 from app.services.gmail_files import GmailError
+from app.services.pdf_image import first_page_png
 from app.storage import Files
 
 router = APIRouter(prefix="/houses/{house_id}/property", tags=["property"])
@@ -81,7 +83,10 @@ def read_property(house_id: UUID, db: UserDb, user: User):
             "costs": _rows(db, "fixed_costs", house_id, "kind"),
             "payments": _rows(db, "payments", house_id, "paid_on"),
             "comparables": _rows(db, "comparables", house_id, "seen_on"),
-            "documents": _rows(db, "house_documents", house_id, "kind"),
+            "documents": sorted(
+                _rows(db, "house_documents", house_id, "kind"),
+                key=lambda d: (d["kind"], d["storage_path"]),
+            ),
         }
 
 
@@ -142,20 +147,33 @@ def upload_document(
         raise HTTPException(415, "Only PDF, JPEG, PNG, WebP and HEIC files are accepted")
     with database():
         require_role(db, house_id, user, "owner", "editor")
-        path = f"{house_id}/documents/{uuid4().hex}-{safe_name(filename, mime_type)}"
-        files.upload(path, data, mime_type, f"House document ({kind.value.replace('_', ' ')})")
-        row = {
-            "house_id": str(house_id),
-            "kind": kind.value,
-            "storage_path": path,
-            "mime_type": mime_type,
-        }
-        try:
-            return one(db.table("house_documents").insert(row).execute().data, "Document")
-        except (APIError, httpx.HTTPError):
-            with suppress(StorageApiError, GmailError, httpx.HTTPError):
-                files.remove([path])
-            raise
+        stored = _store(db, files, house_id, kind, filename, data, mime_type)
+        if kind.value == "floor_plan" and mime_type == "application/pdf":
+            png = first_page_png(data)
+            if png:  # the picture of the page, to draw the rooms on
+                name = f"{filename.rsplit('.', 1)[0]}.png"
+                _store(db, files, house_id, kind, name, png, "image/png")
+        return stored
+
+
+def _store(db: Client, files, house_id: UUID, kind, filename: str, data: bytes,
+           mime_type: str) -> dict:
+    # Time first, so the newest document of a kind sorts last.
+    stamp = f"{time.time_ns():016x}{uuid4().hex[:16]}"
+    path = f"{house_id}/documents/{stamp}-{safe_name(filename, mime_type)}"
+    files.upload(path, data, mime_type, f"House document ({kind.value.replace('_', ' ')})")
+    row = {
+        "house_id": str(house_id),
+        "kind": kind.value,
+        "storage_path": path,
+        "mime_type": mime_type,
+    }
+    try:
+        return one(db.table("house_documents").insert(row).execute().data, "Document")
+    except (APIError, httpx.HTTPError):
+        with suppress(StorageApiError, GmailError, httpx.HTTPError):
+            files.remove([path])
+        raise
 
 
 def _document(db: Client, house_id: UUID, document_id: UUID) -> dict:

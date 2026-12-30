@@ -25,6 +25,9 @@ class SupabaseFiles:
         for start in range(0, len(paths), REMOVE_BATCH):
             self.db.storage.from_(BUCKET).remove(paths[start : start + REMOVE_BATCH])
 
+    def download(self, path: str) -> bytes | None:
+        return self.db.storage.from_(BUCKET).download(path)
+
     def link(self, path: str, seconds: int) -> str:
         return self.db.storage.from_(BUCKET).create_signed_url(path, seconds)["signedURL"]
 

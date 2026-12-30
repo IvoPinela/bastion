@@ -14,7 +14,7 @@ import flet as ft
 import flet.canvas as cv
 
 from i18n import tr
-from screens.common import M, S, TOUCH, XS, muted
+from screens.common import swatch, M, S, TOUCH, XS, muted
 
 FRAMES = 12
 FRAME_SECONDS = 0.03
@@ -75,7 +75,10 @@ def gauge(page, passed: int, total: int, color: str, animate: bool) -> ft.Contro
     if animate:
         _sweep(page, canvas, lambda p: gauge_shapes(passed, total, color, p))
     words = tr("Checks passed: {0} of {1}", passed, total)
-    return ft.Semantics(label=words, content=ft.Stack(
+    said = (tr("All the checks passed.") if passed == total
+            else tr("{0} of {1} checks still need your attention. They are listed below.",
+                    total - passed, total))
+    picture = ft.Semantics(label=words, content=ft.Stack(
         width=200, height=160,
         controls=[
             canvas,
@@ -86,6 +89,15 @@ def gauge(page, passed: int, total: int, color: str, animate: bool) -> ft.Contro
             ),
         ],
     ))
+    return ft.Column(
+        width=260, tight=True, spacing=S,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        controls=[
+            ft.Text(tr("Is my network in order?"), weight=ft.FontWeight.W_600),
+            picture,
+            ft.Text(said, text_align=ft.TextAlign.CENTER),
+        ],
+    )
 
 
 # --- Donut -----------------------------------------------------------------------
@@ -115,7 +127,8 @@ def donut_shapes(known: int, unknown: int, progress: float = 1.0) -> list:
 
 def _legend(mark: str, color: str, text: str) -> ft.Row:
     return ft.Row(tight=True, spacing=S, controls=[
-        ft.Text(mark, color=color, weight=ft.FontWeight.W_700),
+        *([ft.Text(mark.split()[0])] if mark[:1].isdigit() else []),
+        swatch(color, mark),
         ft.Text(text),
     ])
 
@@ -124,7 +137,10 @@ def donut(page, known: int, unknown: int, animate: bool) -> ft.Control:
     canvas = cv.Canvas(shapes=donut_shapes(known, unknown), width=140, height=140)
     if animate:
         _sweep(page, canvas, lambda p: donut_shapes(known, unknown, p))
-    return ft.Row(
+    said = (tr("Do you know all of them? {0} of {1} devices are not marked as yours yet.",
+               unknown, known + unknown) if unknown
+            else tr("You have marked all your devices as known."))
+    ring = ft.Row(
         wrap=True, spacing=M, run_spacing=S, alignment=ft.MainAxisAlignment.CENTER,
         vertical_alignment=ft.CrossAxisAlignment.CENTER,
         controls=[
@@ -140,6 +156,10 @@ def donut(page, known: int, unknown: int, animate: bool) -> ft.Control:
                 _legend("╍╍", ft.Colors.TERTIARY, tr("Not yet known: {0}", unknown)),
             ]),
         ],
+    )
+    return ft.Column(
+        tight=True, spacing=S, horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+        controls=[ft.Text(said, weight=ft.FontWeight.W_600), ring],
     )
 
 
@@ -157,10 +177,14 @@ class Bar:
 def bars(items: list[Bar]) -> ft.Control:
     """All on one scale that starts at zero; the figure is written beside each."""
     top = max((item.value for item in items), default=0)
+    most = [item for item in items if item.value == top]
+    said = (tr("Most common: {0} ({1}).", most[0].label, top) if top
+            else tr("Nothing to report."))
     return ft.Column(
         tight=True, spacing=S, horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
         controls=[
-            ft.Column(
+            ft.Text(said, weight=ft.FontWeight.W_600),
+            *[ft.Column(
                 tight=True, spacing=XS, horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
                 controls=[
                     ft.Row(spacing=S, controls=[
@@ -175,7 +199,7 @@ def bars(items: list[Bar]) -> ft.Control:
                     ),
                 ],
             )
-            for item in items
+            for item in items],
         ],
     )
 
@@ -291,7 +315,12 @@ def network_map(
         ])
         for fill, on_fill, icon, words in LEVELS.values()
     ])
+    worry = sum(1 for item in others if item.level in ("critical", "warning"))
     rows: list[ft.Control] = [
+        ft.Text(tr("Which devices should I look at? {0} have a risky port open.", worry)
+                if worry else tr("No device around the router has a risky port open."),
+                weight=ft.FontWeight.W_600),
+        muted(tr("A port is a door a device keeps open to the network. Some are risky.")),
         ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[picture]),
         legend,
         muted(tr("Tap a device to see its details.")),

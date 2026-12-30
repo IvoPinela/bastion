@@ -27,6 +27,10 @@ from data.models import Expense, House, LineKind, Material, NewExpense, NewLine
 from data.models import Comparable, Document, FixedCost, Payment, Profile, Property, Room
 from data.invest import InvestHttp
 from data.loan import LoanHttp
+from data.budget import BudgetHttp
+from data.outlook import OutlookHttp
+from data.listings import ListingsHttp
+from data.vision import VisionHttp
 from data.smart import SmartHttp
 from data.plan import PlanHttp
 from data.repository import RepositoryError, SignedOutError
@@ -145,7 +149,7 @@ def _detail(response: httpx.Response) -> str | None:
     return detail if isinstance(detail, str) else None
 
 
-class HttpRepository(PlanHttp, SecurityHttp, LoanHttp, SmartHttp, InvestHttp):
+class HttpRepository(PlanHttp, SecurityHttp, LoanHttp, SmartHttp, InvestHttp, OutlookHttp, VisionHttp, ListingsHttp, BudgetHttp):
     is_demo = False
 
     def __init__(

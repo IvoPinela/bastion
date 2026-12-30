@@ -7,3 +7,5 @@ flet==1.2.2
 flet-web==1.2.2
 pytest==9.2.0
 httpx==0.28.1
+# Floor plans in PDF. Not in client/pyproject.toml: it has no Android build.
+pypdfium2

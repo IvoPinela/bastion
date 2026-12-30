@@ -1,0 +1,78 @@
+0 if there is none. It is usually worth less than the living area.|0 se não houver. Costuma valer menos que a área habitável.|0 si no hay. Suele valer menos que la superficie habitable.|0 s'il n'y en a pas. Vaut souvent moins que la surface habitable.|0, wenn keiner da ist. Meist weniger wert als Wohnfläche.
+1. The purchase and the rent|1. A compra e a renda|1. La compra y el alquiler|1. L'achat et le loyer|1. Kauf und Miete
+2. What the house costs you|2. O que a casa te custa|2. Lo que te cuesta la casa|2. Ce que la maison vous coûte|2. Was dich das Haus kostet
+3. Taxes|3. Impostos|3. Impuestos|3. Impôts|3. Steuern
+4. Looking ahead (already filled in)|4. O futuro (já preenchido)|4. Mirando adelante (ya rellenado)|4. L'avenir (déjà rempli)|4. Ausblick (schon ausgefüllt)
+A similar house nearby that was sold or is for sale.|Uma casa parecida por perto, vendida ou à venda.|Una casa parecida cercana, vendida o en venta.|Un logement similaire proche, vendu ou à vendre.|Ein ähnliches Haus in der Nähe, verkauft oder angeboten.
+Add my figures|Juntar os meus dados|Añadir mis datos|Ajouter mes chiffres|Meine Zahlen eingeben
+Add the area or a value|Juntar a área ou um valor|Añadir la superficie o un valor|Ajouter la surface ou une valeur|Fläche oder Wert eintragen
+Add the monthly rent to know if renting is worth it.|Junta a renda mensal para saberes se compensa arrendar.|Añade el alquiler mensual para saber si compensa alquilar.|Ajoutez le loyer mensuel pour savoir si louer vaut la peine.|Trage die Monatsmiete ein, um zu sehen, ob Vermieten lohnt.
+Add the rent|Juntar a renda|Añadir el alquiler|Ajouter le loyer|Miete eintragen
+An example of what could happen, not a promise.|Um exemplo do que pode acontecer, não uma promessa.|Un ejemplo de lo que podría pasar, no una promesa.|Un exemple de ce qui pourrait arriver, pas une promesse.|Ein Beispiel, was passieren könnte, kein Versprechen.
+Appraisal|Avaliação|Tasación|Expertise|Gutachten
+Attic price per m², €|Preço do sótão por m², €|Precio del desván por m², €|Prix des combles au m², €|Dachbodenpreis pro m², €
+Attic, m²|Sótão, m²|Desván, m²|Combles, m²|Dachboden, m²
+Building works, when they were done and your part.|Obras do prédio, quando foram feitas e a tua parte.|Obras del edificio, cuándo se hicieron y tu parte.|Travaux de l'immeuble, leur date et votre part.|Arbeiten am Gebäude, wann und dein Anteil.
+Change my figures|Mudar os meus dados|Cambiar mis datos|Modifier mes chiffres|Meine Zahlen ändern
+Comparable house|Casa comparável|Casa comparable|Logement comparable|Vergleichsobjekt
+Compare with other houses|Comparar com outras casas|Comparar con otras casas|Comparer avec d'autres logements|Mit anderen Häusern vergleichen
+Describe the house|Descrever a casa|Describir la casa|Décrire le logement|Haus beschreiben
+Excel or PDF.|Excel ou PDF.|Excel o PDF.|Excel ou PDF.|Excel oder PDF.
+From A+ (spends little) to F (spends a lot).|De A+ (gasta pouco) a F (gasta muito).|De A+ (gasta poco) a F (gasta mucho).|De A+ (consomme peu) à F (consomme beaucoup).|Von A+ (sparsam) bis F (hoher Verbrauch).
+From the condominium minutes. Example: 85 permilage is 8.5.|Está nas atas do condomínio. Exemplo: permilagem 85 é 8,5.|Está en las actas de la comunidad. Ejemplo: 85 por mil es 8,5.|Dans les procès-verbaux de copropriété. Exemple : 85 millièmes = 8,5.|Aus den Protokollen der Gemeinschaft. Beispiel: 85 Promille sind 8,5.
+Half of the homes sold for more, half for less, for each square metre.|Metade das casas vendeu-se mais caro e metade mais barato, por metro quadrado.|La mitad se vendió más cara y la mitad más barata, por metro cuadrado.|La moitié s'est vendue plus cher, l'autre moins cher, au mètre carré.|Die Hälfte wurde teurer, die Hälfte günstiger verkauft, je Quadratmeter.
+Higher if your home is better than usual, lower if worse.|Positivo se a tua casa é melhor que o normal, negativo se é pior.|Más si tu casa es mejor de lo normal, menos si es peor.|Plus si votre logement est mieux que la moyenne, moins sinon.|Höher, wenn dein Zuhause besser als üblich ist, sonst niedriger.
+How many people or flats pay|Quantas pessoas ou frações pagam|Cuántas personas o pisos pagan|Combien de personnes ou lots paient|Wie viele Personen oder Wohnungen zahlen
+If prices grow {0}% a year, the house would be worth {1} and you would owe {2}.|Se os preços subirem {0}% ao ano, a casa valeria {1} e deverias {2}.|Si los precios suben un {0}% al año, la casa valdría {1} y deberías {2}.|Si les prix montent de {0} % par an, la maison vaudrait {1} et vous devriez {2}.|Steigen die Preise {0}% pro Jahr, wäre das Haus {1} wert und du würdest {2} schulden.
+In the middle scenario, renting ends {0} ahead of selling now after {1} years.|No cenário médio, arrendar fica {0} à frente de vender já, ao fim de {1} anos.|En el escenario medio, alquilar gana por {0} a vender ahora tras {1} años.|Dans le scénario moyen, louer dépasse la vente immédiate de {0} après {1} ans.|Im mittleren Szenario liegt Vermieten nach {1} Jahren {0} vor sofortigem Verkauf.
+In the middle scenario, selling now ends {0} ahead of renting after {1} years.|No cenário médio, vender já fica {0} à frente de arrendar, ao fim de {1} anos.|En el escenario medio, vender ahora gana por {0} a alquilar tras {1} años.|Dans le scénario moyen, vendre maintenant dépasse la location de {0} après {1} ans.|Im mittleren Szenario liegt sofortiger Verkauf nach {1} Jahren {0} vor Vermieten.
+Income tax, also charged on rent and on the gain of a sale.|O imposto sobre o rendimento, que também se paga na renda e no lucro de uma venda.|Impuesto sobre la renta, también sobre el alquiler y la ganancia de una venta.|Impôt sur le revenu, aussi dû sur le loyer et la plus-value.|Einkommensteuer, auch auf Miete und Verkaufsgewinn.
+It is worth about {0} more than you put in.|Vale cerca de {0} mais do que meteste.|Vale unos {0} más de lo que has puesto.|Elle vaut environ {0} de plus que ce que vous avez mis.|Es ist rund {0} mehr wert, als du hineingesteckt hast.
+Left over each month if you rent|Sobra por mês se arrendares|Sobra al mes si alquilas|Reste par mois si vous louez|Monatlicher Überschuss bei Vermietung
+Money: purchase and costs|Dinheiro: compra e despesas|Dinero: compra y gastos|Argent : achat et charges|Geld: Kauf und Kosten
+Month by month|Mês a mês|Mes a mes|Mois par mois|Monat für Monat
+Month it was or will be done|Mês em que foi ou vai ser feita|Mes en que se hizo o se hará|Mois de réalisation|Monat der Ausführung
+Months a year with no tenant.|Meses por ano sem inquilino.|Meses al año sin inquilino.|Mois par an sans locataire.|Monate pro Jahr ohne Mieter.
+My figures|Os meus dados|Mis datos|Mes chiffres|Meine Zahlen
+News and Euribor today|Notícias e Euribor de hoje|Noticias y Euríbor de hoy|Actualités et Euribor du jour|Nachrichten und Euribor heute
+Not sure|Não sei|No sé|Je ne sais pas|Unbekannt
+Permilage|Permilagem|Coeficiente|Millièmes|Promilleanteil
+Price per m², land, attic and the loan.|Preço por m², terreno, sótão e o crédito.|Precio por m², terreno, desván y préstamo.|Prix au m², terrain, combles et prêt.|Preis pro m², Grundstück, Dachboden und Kredit.
+Rent or sell?|Arrendar ou vender?|¿Alquilar o vender?|Louer ou vendre ?|Vermieten oder verkaufen?
+Rent, costs, tax and loan.|Renda, despesas, impostos e crédito.|Alquiler, gastos, impuestos y préstamo.|Loyer, charges, impôts et prêt.|Miete, Kosten, Steuern und Kredit.
+Say how many pay, or give your share.|Diz quantos pagam, ou a tua quota.|Indica cuántos pagan, o tu cuota.|Indiquez le nombre de payeurs ou votre quote-part.|Zahl der Zahlenden oder deinen Anteil angeben.
+Say if it is an apartment or a house, and where it is.|Diz se é apartamento ou moradia e onde fica.|Indica si es piso o casa y dónde está.|Indiquez appartement ou maison, et le lieu.|Wohnung oder Haus und Ort angeben.
+Scenario|Cenário|Escenario|Scénario|Szenario
+Scenarios to try. None is a forecast.|Cenários para experimentar. Nenhum é uma previsão.|Escenarios para probar. Ninguno es una previsión.|Scénarios à essayer. Aucun n'est une prévision.|Szenarien zum Ausprobieren. Keine Prognose.
+Set the price paid|Indicar o preço pago|Indicar el precio pagado|Saisir le prix payé|Kaufpreis eintragen
+Splits the cost equally. Used only if you leave your share empty.|Divide o custo em partes iguais. Só conta se deixares a quota vazia.|Reparte el coste a partes iguales. Solo si dejas la cuota vacía.|Partage à parts égales. Utilisé si la quote-part est vide.|Teilt gleichmäßig. Gilt nur ohne eigenen Anteil.
+Start with the price you paid. Then add the area of the house.|Começa pelo preço que pagaste. Depois junta a área da casa.|Empieza por el precio pagado. Luego añade la superficie.|Commencez par le prix payé, puis la surface.|Beginne mit dem Kaufpreis, dann die Fläche.
+Surrounding area|Área envolvente|Zona exterior|Extérieur|Außenfläche
+Surrounding area price per m², €|Preço da área envolvente por m², €|Precio de la zona exterior por m², €|Prix de l'extérieur au m², €|Preis der Außenfläche pro m², €
+Surrounding area, m²|Área à volta, m²|Zona exterior, m²|Extérieur, m²|Außenfläche, m²
+Tax rules used|Regras fiscais usadas|Reglas fiscales usadas|Règles fiscales utilisées|Verwendete Steuerregeln
+The IRS rate on your top income.|A taxa de IRS do teu escalão mais alto.|El tipo de IRS de tu tramo más alto.|Votre taux marginal d'IRS.|Dein höchster IRS-Satz.
+The house|A casa|La casa|Le logement|Das Haus
+The middle sale price in your area. See the INE website.|O preço de venda mediano na tua zona. Vê no site do INE.|El precio mediano de venta en tu zona. Mira la web del INE.|Le prix de vente médian de votre zone. Voir le site de l'INE.|Der mittlere Verkaufspreis deiner Gegend. Siehe INE-Website.
+The value given by an expert, usually for the bank.|O valor dado por um perito, normalmente para o banco.|El valor dado por un perito, normalmente para el banco.|La valeur donnée par un expert, souvent pour la banque.|Der Wert eines Gutachters, meist für die Bank.
+The yearly property tax paid to the municipality.|O imposto anual sobre o imóvel, pago às Finanças para o município.|El impuesto anual sobre el inmueble, para el municipio.|La taxe foncière annuelle, pour la commune.|Die jährliche Grundsteuer an die Gemeinde.
+Type each work: what, when, the total cost and how many pay.|Escreve cada obra: o quê, quando, o custo total e quantos pagam.|Escribe cada obra: qué, cuándo, coste total y cuántos pagan.|Saisissez chaque chantier : quoi, quand, coût total et payeurs.|Jede Arbeit eintragen: was, wann, Gesamtkosten und Zahlende.
+Type the area of the house and the price per m² of your area.|Escreve a área da casa e o preço por m² da tua zona.|Escribe la superficie y el precio por m² de tu zona.|Saisissez la surface et le prix au m² de votre zone.|Fläche und Quadratmeterpreis deiner Gegend eingeben.
+Value over time|Valor ao longo do tempo|Valor en el tiempo|Valeur dans le temps|Wert im Zeitverlauf
+What an agency charges. 0 if you do it yourself.|O que uma agência cobra. 0 se tratares tu.|Lo que cobra una agencia. 0 si lo haces tú.|Ce que prend une agence. 0 si vous gérez.|Was eine Agentur verlangt. 0, wenn du selbst verwaltest.
+What could happen|O que pode acontecer|Qué podría pasar|Ce qui pourrait arriver|Was passieren könnte
+What is left each month after costs, tax and the loan.|O que sobra por mês depois de despesas, impostos e crédito.|Lo que queda al mes tras gastos, impuestos y préstamo.|Ce qui reste par mois après charges, impôts et prêt.|Was monatlich nach Kosten, Steuern und Kredit bleibt.
+What the rent gives each year, as a share of the value of the house.|O que a renda dá por ano, em percentagem do valor da casa.|Lo que rinde el alquiler al año, en % del valor de la casa.|Ce que rapporte le loyer par an, en % de la valeur.|Jahresertrag der Miete in Prozent des Hauswerts.
+What the sale money could earn, for example a deposit.|O que o dinheiro da venda podia render, por exemplo a prazo.|Lo que podría rendir el dinero de la venta, p. ej. un depósito.|Ce que l'argent de la vente rapporterait, p. ex. un dépôt.|Was der Verkaufserlös bringen könnte, z. B. als Festgeld.
+What you paid, what it is worth, what it costs.|O que pagaste, o que vale e o que custa.|Lo que pagaste, lo que vale y lo que cuesta.|Ce que vous avez payé, sa valeur et ses frais.|Kaufpreis, Wert und Kosten.
+What you pay every month or year just for having it.|O que pagas por mês ou ano só por a teres.|Lo que pagas al mes o al año solo por tenerla.|Ce que vous payez chaque mois ou an pour la détenir.|Laufende Kosten allein durch den Besitz.
+Where it is, what it is like and its papers.|Onde fica, como é e os documentos.|Dónde está, cómo es y sus documentos.|Où il est, comment il est et ses documents.|Lage, Beschreibung und Unterlagen.
+With the area and a comparable house, Bastion estimates the value.|Com a área e uma casa comparável, a Bastion estima o valor.|Con la superficie y una casa comparable, Bastion estima el valor.|Avec la surface et un bien comparable, Bastion estime la valeur.|Mit Fläche und Vergleichsobjekt schätzt Bastion den Wert.
+Yard, garden or terrace around the home. 0 if there is none.|Quintal, jardim ou terraço à volta. 0 se não houver.|Patio, jardín o terraza. 0 si no hay.|Cour, jardin ou terrasse. 0 s'il n'y en a pas.|Hof, Garten oder Terrasse. 0, wenn keine.
+Year by year|Ano a ano|Año a año|Année par année|Jahr für Jahr
+Yield|Rentabilidade|Rentabilidad|Rendement|Rendite
+You put in about {0} more than it is worth today.|Meteste cerca de {0} mais do que ela vale hoje.|Has puesto unos {0} más de lo que vale hoy.|Vous avez mis environ {0} de plus que sa valeur actuelle.|Du hast rund {0} mehr hineingesteckt, als es heute wert ist.
+You type these. Bastion never connects to your bank.|És tu que escreves estes dados. A Bastion nunca se liga ao banco.|Los escribes tú. Bastion nunca se conecta a tu banco.|C'est vous qui les saisissez. Bastion ne se connecte jamais à votre banque.|Du gibst sie ein. Bastion verbindet sich nie mit deiner Bank.
+Your slice of the building, out of 1000.|A tua fatia do prédio, em 1000.|Tu parte del edificio, sobre 1000.|Votre part de l'immeuble, sur 1000.|Dein Anteil am Gebäude, von 1000.
+Yours in 10 years, cautious scenario|Teu daqui a 10 anos, cenário prudente|Tuyo en 10 años, escenario prudente|À vous dans 10 ans, scénario prudent|Dein Anteil in 10 Jahren, vorsichtig
+{0} pay|{0} a pagar|{0} pagan|{0} payeurs|{0} zahlen

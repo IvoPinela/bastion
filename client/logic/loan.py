@@ -22,6 +22,8 @@ VARIABLE, FIXED = "variable", "fixed"
 MAX_FEE = {VARIABLE: Decimal("0.5"), FIXED: Decimal("2")}
 # The 2027 State Budget removes the fee on variable-rate periods from this day.
 VARIABLE_FEE_ENDS = date(2027, 1, 1)
+# Stamp duty on the bank's commission, percent of the commission (not of the capital).
+FEE_STAMP = Decimal("4")
 
 _RATE = re.compile(r"-?\d{1,3}([.,]\d{1,3})?")
 
@@ -73,6 +75,7 @@ class Option:
 class Comparison:
     amount: Decimal
     fee: Decimal
+    """The commission plus its stamp duty."""
     current: Plan
     shorter_term: Option
     lower_instalment: Option
@@ -148,7 +151,7 @@ def compare(
         raise ValueError("fee_rate must be between 0 and 100")
     current = plan(capital, annual_rate, months)
     left = capital - amount
-    fee = _cents(amount * fee_rate / 100)
+    fee = _cents(_cents(amount * fee_rate / 100) * (1 + FEE_STAMP / 100))
 
     def option(new: Plan) -> Option:
         saved = current.interest - new.interest

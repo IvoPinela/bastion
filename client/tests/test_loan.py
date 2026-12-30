@@ -56,14 +56,14 @@ def test_zero_rate_and_last_month_absorbs_rounding():
 
 def test_early_repayment_by_hand():
     found = compare(D("1200"), D("12"), 2, D("600"), D("0.5"), D("10"))
-    assert found.fee == D("3.00")
+    assert found.fee == D("3.12")  # 3.00 plus 4% stamp duty
     shorter, lower = found.shorter_term, found.lower_instalment
     assert (shorter.plan.months, shorter.plan.schedule[0].payment) == (1, D("606.00"))
     assert (shorter.interest_saved, shorter.net_saving, shorter.insurance_saved) == (
-        D("12.03"), D("9.03"), D("10"))
+        D("12.03"), D("8.91"), D("10"))
     assert (lower.plan.months, lower.plan.instalment) == (2, D("304.51"))
     assert (lower.interest_saved, lower.net_saving, lower.insurance_saved) == (
-        D("9.02"), D("6.02"), D("0"))
+        D("9.02"), D("5.90"), D("0"))
 
 
 def test_shorter_term_saves_more_and_capital_is_repaid_exactly():
@@ -77,7 +77,7 @@ def test_shorter_term_saves_more_and_capital_is_repaid_exactly():
 def test_full_repayment_and_bad_amounts():
     found = compare(D("1000"), D("3"), 12, D("1000"), D("2"))
     assert (found.fee, found.shorter_term.plan.months, found.lower_instalment.plan.months) == (
-        D("20.00"), 0, 0)
+        D("20.80"), 0, 0)
     for amount in (D("0"), D("1000.01")):
         with pytest.raises(ValueError):
             compare(D("1000"), D("3"), 12, amount, D("0"))

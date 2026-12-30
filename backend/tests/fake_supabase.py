@@ -103,6 +103,9 @@ class Query:
             if self.table == "houses":
                 row.setdefault("created_by", self.db.user_id)
                 row.setdefault("created_at", datetime.now(UTC).isoformat())
+            elif self.table == "user_budgets":
+                if row["user_id"] != self.db.user_id:
+                    raise api_error("42501")
             elif self.db.roles.get(row["house_id"]) not in ("owner", "editor"):
                 raise api_error("42501")
             self.db.check(self.table, row)
@@ -199,6 +202,8 @@ class FakeSupabase:
         return Query(self, name)
 
     def role(self, table, row):
+        if table == "user_budgets":  # private to its user, not tied to a house
+            return "owner" if row["user_id"] == self.user_id else None
         return self.roles.get(row["id"] if table == "houses" else row["house_id"])
 
     def check(self, table, row):

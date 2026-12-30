@@ -1,0 +1,546 @@
+"""Budget: the month, accounts and certificates, the salary split, simulations and
+payment dates. Everything is typed by the owner; nothing connects to a bank."""
+
+from dataclasses import replace
+from datetime import date
+from decimal import Decimal
+
+import flet as ft
+
+from data.repository import RepositoryError
+from i18n import tr
+from logic import budget as b
+from logic.formatting import day, money, parse_amount
+from logic.loan import parse_rate, plan
+from screens.common import (
+    DECIMAL_KEYBOARD, M, S, TOUCH, card, grid, heading, muted, pair, secondary_button,
+    status_line, title,
+)
+
+ZERO = Decimal("0.00")
+IGCP_URL = "https://www.igcp.pt/pt/aforristas/produtos-de-aforro/certificados-de-aforro"
+SECTIONS = {"month": "My month", "accounts": "Accounts", "split": "Salary",
+            "sims": "Simulate", "dates": "Dates"}
+ACCOUNTS = {"main": "Main account", "savings": "Savings account",
+            "meal": "Meal card", "flex": "Flex benefits"}
+CERTIFICATES = {"aforro": "Savings certificates (Aforro)",
+                "tesouro": "Treasury certificates"}
+
+
+def housing(app) -> b.Housing:
+    """The home's monthly cost, from what is recorded for the house."""
+    found = app.repo.property(app.house.id)
+    loan = app.repo.loan(app.house.id)
+    by_kind: dict[str, Decimal] = {}
+    for cost in found.costs:
+        by_kind[cost.kind] = by_kind.get(cost.kind, ZERO) + cost.yearly
+
+    def month(*kinds: str) -> Decimal:
+        return b.cents(sum((by_kind.pop(k, ZERO) for k in kinds), ZERO) / 12)
+
+    paid = ZERO
+    premiums = month("home_insurance", "life_insurance")
+    typed_mortgage = month("mortgage")
+    if loan and loan.capital:
+        paid = plan(loan.capital, loan.annual_rate, loan.months).instalment
+        premiums = premiums or loan.insurance
+    condominium, imi = month("condominium"), month("property_tax")
+    other = month(*list(by_kind))
+    return b.Housing(paid or typed_mortgage, condominium, premiums, imi, other)
+
+
+def _dialog(app, title_text: str, fields: list, submit) -> None:
+    def save(e):
+        try:
+            if not submit():
+                app.page.update()
+                return
+        except RepositoryError as error:
+            app.close_dialog()
+            app.notify(str(error))
+            return
+        app.close_dialog()
+        app.render()
+        app.notify(tr("Saved."))
+
+    app.page.show_dialog(ft.AlertDialog(
+        title=ft.Text(title_text), scrollable=True,
+        content=ft.Column(width=360, tight=True, spacing=M, controls=fields,
+                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+        actions=[
+            ft.TextButton(tr("Cancel"), height=TOUCH, on_click=lambda e: app.close_dialog()),
+            ft.FilledButton(tr("Save"), height=TOUCH, on_click=save),
+        ],
+    ))
+
+
+def _field(label: str, value=None, help_text: str | None = None) -> ft.TextField:
+    return ft.TextField(label=label, value=str(value) if value else "", helper=help_text,
+                        keyboard_type=DECIMAL_KEYBOARD)
+
+
+def _number(field, parse=parse_amount) -> Decimal | None:
+    value = parse((field.value or "").strip() or "0")
+    field.error = None if value is not None and value >= 0 else tr("Enter a number.")
+    return value
+
+
+def _whole(field, low: int, high: int) -> int | None:
+    text = (field.value or "").strip()
+    valid = text.isdecimal() and low <= int(text) <= high
+    field.error = None if valid else tr("Enter a number from {0} to {1}.", low, high)
+    return int(text) if valid else None
+
+
+def _choice(label: str, value: str, choices: dict) -> ft.Dropdown:
+    return ft.Dropdown(label=label, value=value, options=[
+        ft.DropdownOption(key=k, text=tr(v)) for k, v in choices.items()])
+
+
+def edit_month(app) -> None:
+    budget = app.repo.budget()
+    amounts = {
+        "salary": _field(tr("Net salary a month, €"), budget.salary,
+                         tr("What reaches your account.")),
+        "holiday": _field(tr("Holiday subsidy, € net"), budget.holiday,
+                          tr("Leave at zero if it is already in the salary.")),
+        "christmas": _field(tr("Christmas subsidy, € net"), budget.christmas),
+        "meal_day": _field(tr("Meal allowance per day, €"), budget.meal_day),
+        "flex": _field(tr("Flex benefits a month, €"), budget.flex,
+                       tr("Money from work that only pays certain things.")),
+        "food": _field(tr("Food a month, €"), budget.food),
+        "flex_spending": _field(tr("Monthly spending that flex can pay, €"),
+                                budget.flex_spending),
+        "other": _field(tr("Other fixed expenses a month, €"), budget.other,
+                        tr("Water, power, internet, transport. Not the house loan.")),
+    }
+    days = _field(tr("Days with meal allowance a month"), budget.meal_days)
+    mode = _choice(tr("Meal allowance paid on"), budget.meal_mode,
+                   {"card": "Meal card", "cash": "With the salary"})
+    holiday = _field(tr("Holiday subsidy month, 1 to 12"), budget.holiday_month)
+    christmas = _field(tr("Christmas subsidy month, 1 to 12"), budget.christmas_month)
+
+    def submit():
+        values = {name: _number(field) for name, field in amounts.items()}
+        counts = {"meal_days": _whole(days, 0, 31), "holiday_month": _whole(holiday, 1, 12),
+                  "christmas_month": _whole(christmas, 1, 12)}
+        if any(v is None or v < 0 for v in (*values.values(), *counts.values())):
+            return False
+        app.repo.save_budget(replace(budget, **values, **counts, meal_mode=mode.value))
+        return True
+
+    a = amounts
+    _dialog(app, tr("My month"), [
+        a["salary"], a["holiday"], holiday, a["christmas"], christmas, a["meal_day"], days,
+        mode, a["flex"], a["food"], a["flex_spending"], a["other"],
+    ], submit)
+
+
+def _month(app, budget: b.Budget) -> list[ft.Control]:
+    home = housing(app)
+    today = date.today()
+    found = b.month_plan(budget, home, today.month)
+    action = secondary_button(tr("Edit my figures"), lambda e: edit_month(app),
+                              ft.Icons.EDIT_OUTLINED)
+    if not budget.salary:
+        return [card(
+            heading(tr("Start here")),
+            muted(tr("Type your net salary, meal allowance and expenses to see what is left.")),
+            action,
+        )]
+    answer = card(
+        heading(tr("Left this month")),
+        ft.Text(money(found.left), size=28, weight=ft.FontWeight.W_700,
+                color=ft.Colors.ERROR if found.left < 0 else None),
+        muted(tr("Money in {0}, money out {1}.", money(found.money_in),
+                 money(found.money_out))),
+        pair(tr("On average, with the subsidies"), money(b.average_left(budget, home))),
+        action,
+    )
+    pockets = [heading(tr("Pockets")), pair(tr("Salary"), money(found.salary))]
+    if found.subsidy:
+        pockets.append(pair(tr("Subsidy this month"), money(found.subsidy)))
+    if found.meal_cash:
+        pockets.append(pair(tr("Meal allowance"), money(found.meal_cash)))
+    if found.meal_card:
+        pockets += [pair(tr("Meal card"), money(found.meal_card)),
+                    muted(tr("Pays only food. Unused: {0}.", money(found.card_left)))]
+    if found.flex:
+        pockets += [pair(tr("Flex benefits"), money(found.flex)),
+                    muted(tr("Pays only what flex allows. Unused: {0}.",
+                             money(found.flex_left)))]
+    house = [
+        heading(tr("The house, a month")),
+        muted(tr("From the loan and fixed costs of {0}. Edit them in Property.",
+                 app.house.name)),
+        pair(tr("Loan instalment"), money(home.loan)),
+        pair(tr("Condominium"), money(home.condominium)),
+        pair(tr("Insurance"), money(home.insurance)),
+        pair(tr("Property tax (IMI)"), money(home.imi)),
+        pair(tr("Other house costs"), money(home.other)),
+        pair(tr("Food paid with your money"), money(found.food_from_money)),
+        pair(tr("Other expenses"), money(found.other + found.flex_from_money)),
+    ]
+    return [answer, card(*pockets), card(*house)]
+
+
+def edit_balances(app) -> None:
+    budget = app.repo.budget()
+    fields = {kind: _field(tr(name) + ", €", b.balance_of(budget, kind))
+              for kind, name in ACCOUNTS.items()}
+
+    def submit():
+        values = {kind: _number(f) for kind, f in fields.items()}
+        if any(v is None or v < 0 for v in values.values()):
+            return False
+        accounts = tuple(b.Account(kind, v) for kind, v in values.items())
+        app.repo.save_budget(replace(budget, accounts=accounts))
+        return True
+
+    _dialog(app, tr("Balances"), [
+        muted(tr("Type only the balances. Never type account or card numbers.")),
+        *fields.values(),
+    ], submit)
+
+
+def add_certificate(app) -> None:
+    budget = app.repo.budget()
+    kind = _choice(tr("Product"), "aforro", CERTIFICATES)
+    series = ft.TextField(label=tr("Series, for example F"), max_length=20)
+    amount = _field(tr("Amount, €"))
+    bought = ft.TextField(label=tr("Date of subscription, YYYY-MM-DD"),
+                          value=date.today().isoformat())
+    rate = _field(tr("Gross yearly rate, %"), None,
+                  tr("Copy it from your statement or from IGCP."))
+
+    def submit():
+        value, percent = _number(amount), _number(rate, parse_rate)
+        try:
+            when = date.fromisoformat((bought.value or "").strip())
+            bought.error = None
+        except ValueError:
+            when, bought.error = None, tr("Use the form YYYY-MM-DD.")
+        name = (series.value or "").strip()
+        series.error = (tr("Never type account or card numbers.")
+                        if b.looks_like_number(name) else None)
+        if value is not None and value <= 0:
+            amount.error = tr("Enter a number.")
+        if percent is not None and percent > 100:
+            rate.error = tr("Enter a number.")
+        if any(f.error for f in (series, amount, bought, rate)):
+            return False
+        new = b.Certificate(kind.value, name, value, when, percent)
+        app.repo.save_budget(replace(budget, certificates=(*budget.certificates, new)))
+        return True
+
+    _dialog(app, tr("Add certificate"), [kind, series, amount, bought, rate], submit)
+
+
+def _delete_button(app, budget: b.Budget, name: str, item) -> ft.Control:
+    def delete(e):
+        def action():
+            left = list(getattr(budget, name))
+            left.remove(item)
+            app.repo.save_budget(replace(budget, **{name: tuple(left)}))
+            app.render()
+
+        app.attempt(action)
+
+    return ft.IconButton(ft.Icons.DELETE_OUTLINE, tooltip=tr("Delete"), width=TOUCH,
+                         height=TOUCH, on_click=delete)
+
+
+def _accounts(app, budget: b.Budget) -> list[ft.Control]:
+    balances = [heading(tr("Balances"))]
+    balances += [pair(tr(name), money(b.balance_of(budget, kind)))
+                 for kind, name in ACCOUNTS.items()]
+    balances.append(secondary_button(tr("Update balances"), lambda e: edit_balances(app),
+                                     ft.Icons.EDIT_OUTLINED))
+    rows = [heading(tr("Certificates"))]
+    total = sum((c.amount for c in budget.certificates), ZERO)
+    yearly = sum((b.net_interest(c) for c in budget.certificates), ZERO)
+    if budget.certificates:
+        rows += [pair(tr("Invested"), money(total)),
+                 pair(tr("Interest a year after 28% tax, about"), money(yearly))]
+    else:
+        rows.append(muted(tr("Add each certificate with its series, amount, date and rate.")))
+    for c in budget.certificates:
+        rows.append(ft.Row(controls=[
+            ft.Column(expand=True, tight=True, spacing=0, controls=[
+                ft.Text(f"{tr(CERTIFICATES[c.kind])} {c.series}".strip()),
+                muted(tr("{0} at {1}% since {2}, about {3} a year", money(c.amount),
+                         f"{c.rate:g}", day(c.bought), money(b.net_interest(c)))),
+            ]),
+            _delete_button(app, budget, "certificates", c),
+        ]))
+    rows += [
+        muted(tr("Estimate at the rate you typed. The real rate can change, so check it "
+                 "with IGCP.")),
+        secondary_button(tr("Add certificate"), lambda e: add_certificate(app), ft.Icons.ADD),
+        ft.TextButton(tr("Open IGCP"), icon=ft.Icons.OPEN_IN_NEW, height=TOUCH, url=IGCP_URL),
+    ]
+    money_now = b.emergency_money(budget, date.today())
+    months = b.months_covered(money_now, b.monthly_needs(budget, housing(app)))
+    fund = [
+        heading(tr("Emergency fund")),
+        muted(tr("How many months you could pay the house, food and fixed expenses with no "
+                 "salary. Aim for 3 to 6.")),
+        ft.Text(tr("{0} months", f"{months:g}") if months is not None else "-", size=28,
+                weight=ft.FontWeight.W_700),
+        pair(tr("Money you can use"), money(money_now)),
+        muted(tr("Meal, flex and recently bought certificates do not count.")),
+    ]
+    return [card(*balances), card(*rows), card(*fund)]
+
+
+def _split(app, budget: b.Budget) -> list[ft.Control]:
+    today = date.today()
+    found = b.month_plan(budget, housing(app), today.month)
+    if not budget.salary:
+        return [card(heading(tr("Start here")), muted(tr(
+            "Type your salary in My month first.")))]
+    proposal = b.propose_split(found, budget.save_rate)
+    done = budget.confirmed == f"{today:%Y-%m}"
+    percent = ft.Slider(min=0, max=100, divisions=20, value=budget.save_rate, label="{value}%")
+
+    def chosen(e):
+        def action():
+            app.repo.save_budget(replace(budget, save_rate=round(percent.value)))
+            app.render()
+
+        app.attempt(action)
+
+    percent.on_change_end = chosen
+
+    def confirm(e):
+        def action():
+            app.repo.save_budget(b.confirm(budget, found, proposal, today))
+            app.render()
+            app.notify(tr("Balances updated."))
+
+        app.attempt(action)
+
+    rows = [
+        heading(tr("When the salary arrives")),
+        pair(tr("Money in"), money(found.money_in)),
+        pair(tr("Keep for house and expenses"), money(found.money_out)),
+        pair(tr("Move to savings"), money(proposal.savings)),
+        pair(tr("Free to spend"), money(proposal.free)),
+    ]
+    if proposal.meal_card:
+        rows.append(pair(tr("Meal card"), money(proposal.meal_card)))
+    if proposal.flex:
+        rows.append(pair(tr("Flex benefits"), money(proposal.flex)))
+    if found.left < 0:
+        rows.append(status_line(ft.Icons.WARNING_AMBER, tr(
+            "The expenses are higher than the money in."), ft.Colors.ERROR))
+    rows += [
+        muted(tr("Share of what is left that goes to savings: {0}%.", budget.save_rate)),
+        percent,
+        status_line(ft.Icons.CHECK_CIRCLE_OUTLINE, tr("Already confirmed this month."))
+        if done else ft.FilledButton(tr("Confirm and update balances"), height=TOUCH,
+                                     on_click=confirm),
+        muted(tr("Only the balances in this app change. No money moves.")),
+    ]
+    return [card(*rows)]
+
+
+def _simulation(title_text: str, help_text: str, fields: list, run) -> ft.Card:
+    """``run`` returns the lines of the answer, or None when a figure is wrong."""
+    answer = ft.Column(tight=True, spacing=S,
+                       horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+
+    def calculate(e):
+        lines = run()
+        answer.controls = [ft.Text(line) for line in lines or ()]
+        for control in (*fields, answer):
+            try:
+                control.update()
+            except RuntimeError:  # not on a page
+                pass
+
+    return card(heading(title_text), muted(help_text), *fields,
+                secondary_button(tr("Calculate"), calculate, ft.Icons.CALCULATE_OUTLINED),
+                answer)
+
+
+def _sims(app, budget: b.Budget) -> list[ft.Control]:
+    home = housing(app)
+    spare = b.average_left(budget, home)
+    loan = app.repo.loan(app.house.id)
+    loan = loan if loan and loan.capital else None
+    today = date.today()
+
+    goal, saved = _field(tr("Goal, €")), _field(tr("Already saved, €"),
+                                               b.balance_of(budget, "savings"))
+    monthly = _field(tr("Saved each month, €"),
+                     max(b.propose_split(b.month_plan(budget, home, 0),
+                                         budget.save_rate).savings, ZERO))
+
+    def run_goal():
+        values = [_number(f) for f in (goal, saved, monthly)]
+        if any(v is None or v < 0 for v in values):
+            return None
+        months = b.months_to_goal(*values)
+        if months is None:
+            return [tr("With nothing saved each month the goal is not reached.")]
+        return [tr("You reach it in {0} months.", months)]
+
+    cards = [_simulation(tr("Time to reach a goal"), tr("For a trip, works or a car."),
+                         [goal, saved, monthly], run_goal)]
+
+    points = _field(tr("Euribor rise, points"), "1")
+
+    def run_euribor():
+        value = _number(points, parse_rate)
+        if value is None or not 0 <= value <= 20:
+            return None
+        more = b.euribor_up(loan.capital, loan.annual_rate, loan.months, value)
+        return [tr("The instalment rises {0} a month.", money(more)),
+                tr("Left a month, on average: {0}.", money(spare - more))]
+
+    rent = _field(tr("Rent for the room, € a month"))
+    tax = _field(tr("Tax on the rent, %"), None,
+                 tr("The rate you would pay. Empty shows the figure before tax."))
+    extra = _field(tr("Extra costs a month, €"))
+
+    def run_rent():
+        values = [_number(rent), _number(tax, parse_rate), _number(extra)]
+        if any(v is None or v < 0 for v in values) or values[1] > 100:
+            return None
+        gain = b.room_rent(*values)
+        return [tr("Extra money a month: {0}.", money(gain)),
+                tr("Left a month, on average: {0}.", money(spare + gain))]
+
+    amount = _field(tr("Money to use, €"))
+    rate = _field(tr("Gross yearly rate of your savings, %"))
+
+    def run_amortise():
+        value, percent = _number(amount), _number(rate, parse_rate)
+        if value is None or percent is None or not 0 <= percent <= 100:
+            return None
+        if not 0 < value <= loan.capital:
+            amount.error = tr("Use more than zero and at most the capital owed.")
+            return None
+        found = b.amortise_or_save(loan.capital, loan.annual_rate, loan.months,
+                                   loan.rate_type, value, percent, today)
+        best = (tr("Repaying early gives more.") if found.amortise > found.save
+                else tr("Saving gives more."))
+        return [tr("Repaying early saves {0} of interest.", money(found.amortise)),
+                tr("Saving it earns {0} after tax.", money(found.save)), best,
+                tr("Over {0} months, at today's rates. An estimate, not advice.",
+                   found.months)]
+
+    if loan:
+        cards += [
+            _simulation(tr("If the Euribor rises"), tr(
+                "The Euribor is the market rate that moves a variable loan."),
+                [points], run_euribor) if loan.rate_type == "variable" else
+            card(heading(tr("If the Euribor rises")), muted(tr(
+                "Your rate is fixed, so the instalment does not change."))),
+            _simulation(tr("Repay the loan or save"), tr(
+                "Compares paying part of the loan now with keeping the money saved."),
+                [amount, rate], run_amortise),
+        ]
+    else:
+        cards.append(card(heading(tr("Loan simulations")), muted(tr(
+            "Type your loan in Property to simulate the Euribor and early repayment."))))
+    cards.append(_simulation(tr("Rent a room"), tr("What a lodger would add to your month."),
+                             [rent, tax, extra], run_rent))
+    return cards
+
+
+def add_payment(app) -> None:
+    budget = app.repo.budget()
+    name = ft.TextField(label=tr("Payment, for example car insurance"), max_length=60,
+                        autofocus=True)
+    amount = _field(tr("Amount, €"))
+    when = _field(tr("Day of the month, 1 to 31"), 1)
+    month = _field(tr("Month, 1 to 12, for once a year"), None,
+                   tr("Leave empty for every month."))
+
+    def submit():
+        value = _number(amount)
+        number = _whole(when, 1, 31)
+        yearly = _whole(month, 1, 12) if (month.value or "").strip() else 0
+        text = (name.value or "").strip()
+        name.error = (tr("Enter a name.") if not text else
+                      tr("Never type account or card numbers.")
+                      if b.looks_like_number(text) else None)
+        if name.error or value is None or value < 0 or number is None or yearly is None:
+            return False
+        new = b.Due(text, value, number, yearly)
+        app.repo.save_budget(replace(budget, payments=(*budget.payments, new)))
+        return True
+
+    _dialog(app, tr("Add payment"), [name, amount, when, month], submit)
+
+
+def _dates(app, budget: b.Budget) -> list[ft.Control]:
+    soon = b.upcoming(budget.payments, date.today())
+    rows = [heading(tr("Next 60 days"))]
+    if not soon:
+        rows.append(muted(tr("Add your payments to be warned before they are due.")))
+    near = sum((u.amount for u in soon if u.soon), ZERO)
+    if near:
+        short = near > b.balance_of(budget, "main")
+        rows.append(status_line(
+            ft.Icons.WARNING_AMBER if short else ft.Icons.NOTIFICATIONS_ACTIVE_OUTLINED,
+            tr("Due in the next 7 days: {0}. The main account is short.", money(near))
+            if short else tr("Due in the next 7 days: {0}.", money(near)),
+            ft.Colors.ERROR if short else None))
+    for u in soon:
+        rows.append(status_line(
+            ft.Icons.SCHEDULE if u.soon else ft.Icons.EVENT_OUTLINED,
+            f"{day(u.on)} · {u.name} · {money(u.amount)}"))
+    mine = [heading(tr("My payments"))]
+    for due in budget.payments:
+        mine.append(ft.Row(controls=[
+            ft.Column(expand=True, tight=True, spacing=0, controls=[
+                ft.Text(due.name),
+                muted(tr("{0} on day {1} of month {2}", money(due.amount), due.day, due.month)
+                      if due.month else
+                      tr("{0} every month on day {1}", money(due.amount), due.day)),
+            ]),
+            _delete_button(app, budget, "payments", due),
+        ]))
+    mine.append(secondary_button(tr("Add payment"), lambda e: add_payment(app), ft.Icons.ADD))
+    return [card(*rows), card(*mine)]
+
+
+_BODIES = {"month": _month, "accounts": _accounts, "split": _split, "sims": _sims,
+           "dates": _dates}
+
+
+def budget_view(app) -> list[ft.Control]:
+    section = getattr(app, "budget_section", "month")
+
+    def choose(name: str):
+        def go(e):
+            app.budget_section = name
+            app.render()
+        return go
+
+    # Chips wrap, so five sections still fit a narrow phone.
+    tabs = ft.Row(wrap=True, spacing=S, run_spacing=S, controls=[
+        ft.Chip(label=ft.Text(tr(label)), selected=key == section, on_select=choose(key))
+        for key, label in SECTIONS.items()
+    ])
+    return [title(tr("Budget")), tabs, grid(_BODIES[section](app, app.repo.budget()))]
+
+
+def seed_budget(repo) -> None:
+    """Invented figures for the demo."""
+    today = date.today()
+    repo.save_budget(b.Budget(
+        salary=Decimal("1450.00"), holiday=Decimal("1450.00"),
+        christmas=Decimal("1450.00"), meal_day=Decimal("9.60"), flex=Decimal("80.00"),
+        food=Decimal("260.00"), flex_spending=Decimal("60.00"), other=Decimal("190.00"),
+        accounts=(b.Account("main", Decimal("900.00")),
+                  b.Account("savings", Decimal("2500.00"))),
+        certificates=(b.Certificate("aforro", "F", Decimal("3000.00"),
+                                    today.replace(year=today.year - 1, day=1),
+                                    Decimal("2.5")),),
+        payments=(b.Due("Internet", Decimal("35.00"), 8),
+                  b.Due("Car insurance", Decimal("240.00"), 15, today.month % 12 + 1)),
+    ))

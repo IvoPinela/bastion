@@ -1,0 +1,5 @@
+Rotate the 3D view left|Rodar a vista 3D para a esquerda|Girar la vista 3D a la izquierda|Tourner la vue 3D à gauche|3D-Ansicht nach links drehen
+Rotate the 3D view right|Rodar a vista 3D para a direita|Girar la vista 3D a la derecha|Tourner la vue 3D à droite|3D-Ansicht nach rechts drehen
+Reset the 3D view|Repor a vista 3D|Restablecer la vista 3D|Réinitialiser la vue 3D|3D-Ansicht zurücksetzen
+Drag the house to turn it. Tap a room to go in.|Arrasta a casa para a rodar. Toca numa divisão para entrar.|Arrastra la casa para girarla. Toca una habitación para entrar.|Faites glisser la maison pour la tourner. Touchez une pièce pour entrer.|Ziehe das Haus, um es zu drehen. Tippe auf einen Raum, um hineinzugehen.
+Drag the model to turn it. Tap a piece to choose it.|Arrasta o modelo para o rodar. Toca num móvel para o escolher.|Arrastra el modelo para girarlo. Toca un mueble para elegirlo.|Faites glisser le modèle pour le tourner. Touchez un meuble pour le choisir.|Ziehe das Modell, um es zu drehen. Tippe auf ein Möbelstück, um es zu wählen.

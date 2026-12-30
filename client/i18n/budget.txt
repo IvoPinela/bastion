@@ -1,0 +1,128 @@
+My month|O meu mês|Mi mes|Mon mois|Mein Monat
+Accounts|Contas|Cuentas|Comptes|Konten
+Salary|Salário|Sueldo|Salaire|Gehalt
+Simulate|Simular|Simular|Simuler|Simulieren
+Dates|Datas|Fechas|Dates|Termine
+Main account|Conta principal|Cuenta principal|Compte principal|Hauptkonto
+Savings account|Conta poupança|Cuenta de ahorro|Compte épargne|Sparkonto
+Meal card|Cartão de alimentação|Tarjeta de comida|Carte repas|Essenskarte
+Flex benefits|Benefícios flex|Beneficios flexibles|Avantages flexibles|Flex-Leistungen
+Savings certificates (Aforro)|Certificados de Aforro|Certificados de Aforro (ahorro)|Certificats d'épargne (Aforro)|Sparzertifikate (Aforro)
+Treasury certificates|Certificados do Tesouro|Certificados del Tesoro|Certificats du Trésor|Schatzzertifikate
+Enter a number from {0} to {1}.|Escreve um número de {0} a {1}.|Escribe un número de {0} a {1}.|Saisissez un nombre de {0} à {1}.|Zahl von {0} bis {1} eingeben.
+Days with meal allowance a month|Dias com subsídio de alimentação por mês|Días con dieta al mes|Jours avec indemnité repas par mois|Tage mit Essenszuschuss pro Monat
+Meal allowance paid on|Subsídio de alimentação pago em|La dieta se paga en|Indemnité repas versée sur|Essenszuschuss gezahlt auf
+Holiday subsidy month, 1 to 12|Mês do subsídio de férias, 1 a 12|Mes de la paga de verano, 1 a 12|Mois de la prime de vacances, 1 à 12|Monat des Urlaubsgelds, 1 bis 12
+Christmas subsidy month, 1 to 12|Mês do subsídio de Natal, 1 a 12|Mes de la paga de Navidad, 1 a 12|Mois de la prime de Noël, 1 à 12|Monat des Weihnachtsgelds, 1 bis 12
+Edit my figures|Editar os meus valores|Editar mis cifras|Modifier mes chiffres|Meine Zahlen bearbeiten
+Balances|Saldos|Saldos|Soldes|Kontostände
+Product|Produto|Producto|Produit|Produkt
+Amount, €|Montante, €|Importe, €|Montant, €|Betrag, €
+Gross yearly rate, %|Taxa anual bruta, %|Tipo anual bruto, %|Taux annuel brut, %|Bruttojahreszins, %
+Copy it from your statement or from IGCP.|Copia-a do teu extrato ou do IGCP.|Cópialo de tu extracto o del IGCP.|Copiez-le de votre relevé ou de l'IGCP.|Vom Auszug oder von IGCP übernehmen.
+Add certificate|Adicionar certificado|Añadir certificado|Ajouter un certificat|Zertifikat hinzufügen
+Saved each month, €|Poupado por mês, €|Ahorro mensual, €|Épargne par mois, €|Monatlich gespart, €
+Euribor rise, points|Subida da Euribor, pontos|Subida del Euríbor, puntos|Hausse de l'Euribor, points|Euribor-Anstieg, Punkte
+Rent for the room, € a month|Renda do quarto, € por mês|Alquiler de la habitación, € al mes|Loyer de la chambre, € par mois|Zimmermiete, € pro Monat
+Tax on the rent, %|Imposto sobre a renda, %|Impuesto sobre el alquiler, %|Impôt sur le loyer, %|Steuer auf die Miete, %
+The rate you would pay. Empty shows the figure before tax.|A taxa que pagarias. Vazio mostra o valor antes de impostos.|El tipo que pagarías. Vacío muestra la cifra antes de impuestos.|Le taux que vous paieriez. Vide : montant avant impôt.|Dein Steuersatz. Leer zeigt den Betrag vor Steuern.
+Extra costs a month, €|Custos extra por mês, €|Gastos extra al mes, €|Frais en plus par mois, €|Zusatzkosten pro Monat, €
+Money to use, €|Dinheiro a usar, €|Dinero a usar, €|Somme à utiliser, €|Einzusetzendes Geld, €
+Gross yearly rate of your savings, %|Taxa anual bruta da tua poupança, %|Tipo anual bruto de tu ahorro, %|Taux annuel brut de votre épargne, %|Bruttojahreszins deiner Ersparnisse, %
+Day of the month, 1 to 31|Dia do mês, 1 a 31|Día del mes, 1 a 31|Jour du mois, 1 à 31|Tag des Monats, 1 bis 31
+Month, 1 to 12, for once a year|Mês, 1 a 12, se for anual|Mes, 1 a 12, si es anual|Mois, 1 à 12, si annuel|Monat, 1 bis 12, bei jährlich
+Leave empty for every month.|Deixa vazio se for todos os meses.|Déjalo vacío si es cada mes.|Laissez vide pour chaque mois.|Leer lassen für jeden Monat.
+Net salary a month, €|Salário líquido por mês, €|Sueldo neto al mes, €|Salaire net par mois, €|Nettogehalt pro Monat, €
+What reaches your account.|O que cai na tua conta.|Lo que llega a tu cuenta.|Ce qui arrive sur votre compte.|Was auf dem Konto ankommt.
+Holiday subsidy, € net|Subsídio de férias, € líquidos|Paga de verano, € netos|Prime de vacances, € nets|Urlaubsgeld, € netto
+Leave at zero if it is already in the salary.|Deixa a zero se já vem no salário (duodécimos).|Déjalo en cero si ya va en el sueldo.|Laissez à zéro si déjà dans le salaire.|Null lassen, wenn schon im Gehalt.
+Christmas subsidy, € net|Subsídio de Natal, € líquidos|Paga de Navidad, € netos|Prime de Noël, € nets|Weihnachtsgeld, € netto
+Meal allowance per day, €|Subsídio de alimentação por dia, €|Dieta por día, €|Indemnité repas par jour, €|Essenszuschuss pro Tag, €
+Flex benefits a month, €|Benefícios flex por mês, €|Beneficios flexibles al mes, €|Avantages flexibles par mois, €|Flex-Leistungen pro Monat, €
+Money from work that only pays certain things.|Dinheiro do trabalho que só paga certas coisas.|Dinero del trabajo que solo paga ciertas cosas.|Argent du travail réservé à certaines dépenses.|Geld vom Arbeitgeber nur für bestimmte Dinge.
+Food a month, €|Alimentação por mês, €|Comida al mes, €|Nourriture par mois, €|Essen pro Monat, €
+Monthly spending that flex can pay, €|Despesa mensal que o flex paga, €|Gasto mensual que paga el flex, €|Dépense mensuelle payable par le flex, €|Monatsausgaben, die Flex bezahlt, €
+Other fixed expenses a month, €|Outras despesas fixas por mês, €|Otros gastos fijos al mes, €|Autres dépenses fixes par mois, €|Sonstige Fixkosten pro Monat, €
+Water, power, internet, transport. Not the house loan.|Água, luz, internet, transportes. Não o crédito da casa.|Agua, luz, internet, transporte. No la hipoteca.|Eau, électricité, internet, transport. Pas le crédit.|Wasser, Strom, Internet, Verkehr. Nicht der Kredit.
+Left this month|Sobra este mês|Queda este mes|Reste ce mois-ci|Übrig in diesem Monat
+Money in {0}, money out {1}.|Entra {0}, sai {1}.|Entra {0}, sale {1}.|Entrées {0}, sorties {1}.|Einnahmen {0}, Ausgaben {1}.
+On average, with the subsidies|Em média, com os subsídios|De media, con las pagas|En moyenne, avec les primes|Im Schnitt, mit Sonderzahlungen
+Pockets|Bolsos|Bolsillos|Enveloppes|Töpfe
+The house, a month|A casa, por mês|La casa, al mes|La maison, par mois|Das Haus, pro Monat
+From the loan and fixed costs of {0}. Edit them in Property.|Do crédito e despesas fixas de {0}. Edita-os em Imóvel.|Del préstamo y gastos fijos de {0}. Edítalos en Inmueble.|D'après le crédit et les charges de {0}. À modifier dans Bien.|Aus Kredit und Fixkosten von {0}. Unter Immobilie ändern.
+Loan instalment|Prestação do crédito|Cuota del préstamo|Mensualité du crédit|Kreditrate
+Insurance|Seguros|Seguros|Assurances|Versicherungen
+Other house costs|Outros custos da casa|Otros costes de la casa|Autres frais du logement|Sonstige Hauskosten
+Food paid with your money|Alimentação paga com o teu dinheiro|Comida pagada con tu dinero|Nourriture payée avec votre argent|Essen aus eigenem Geld
+Other expenses|Outras despesas|Otros gastos|Autres dépenses|Sonstige Ausgaben
+Series, for example F|Série, por exemplo F|Serie, por ejemplo F|Série, par exemple F|Serie, z. B. F
+Date of subscription, YYYY-MM-DD|Data de subscrição, AAAA-MM-DD|Fecha de suscripción, AAAA-MM-DD|Date de souscription, AAAA-MM-JJ|Zeichnungsdatum, JJJJ-MM-TT
+Never type account or card numbers.|Nunca escrevas números de conta ou de cartão.|Nunca escribas números de cuenta o tarjeta.|Ne saisissez jamais de numéros de compte ou de carte.|Nie Konto- oder Kartennummern eingeben.
+Update balances|Atualizar saldos|Actualizar saldos|Mettre à jour les soldes|Stände aktualisieren
+Certificates|Certificados|Certificados|Certificats|Zertifikate
+Estimate at the rate you typed. The real rate can change, so check it with IGCP.|Estimativa à taxa que escreveste. A taxa real pode mudar: confirma no IGCP.|Estimación con el tipo que escribiste. El real puede cambiar: confírmalo en el IGCP.|Estimation au taux saisi. Le taux réel peut changer : vérifiez auprès de l'IGCP.|Schätzung mit deinem Zins. Er kann sich ändern: bei IGCP prüfen.
+Open IGCP|Abrir o IGCP|Abrir el IGCP|Ouvrir l'IGCP|IGCP öffnen
+Emergency fund|Fundo de emergência|Fondo de emergencia|Fonds d'urgence|Notgroschen
+How many months you could pay the house, food and fixed expenses with no salary. Aim for 3 to 6.|Quantos meses pagavas a casa, comida e despesas fixas sem salário. O ideal é 3 a 6.|Cuántos meses pagarías casa, comida y gastos fijos sin sueldo. Ideal: 3 a 6.|Combien de mois vous paieriez logement, repas et charges sans salaire. Visez 3 à 6.|So viele Monate reichen Wohnen, Essen und Fixkosten ohne Gehalt. Ziel: 3 bis 6.
+Money you can use|Dinheiro que podes usar|Dinero disponible|Argent disponible|Verfügbares Geld
+Meal, flex and recently bought certificates do not count.|Alimentação, flex e certificados recentes não contam.|Comida, flex y certificados recientes no cuentan.|Repas, flex et certificats récents ne comptent pas.|Essen, Flex und neue Zertifikate zählen nicht.
+When the salary arrives|Quando recebes o salário|Cuando llega el sueldo|À réception du salaire|Wenn das Gehalt kommt
+Money in|Entra|Entra|Entrées|Einnahmen
+Keep for house and expenses|Guardar para casa e despesas|Guardar para casa y gastos|Garder pour logement et dépenses|Für Haus und Ausgaben behalten
+Move to savings|Passar para poupança|Pasar al ahorro|Mettre en épargne|Ins Sparen legen
+Free to spend|Livre para gastar|Libre para gastar|Libre à dépenser|Frei verfügbar
+Share of what is left that goes to savings: {0}%.|Parte do que sobra que vai para poupança: {0}%.|Parte de lo que queda que va al ahorro: {0}%.|Part du reste mise en épargne : {0} %.|Anteil vom Rest ins Sparen: {0}%.
+Only the balances in this app change. No money moves.|Só mudam os saldos nesta app. Nenhum dinheiro é movido.|Solo cambian los saldos en la app. No se mueve dinero.|Seuls les soldes de l'application changent. Aucun argent ne bouge.|Nur die Stände in der App ändern sich. Kein Geld wird bewegt.
+Calculate|Calcular|Calcular|Calculer|Berechnen
+Goal, €|Objetivo, €|Objetivo, €|Objectif, €|Ziel, €
+Already saved, €|Já poupado, €|Ya ahorrado, €|Déjà épargné, €|Bereits gespart, €
+You reach it in {0} months.|Chegas lá em {0} meses.|Lo alcanzas en {0} meses.|Atteint en {0} mois.|Erreicht in {0} Monaten.
+Time to reach a goal|Tempo para juntar um valor|Tiempo para reunir una cantidad|Temps pour atteindre un objectif|Zeit bis zum Sparziel
+For a trip, works or a car.|Para uma viagem, uma obra ou um carro.|Para un viaje, una obra o un coche.|Pour un voyage, des travaux ou une voiture.|Für Reise, Umbau oder Auto.
+The instalment rises {0} a month.|A prestação sobe {0} por mês.|La cuota sube {0} al mes.|La mensualité monte de {0} par mois.|Die Rate steigt um {0} im Monat.
+Left a month, on average: {0}.|Sobra por mês, em média: {0}.|Queda al mes, de media: {0}.|Reste par mois, en moyenne : {0}.|Monatlich übrig, im Schnitt: {0}.
+Extra money a month: {0}.|Dinheiro extra por mês: {0}.|Dinero extra al mes: {0}.|Argent en plus par mois : {0}.|Zusätzlich pro Monat: {0}.
+Use more than zero and at most the capital owed.|Usa mais que zero e no máximo o capital em dívida.|Usa más de cero y como máximo el capital pendiente.|Plus que zéro et au plus le capital restant dû.|Mehr als null und höchstens die Restschuld.
+Repaying early gives more.|Amortizar compensa mais.|Amortizar compensa más.|Rembourser rapporte plus.|Tilgen bringt mehr.
+Saving gives more.|Poupar compensa mais.|Ahorrar compensa más.|Épargner rapporte plus.|Sparen bringt mehr.
+Repaying early saves {0} of interest.|Amortizar poupa {0} em juros.|Amortizar ahorra {0} de intereses.|Rembourser économise {0} d'intérêts.|Tilgen spart {0} Zinsen.
+Saving it earns {0} after tax.|Poupar rende {0} depois de impostos.|Ahorrarlo rinde {0} tras impuestos.|L'épargner rapporte {0} après impôt.|Sparen bringt {0} nach Steuern.
+Over {0} months, at today's rates. An estimate, not advice.|Ao longo de {0} meses, às taxas de hoje. É uma estimativa, não um conselho.|En {0} meses, a los tipos de hoy. Estimación, no consejo.|Sur {0} mois, aux taux actuels. Estimation, pas un conseil.|Über {0} Monate zu heutigen Zinsen. Schätzung, keine Beratung.
+Rent a room|Arrendar um quarto|Alquilar una habitación|Louer une chambre|Ein Zimmer vermieten
+What a lodger would add to your month.|O que um inquilino de quarto acrescentava ao teu mês.|Lo que añadiría un inquilino a tu mes.|Ce qu'un colocataire ajouterait à votre mois.|Was ein Untermieter monatlich bringt.
+Payment, for example car insurance|Pagamento, por exemplo seguro do carro|Pago, por ejemplo seguro del coche|Paiement, par exemple assurance auto|Zahlung, z. B. Autoversicherung
+Next 60 days|Próximos 60 dias|Próximos 60 días|60 prochains jours|Nächste 60 Tage
+My payments|Os meus pagamentos|Mis pagos|Mes paiements|Meine Zahlungen
+Budget|Orçamento|Presupuesto|Budget|Budget
+Subsidy this month|Subsídio neste mês|Paga extra este mes|Prime ce mois-ci|Sonderzahlung diesen Monat
+Meal allowance|Subsídio de alimentação|Dieta de comida|Indemnité repas|Essenszuschuss
+Pays only food. Unused: {0}.|Só paga alimentação. Por usar: {0}.|Solo paga comida. Sin usar: {0}.|Seulement la nourriture. Non utilisé : {0}.|Nur für Essen. Ungenutzt: {0}.
+Pays only what flex allows. Unused: {0}.|Só paga o que o flex permite. Por usar: {0}.|Solo paga lo que permite el flex. Sin usar: {0}.|Seulement les dépenses permises. Non utilisé : {0}.|Nur erlaubte Ausgaben. Ungenutzt: {0}.
+Type only the balances. Never type account or card numbers.|Escreve só os saldos. Nunca escrevas números de conta ou de cartão.|Escribe solo los saldos. Nunca números de cuenta o tarjeta.|Saisissez seulement les soldes, jamais de numéros.|Nur Stände eingeben, nie Konto- oder Kartennummern.
+Invested|Aplicado|Invertido|Placé|Angelegt
+Interest a year after 28% tax, about|Juros por ano depois de 28% de IRS, cerca de|Intereses al año tras 28% de impuesto, aprox.|Intérêts par an après 28 % d'impôt, environ|Zinsen pro Jahr nach 28% Steuer, etwa
+Add each certificate with its series, amount, date and rate.|Adiciona cada certificado com série, montante, data e taxa.|Añade cada certificado con serie, importe, fecha y tipo.|Ajoutez chaque certificat : série, montant, date, taux.|Jedes Zertifikat mit Serie, Betrag, Datum und Zins eintragen.
+{0} months|{0} meses|{0} meses|{0} mois|{0} Monate
+Balances updated.|Saldos atualizados.|Saldos actualizados.|Soldes mis à jour.|Stände aktualisiert.
+The expenses are higher than the money in.|As despesas são maiores que o que entra.|Los gastos superan los ingresos.|Les dépenses dépassent les entrées.|Die Ausgaben übersteigen die Einnahmen.
+Already confirmed this month.|Já confirmado este mês.|Ya confirmado este mes.|Déjà confirmé ce mois-ci.|Diesen Monat bereits bestätigt.
+Confirm and update balances|Confirmar e atualizar saldos|Confirmar y actualizar saldos|Confirmer et mettre à jour|Bestätigen und Stände aktualisieren
+With nothing saved each month the goal is not reached.|Sem poupar nada por mês não chegas lá.|Sin ahorrar cada mes no se alcanza.|Sans épargne mensuelle, l'objectif n'est pas atteint.|Ohne monatliches Sparen wird das Ziel nicht erreicht.
+Repay the loan or save|Amortizar ou poupar|Amortizar o ahorrar|Rembourser ou épargner|Tilgen oder sparen
+Compares paying part of the loan now with keeping the money saved.|Compara pagar parte do crédito agora com manter o dinheiro poupado.|Compara amortizar ahora con mantener el ahorro.|Compare rembourser maintenant et garder l'épargne.|Vergleicht Sondertilgung mit Weitersparen.
+Add your payments to be warned before they are due.|Adiciona os teus pagamentos para seres avisado antes.|Añade tus pagos para recibir aviso antes.|Ajoutez vos paiements pour être averti avant.|Zahlungen eintragen, um vorher gewarnt zu werden.
+Type your net salary, meal allowance and expenses to see what is left.|Escreve o salário líquido, subsídio de alimentação e despesas para veres o que sobra.|Escribe sueldo neto, dieta y gastos para ver lo que queda.|Saisissez salaire net, repas et dépenses pour voir le reste.|Nettogehalt, Essenszuschuss und Ausgaben eingeben, um den Rest zu sehen.
+Use the form YYYY-MM-DD.|Usa o formato AAAA-MM-DD.|Usa el formato AAAA-MM-DD.|Format AAAA-MM-JJ.|Format JJJJ-MM-TT verwenden.
+Type your salary in My month first.|Escreve primeiro o salário em O meu mês.|Escribe antes el sueldo en Mi mes.|Saisissez d'abord le salaire dans Mon mois.|Zuerst das Gehalt unter Mein Monat eingeben.
+If the Euribor rises|Se a Euribor subir|Si sube el Euríbor|Si l'Euribor monte|Wenn der Euribor steigt
+The Euribor is the market rate that moves a variable loan.|A Euribor é a taxa de mercado que mexe no crédito variável.|El Euríbor es el tipo de mercado que mueve el préstamo variable.|L'Euribor est le taux de marché des prêts variables.|Der Euribor ist der Marktzins variabler Kredite.
+Loan simulations|Simulações do crédito|Simulaciones del préstamo|Simulations du crédit|Kreditsimulationen
+Type your loan in Property to simulate the Euribor and early repayment.|Escreve o crédito em Imóvel para simular a Euribor e amortizações.|Escribe el préstamo en Inmueble para simular el Euríbor y amortizaciones.|Saisissez le crédit dans Bien pour les simulations.|Kredit unter Immobilie eintragen, um zu simulieren.
+Due in the next 7 days: {0}. The main account is short.|A pagar nos próximos 7 dias: {0}. A conta principal não chega.|A pagar en 7 días: {0}. La cuenta principal no llega.|Dû sous 7 jours : {0}. Le compte principal ne suffit pas.|In 7 Tagen fällig: {0}. Das Hauptkonto reicht nicht.
+Due in the next 7 days: {0}.|A pagar nos próximos 7 dias: {0}.|A pagar en 7 días: {0}.|Dû sous 7 jours : {0}.|In 7 Tagen fällig: {0}.
+Your rate is fixed, so the instalment does not change.|A tua taxa é fixa, por isso a prestação não muda.|Tu tipo es fijo, la cuota no cambia.|Taux fixe : la mensualité ne change pas.|Fester Zins: die Rate ändert sich nicht.
+{0} at {1}% since {2}, about {3} a year|{0} a {1}% desde {2}, cerca de {3} por ano|{0} al {1}% desde {2}, unos {3} al año|{0} à {1} % depuis le {2}, environ {3} par an|{0} zu {1}% seit {2}, etwa {3} pro Jahr
+{0} on day {1} of month {2}|{0} no dia {1} do mês {2}|{0} el día {1} del mes {2}|{0} le {1} du mois {2}|{0} am {1}. im Monat {2}
+{0} every month on day {1}|{0} todos os meses no dia {1}|{0} cada mes el día {1}|{0} chaque mois le {1}|{0} jeden Monat am {1}.
+With the salary|Com o salário|Con el sueldo|Avec le salaire|Mit dem Gehalt
+Check the figures. Never type account or card numbers.|Confirma os valores. Nunca escrevas números de conta ou de cartão.|Revisa las cifras. Nunca escribas números de cuenta o tarjeta.|Vérifiez les chiffres. Jamais de numéros de compte ou de carte.|Werte prüfen. Nie Konto- oder Kartennummern eingeben.

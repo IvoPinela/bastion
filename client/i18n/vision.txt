@@ -1,0 +1,9 @@
+The local AI did not answer. Check that Ollama is running.|A IA local não respondeu. Confirma que o Ollama está a correr.|La IA local no respondió. Comprueba que Ollama está en marcha.|L'IA locale n'a pas répondu. Vérifiez qu'Ollama est lancé.|Die lokale KI hat nicht geantwortet. Prüfe, ob Ollama läuft.
+The AI found nothing new.|A IA não encontrou nada de novo.|La IA no encontró nada nuevo.|L'IA n'a rien trouvé de nouveau.|Die KI hat nichts Neues gefunden.
+Untick what is wrong. Positions are approximate: adjust them after.|Desmarca o que estiver errado. As posições são aproximadas: ajusta depois.|Desmarca lo que esté mal. Las posiciones son aproximadas: ajústalas después.|Décochez ce qui est faux. Les positions sont approximatives : ajustez ensuite.|Falsches abwählen. Positionen sind ungefähr: danach anpassen.
+Add ticked|Adicionar marcados|Añadir marcados|Ajouter la sélection|Ausgewählte hinzufügen
+The local AI is looking. This can take a few minutes.|A IA local está a analisar. Pode demorar uns minutos.|La IA local está analizando. Puede tardar unos minutos.|L'IA locale analyse. Cela peut prendre quelques minutes.|Die lokale KI prüft. Das kann ein paar Minuten dauern.
+Furniture seen in the photos|Móveis vistos nas fotos|Muebles vistos en las fotos|Meubles vus sur les photos|Auf den Fotos erkannte Möbel
+Suggest furniture from the photos|Sugerir móveis pelas fotos|Sugerir muebles desde las fotos|Proposer des meubles d'après les photos|Möbel aus Fotos vorschlagen
+Rooms seen on the plan|Divisões vistas na planta|Habitaciones vistas en el plano|Pièces vues sur le plan|Im Grundriss erkannte Räume
+Find the rooms on the plan|Encontrar as divisões na planta|Encontrar las habitaciones en el plano|Trouver les pièces sur le plan|Räume im Grundriss finden

@@ -1,0 +1,40 @@
+Similar houses|Casas semelhantes|Casas similares|Maisons similaires|Ähnliche Häuser
+For sale|À venda|En venta|À vendre|Zum Verkauf
+For rent|Para arrendar|En alquiler|À louer|Zur Miete
+Saved|Guardadas|Guardadas|Enregistrées|Gespeichert
+Automatic search needs an Idealista key in the .env file of the computer. Until then, use the search links below.|A pesquisa automática precisa de uma chave da Idealista no ficheiro .env do computador. Até lá, usa as ligações abaixo.|La búsqueda automática necesita una clave de Idealista en el archivo .env del ordenador. Mientras tanto, usa los enlaces de abajo.|La recherche automatique exige une clé Idealista dans le fichier .env de l'ordinateur. En attendant, utilisez les liens ci-dessous.|Die automatische Suche braucht einen Idealista-Schlüssel in der .env-Datei des Computers. Bis dahin nutze die Links unten.
+Add the postal code of the house to search around it.|Junta o código postal da casa para procurar à volta dela.|Añade el código postal de la casa para buscar alrededor.|Ajoutez le code postal de la maison pour chercher autour.|Ergänze die Postleitzahl des Hauses, um in der Nähe zu suchen.
+This month's Idealista searches are used up. Use the search links below.|As pesquisas na Idealista deste mês esgotaram-se. Usa as ligações abaixo.|Las búsquedas en Idealista de este mes se han agotado. Usa los enlaces de abajo.|Les recherches Idealista de ce mois sont épuisées. Utilisez les liens ci-dessous.|Die Idealista-Suchen dieses Monats sind aufgebraucht. Nutze die Links unten.
+The monthly Idealista requests are used up.|Os pedidos mensais à Idealista esgotaram-se.|Se agotaron las consultas mensuales a Idealista.|Les requêtes Idealista du mois sont épuisées.|Die monatlichen Idealista-Anfragen sind aufgebraucht.
+Idealista did not answer. Check the key in .env.|A Idealista não respondeu. Confirma a chave no .env.|Idealista no respondió. Comprueba la clave en .env.|Idealista n'a pas répondu. Vérifiez la clé dans .env.|Idealista hat nicht geantwortet. Prüfe den Schlüssel in .env.
+{0} a month|{0} por mês|{0} al mes|{0} par mois|{0} pro Monat
+{0} per m²|{0} por m²|{0} por m²|{0} par m²|{0} pro m²
+Open listing|Abrir anúncio|Abrir anuncio|Ouvrir l'annonce|Anzeige öffnen
+Keep|Guardar anúncio|Conservar|Conserver|Merken
+Idealista asking prices, {0} listings, {1}|Preços pedidos na Idealista, {0} anúncios, {1}|Precios pedidos en Idealista, {0} anuncios, {1}|Prix demandés sur Idealista, {0} annonces, {1}|Angebotspreise bei Idealista, {0} Anzeigen, {1}
+Search on the portals|Procurar nos portais|Buscar en los portales|Chercher sur les portails|Auf den Portalen suchen
+Add the postal code or city of the house first.|Junta primeiro o código postal ou a cidade da casa.|Añade primero el código postal o la ciudad.|Ajoutez d'abord le code postal ou la ville.|Ergänze zuerst Postleitzahl oder Ort.
+These open a search already filled in. Keep a listing you like in Saved.|Abrem uma pesquisa já preenchida. Guarda em Guardadas o anúncio de que gostares.|Abren una búsqueda ya rellenada. Conserva en Guardadas lo que te guste.|Ils ouvrent une recherche déjà remplie. Gardez une annonce dans Enregistrées.|Sie öffnen eine fertige Suche. Merke dir Anzeigen unter Gespeichert.
+Searching for similar homes…|A procurar casas semelhantes…|Buscando casas similares…|Recherche de logements similaires…|Ähnliche Wohnungen werden gesucht…
+Price from|Preço desde|Precio desde|Prix minimum|Preis ab
+Price to|Preço até|Precio hasta|Prix maximum|Preis bis
+Around your home|À volta da tua casa|Alrededor de tu casa|Autour de chez vous|Rund um dein Zuhause
+Invented examples for the demo, not real listings.|Exemplos inventados para a demo, não são anúncios reais.|Ejemplos inventados para la demo, no son anuncios reales.|Exemples inventés pour la démo, pas de vraies annonces.|Erfundene Beispiele für die Demo, keine echten Anzeigen.
+From Idealista, within 2 km, similar area. Updated {0}. Searches used this month: {1} of {2}.|Da Idealista, num raio de 2 km, área parecida. Atualizado {0}. Pesquisas usadas este mês: {1} de {2}.|De Idealista, en 2 km, superficie parecida. Actualizado {0}. Búsquedas usadas este mes: {1} de {2}.|D'Idealista, à 2 km, surface proche. Mis à jour {0}. Recherches utilisées ce mois : {1} sur {2}.|Von Idealista, im Umkreis von 2 km, ähnliche Fläche. Stand {0}. Suchen diesen Monat: {1} von {2}.
+Listings shown|Anúncios mostrados|Anuncios mostrados|Annonces affichées|Angezeigte Anzeigen
+Middle price|Preço do meio (mediana)|Precio mediano|Prix médian|Mittlerer Preis
+Middle price per m²|Preço do meio por m²|Precio mediano por m²|Prix médian au m²|Mittlerer Preis pro m²
+Only T{0}, like yours|Só T{0}, como a tua|Solo {0} dormitorios, como la tuya|Seulement {0} chambres, comme chez vous|Nur {0} Zimmer, wie bei dir
+Filter|Filtrar|Filtrar|Filtrer|Filtern
+Asking prices are usually above what homes sell for.|Os preços pedidos costumam ficar acima do preço a que as casas se vendem.|Los precios pedidos suelen superar los de venta.|Les prix demandés dépassent souvent les prix de vente.|Angebotspreise liegen meist über den Verkaufspreisen.
+Use this price per m² in the estimate|Usar este preço por m² na estimativa|Usar este precio por m² en la estimación|Utiliser ce prix au m² dans l'estimation|Diesen m²-Preis für die Schätzung nutzen
+Search again|Procurar outra vez|Buscar de nuevo|Relancer la recherche|Erneut suchen
+No listing matches. Change the filters.|Nenhum anúncio corresponde. Muda os filtros.|Ningún anuncio coincide. Cambia los filtros.|Aucune annonce ne correspond. Modifiez les filtres.|Keine Anzeige passt. Ändere die Filter.
+Link of the listing|Ligação do anúncio|Enlace del anuncio|Lien de l'annonce|Link der Anzeige
+Short name|Nome curto|Nombre corto|Nom court|Kurzname
+Price, €|Preço, €|Precio, €|Prix, €|Preis, €
+Postal code, to show it on the map|Código postal, para aparecer no mapa|Código postal, para verlo en el mapa|Code postal, pour l'afficher sur la carte|Postleitzahl, für die Karte
+Start with https://|Começa por https://|Empieza por https://|Commencez par https://|Beginne mit https://
+Keep a listing by its link|Guardar um anúncio pela ligação|Guardar un anuncio por su enlace|Garder une annonce par son lien|Anzeige per Link merken
+Nothing kept yet. Keep a listing to compare it.|Ainda não guardaste nada. Guarda um anúncio para comparar.|Aún no hay nada guardado. Guarda un anuncio para comparar.|Rien d'enregistré. Gardez une annonce pour comparer.|Noch nichts gemerkt. Merke eine Anzeige zum Vergleichen.
+Red is your home. Touch a price to open its listing.|A vermelho é a tua casa. Toca num preço para abrir o anúncio.|En rojo está tu casa. Toca un precio para abrir el anuncio.|En rouge, chez vous. Touchez un prix pour ouvrir l'annonce.|Rot ist dein Zuhause. Tippe auf einen Preis, um die Anzeige zu öffnen.

@@ -1,0 +1,77 @@
+5. Come back here and reload to see the devices and alerts.|5. Volta aqui e recarrega para veres os aparelhos e alertas.|5. Vuelve aquí y recarga para ver los dispositivos y alertas.|5. Revenez ici et rechargez pour voir les appareils et alertes.|5. Komm hierher zurück und lade neu, um Geräte und Warnungen zu sehen.
+Add the area and a price per m², or your own estimate.|Junta a área e um preço por m², ou a tua estimativa.|Añade la superficie y un precio por m², o tu propia estimación.|Ajoutez la surface et un prix au m², ou votre estimation.|Ergänze Fläche und Preis pro m² oder deine eigene Schätzung.
+Add work|Adicionar obra|Añadir obra|Ajouter des travaux|Arbeit hinzufügen
+Adjustment for this home, % (can be negative)|Ajuste para esta casa, % (pode ser negativo)|Ajuste para esta vivienda, % (puede ser negativo)|Ajustement pour ce logement, % (peut être négatif)|Anpassung für dieses Zuhause, % (auch negativ)
+Adjustment, %|Ajuste, %|Ajuste, %|Ajustement, %|Anpassung, %
+An apartment and a house sell at different prices per m², and land counts apart. Use the figure for your kind of home and area.|Um apartamento e uma moradia vendem-se a preços por m² diferentes, e o terreno conta à parte. Usa o valor do teu tipo de casa e zona.|Un piso y una casa se venden a precios por m² distintos, y el terreno cuenta aparte. Usa la cifra de tu tipo de vivienda y zona.|Un appartement et une maison se vendent à des prix au m² différents, et le terrain compte à part. Prenez le chiffre de votre type de logement et de votre zone.|Wohnung und Haus erzielen unterschiedliche Quadratmeterpreise, Grundstück zählt extra. Nimm den Wert für deine Art und Lage.
+Area, m²|Área, m²|Superficie, m²|Surface, m²|Fläche, m²
+Building|Construção|Construcción|Bâti|Gebäude
+Capital repaid|Capital amortizado|Capital amortizado|Capital remboursé|Getilgtes Kapital
+Condominium work|Obra do condomínio|Obra de la comunidad|Travaux de copropriété|Arbeit der Eigentümergemeinschaft
+Condominium works|Obras do condomínio|Obras de la comunidad|Travaux de copropriété|Arbeiten der Eigentümergemeinschaft
+Download Excel|Descarregar Excel|Descargar Excel|Télécharger Excel|Excel herunterladen
+Download PDF|Descarregar PDF|Descargar PDF|Télécharger le PDF|PDF herunterladen
+Edit factors|Editar fatores|Editar factores|Modifier les facteurs|Faktoren bearbeiten
+Estimate with land|Estimativa com terreno|Estimación con terreno|Estimation avec terrain|Schätzung mit Grundstück
+Estimates, not tax or investment advice.|Estimativas, não é aconselhamento fiscal ou de investimento.|Estimaciones, no es asesoramiento fiscal ni de inversión.|Estimations, pas un conseil fiscal ou d'investissement.|Schätzungen, keine Steuer- oder Anlageberatung.
+Excel keeps the formulas, so you can change the figures and recalculate.|O Excel leva as fórmulas, por isso podes mudar os valores e recalcular.|El Excel conserva las fórmulas: puedes cambiar las cifras y recalcular.|Excel garde les formules : changez les chiffres et recalculez.|Excel behält die Formeln: Zahlen ändern und neu berechnen.
+Export|Exportar|Exportar|Exporter|Exportieren
+File created.|Ficheiro criado.|Archivo creado.|Fichier créé.|Datei erstellt.
+Growth|Crescimento|Crecimiento|Croissance|Wachstum
+House with its own land|Moradia com terreno|Casa con terreno|Maison avec terrain|Haus mit Grundstück
+How to scan from your computer|Como fazer o scan no teu computador|Cómo escanear desde tu ordenador|Comment analyser depuis votre ordinateur|So scannst du vom Computer aus
+Cautious scenario: prices grow {0}% a year. An assumption, not a forecast.|Cenário prudente: os preços sobem {0}% ao ano. É uma hipótese, não uma previsão.|Escenario prudente: los precios suben un {0}% al año. Es un supuesto, no una previsión.|Scénario prudent : les prix montent de {0} % par an. Une hypothèse, pas une prévision.|Vorsichtiges Szenario: Preise steigen {0}% pro Jahr. Eine Annahme, keine Prognose.
+In 1 year|Daqui a 1 ano|Dentro de 1 año|Dans 1 an|In 1 Jahr
+In {0} years|Daqui a {0} anos|Dentro de {0} años|Dans {0} ans|In {0} Jahren
+Interest|Juros|Intereses|Intérêts|Zinsen
+Item|Item|Concepto|Élément|Posten
+Land price per m²|Preço do terreno por m²|Precio del terreno por m²|Prix du terrain au m²|Grundstückspreis pro m²
+Land price per m², €|Preço do terreno por m², €|Precio del terreno por m², €|Prix du terrain au m², €|Grundstückspreis pro m², €
+Land, m²|Terreno, m²|Terreno, m²|Terrain, m²|Grundstück, m²
+Median price per m²|Preço mediano por m²|Precio mediano por m²|Prix médian au m²|Medianpreis pro m²
+Median price per m² of the area, €|Preço mediano por m² da zona, €|Precio mediano por m² de la zona, €|Prix médian au m² de la zone, €|Medianpreis pro m² der Gegend, €
+Month|Mês|Mes|Mois|Monat
+Only scan your own network. The scanner looks for devices and open ports; it never tries passwords or attacks.|Faz scan só à tua rede. O scanner procura aparelhos e portas abertas; nunca tenta palavras-passe nem ataques.|Escanea solo tu red. El escáner busca dispositivos y puertos abiertos; nunca prueba contraseñas ni ataca.|N'analysez que votre réseau. Le scanner cherche appareils et ports ouverts ; il ne teste jamais de mots de passe ni n'attaque.|Scanne nur dein eigenes Netz. Der Scanner sucht Geräte und offene Ports; er probiert nie Passwörter und greift nicht an.
+Open INE (official statistics)|Abrir o INE (estatísticas oficiais)|Abrir el INE (estadísticas oficiales)|Ouvrir l'INE (statistiques officielles)|INE öffnen (amtliche Statistik)
+Outlook|Previsão|Previsión|Prévision|Ausblick
+Owed to the bank|Em dívida ao banco|Debido al banco|Dû à la banque|Restschuld bei der Bank
+Price factors|Fatores do preço|Factores del precio|Facteurs du prix|Preisfaktoren
+Price per m²|Preço por m²|Precio por m²|Prix au m²|Preis pro m²
+Purchase costs|Custos de compra|Gastos de compra|Frais d'achat|Kaufnebenkosten
+Roof, facade, lift: add each work and your share of the cost.|Telhado, fachada, elevador: junta cada obra e a tua parte do custo.|Tejado, fachada, ascensor: añade cada obra y tu parte del coste.|Toit, façade, ascenseur : ajoutez chaque chantier et votre quote-part.|Dach, Fassade, Aufzug: jede Arbeit mit deinem Kostenanteil eintragen.
+State|Estado|Estado|État|Status
+Still to pay, your part|Ainda por pagar, a tua parte|Pendiente de pagar, tu parte|Reste à payer, votre part|Noch zu zahlen, dein Anteil
+Total cost|Custo total|Coste total|Coût total|Gesamtkosten
+Total cost of the building work, €|Custo total da obra do prédio, €|Coste total de la obra del edificio, €|Coût total des travaux de l'immeuble, €|Gesamtkosten der Arbeit am Gebäude, €
+Type not set|Tipo por definir|Tipo sin definir|Type non défini|Art nicht festgelegt
+Type of home|Tipo de casa|Tipo de vivienda|Type de logement|Art der Immobilie
+Use -90 to 200.|Usa de -90 a 200.|Usa de -90 a 200.|De -90 à 200.|-90 bis 200 verwenden.
+Value|Valor|Valor|Valeur|Wert
+What is yours over time|O que é teu ao longo do tempo|Lo que es tuyo con el tiempo|Ce qui est à vous au fil du temps|Was dir mit der Zeit gehört
+What the words mean|O que querem dizer as palavras|Qué significan las palabras|Ce que veulent dire les mots|Was die Begriffe bedeuten
+Where it comes from, and the quarter|De onde vem e de que trimestre|De dónde sale y de qué trimestre|Sa source et le trimestre|Quelle und Quartal
+Work|Obra|Obra|Travaux|Arbeit
+Work, for example roof or facade|Obra, por exemplo telhado ou fachada|Obra, por ejemplo tejado o fachada|Travaux, par exemple toit ou façade|Arbeit, z. B. Dach oder Fassade
+Works|Obras|Obras|Travaux|Umbauten
+Year|Ano|Año|Année|Jahr
+Yearly growth, %|Crescimento anual, %|Crecimiento anual, %|Croissance annuelle, %|Jährliches Wachstum, %
+Your part|A tua parte|Tu parte|Votre part|Dein Anteil
+Your share (permilage ÷ 10), %|A tua quota (permilagem ÷ 10), %|Tu cuota (coeficiente), %|Votre quote-part, %|Dein Anteil (Promille ÷ 10), %
+Your share, %|A tua quota, %|Tu cuota, %|Votre quote-part, %|Dein Anteil, %
+Yours|Teu|Tuyo|À vous|Deins
+Device|Aparelho|Dispositivo|Appareil|Gerät
+Anything connected to your network: phone, camera, TV, printer.|Tudo o que está ligado à tua rede: telemóvel, câmara, TV, impressora.|Todo lo conectado a tu red: móvil, cámara, TV, impresora.|Tout ce qui est relié au réseau : téléphone, caméra, TV, imprimante.|Alles im Netzwerk: Handy, Kamera, TV, Drucker.
+Port|Porta|Puerto|Port|Port
+A numbered door on a device where a service waits for connections.|Uma porta numerada num aparelho onde um serviço espera ligações.|Una puerta numerada donde un servicio espera conexiones.|Une porte numérotée où un service attend des connexions.|Eine nummerierte Tür, an der ein Dienst auf Verbindungen wartet.
+Open port|Porta aberta|Puerto abierto|Port ouvert|Offener Port
+The door answers. Normal for some services, risky for others.|A porta responde. É normal em alguns serviços e arriscado noutros.|La puerta responde. Normal en algunos servicios, arriesgado en otros.|La porte répond. Normal pour certains services, risqué pour d'autres.|Die Tür antwortet. Bei manchen Diensten normal, bei anderen riskant.
+Telnet (23)|Telnet (23)|Telnet (23)|Telnet (23)|Telnet (23)
+Old remote control without encryption. Turn it off.|Controlo remoto antigo sem cifra. Desliga-o.|Control remoto antiguo sin cifrado. Desactívalo.|Ancien accès à distance sans chiffrement. Désactivez-le.|Alte Fernsteuerung ohne Verschlüsselung. Abschalten.
+Web page (80, 443)|Página web (80, 443)|Página web (80, 443)|Page web (80, 443)|Webseite (80, 443)
+Settings page of a device. 80 is not encrypted, 443 is.|Página de definições de um aparelho. A 80 não é cifrada, a 443 é.|Página de ajustes de un aparato. El 80 no cifra, el 443 sí.|Page de réglages d'un appareil. Le 80 n'est pas chiffré, le 443 l'est.|Einstellungsseite eines Geräts. 80 unverschlüsselt, 443 verschlüsselt.
+Alert|Alerta|Alerta|Alerte|Warnung
+Something changed or looks risky. It tells you what to do.|Algo mudou ou parece arriscado. Diz-te o que fazer.|Algo cambió o parece arriesgado. Te dice qué hacer.|Quelque chose a changé ou semble risqué. L'alerte dit quoi faire.|Etwas hat sich geändert oder wirkt riskant. Sie sagt, was zu tun ist.
+1. On a computer at home, install Python 3.13 and Nmap (nmap.org), with Npcap.|1. Num computador em casa, instala o Python 3.13 e o Nmap (nmap.org), com o Npcap.|1. En un ordenador de casa, instala Python 3.13 y Nmap (nmap.org), con Npcap.|1. Sur un ordinateur à la maison, installez Python 3.13 et Nmap (nmap.org), avec Npcap.|1. Installiere auf einem Computer zu Hause Python 3.13 und Nmap (nmap.org) mit Npcap.
+2. In Scanners below, create a scanner and copy its token. It is shown once.|2. Em Scanners, nesta página, cria um scanner e copia o token. Só aparece uma vez.|2. En Escáneres, en esta página, crea un escáner y copia su token. Solo se muestra una vez.|2. Dans Scanners, sur cette page, créez un scanner et copiez son jeton. Il n'est affiché qu'une fois.|2. Lege unter Scanner auf dieser Seite einen Scanner an und kopiere das Token. Es erscheint nur einmal.
+3. Copy agent/.env.example to agent/.env and put the token and your range there.|3. Copia agent/.env.example para agent/.env e mete lá o token e a gama da tua rede.|3. Copia agent/.env.example a agent/.env y pon el token y tu rango.|3. Copiez agent/.env.example vers agent/.env et mettez-y le jeton et votre plage.|3. Kopiere agent/.env.example nach agent/.env und trage Token und Netzbereich ein.
+4. Try it first without sending anything:|4. Experimenta primeiro sem enviar nada:|4. Pruébalo primero sin enviar nada:|4. Essayez d'abord sans rien envoyer :|4. Teste zuerst, ohne etwas zu senden:

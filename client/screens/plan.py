@@ -2,6 +2,7 @@
 colours and furniture."""
 
 import asyncio
+import math
 from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import PurePosixPath
@@ -22,7 +23,8 @@ from logic.plan import (
     DEFAULT_ASPECT, Rect, clamp_rect, demo_plan_png, ease, frame_size, image_size,
     floor_at, rect_from_taps, room_at, scene,
 )
-from screens.furniture import paint_scene
+from screens.suggestions import rooms_button
+from screens.furniture import drag_turn, paint_scene, turn_buttons
 from screens.room_photos import room_view
 from screens.common import M, S, TOUCH, card, grid, heading, muted, secondary_button, title
 
@@ -48,6 +50,10 @@ class PlanState:
     three_d: bool = False
     t: float = 0.0
     """How far the view has turned: 0 flat, 1 isometric."""
+    yaw: float = 0.0
+    """Extra turn of the 3D house, in radians."""
+    room_yaw: float = 0.0
+    """The same for the room being visited."""
     marking: bool = False
     first: tuple[float, float] | None = None
     """First corner tapped, in pixels of the frame."""
@@ -89,30 +95,51 @@ def room_solids(plan: Plan, pieces, aspect: float) -> dict:
 
 def shapes(plan: Plan, width: int, height: int, t: float, over_image: bool,
            first: tuple[float, float] | None = None,
-           marks: dict | None = None, pieces=()) -> list[cv.Shape]:
+           marks: dict | None = None, pieces=(), yaw: float = 0.0) -> list[cv.Shape]:
     """``marks`` maps a room id to the (text, colour) of what is in that room."""
     furniture = room_solids(plan, pieces, width / height)
-    drawn = scene(_rects(plan.rooms), width, height, t, furniture)
+    drawn = scene(_rects(plan.rooms), width, height, t, furniture, yaw=yaw)
     floor_opacity = (0.35 + 0.65 * t) if over_image else 1.0
     result = paint_scene(drawn, plan.rooms, t, floor_opacity)
     labels = {index: (x, y) for index, x, y in drawn.labels}
 
+    taken: list[tuple[float, float, float]] = []
+
     def pill(x, y, text, dot=None, bold=False):
-        wide = len(text) * 6.4 + 14 + (11 if dot else 0)
+        """A name on a white tag, kept inside the frame and off the other tags."""
+        char, extra = (7.6, 16) if bold else (6.4, 14)
+        extra += 11 if dot else 0
+        most = max(int((width - extra - 4) / char), 4)
+        if len(text) > most:
+            text = text[:most - 1] + "…"
+        wide = len(text) * char + extra
+        x = min(max(x, wide / 2 + 2), width - wide / 2 - 2)
+
+        def clear(at: float) -> bool:
+            return all(abs(at - other_y) >= 20 or abs(x - other_x) >= (wide + other) / 2
+                       for other_x, other_y, other in taken)
+
+        y = min(max(y, 11), height - 11)
+        y = next((at for step in (0, 20, -20, 40, -40, 60, -60)
+                  if 11 <= (at := y + step) <= height - 11 and clear(at)), y)
+        taken.append((x, y, wide))
         left = x - wide / 2
-        result.append(cv.Rect(
-            left, y - 9, wide, 18, border_radius=ft.BorderRadius.all(9),
-            paint=ft.Paint(color=ft.Colors.with_opacity(0.92, "#FFFFFF")),
-        ))
+        for colour, style in ((ft.Colors.with_opacity(0.95, "#FFFFFF"), ft.PaintingStyle.FILL),
+                              (ft.Colors.with_opacity(0.45, _INK), ft.PaintingStyle.STROKE)):
+            result.append(cv.Rect(
+                left, y - 10, wide, 20, border_radius=ft.BorderRadius.all(10),
+                paint=ft.Paint(color=colour, style=style, stroke_width=1),
+            ))
         if dot:
             result.append(cv.Circle(left + 10, y, 4, paint=ft.Paint(color=dot)))
         result.append(cv.Text(
             x + (5 if dot else 0), y, text, alignment=ft.Alignment.CENTER,
             style=ft.TextStyle(
-                size=12 if bold else 11, color=_INK,
+                size=13 if bold else 11, color=_INK,
                 weight=ft.FontWeight.W_700 if bold else ft.FontWeight.W_500,
             ),
         ))
+        return x, y
 
     def label(index):
         room = plan.rooms[index]
@@ -122,10 +149,10 @@ def shapes(plan: Plan, width: int, height: int, t: float, over_image: bool,
         if t and furniture.get(index):
             # Only dots beside the name: texts would cover the furniture.
             name = f"{room.name} ({count})" if count else room.name
-            pill(x, y, name, bold=True)
+            x, y = pill(x, y, name, bold=True)
             for place, (_, colour) in enumerate(here[:MAX_CHIPS]):
                 result.append(cv.Circle(x - 8 * (min(len(here), MAX_CHIPS) - 1) + 16 * place,
-                                        y + 15, 5, paint=ft.Paint(color=colour)))
+                                        y + 16, 5, paint=ft.Paint(color=colour)))
             return
         shown = here[:MAX_CHIPS]
         y -= 10 * len(shown)
@@ -215,7 +242,7 @@ def _viewer(app, plan: Plan, state: PlanState) -> ft.Control:
     canvas = cv.Canvas(
         width=width, height=height,
         shapes=shapes(plan, width, height, state.t, data is not None, state.first, marks,
-                      pieces),
+                      pieces, state.yaw),
     )
 
     def tapped(e):
@@ -225,7 +252,8 @@ def _viewer(app, plan: Plan, state: PlanState) -> ft.Control:
         if state.three_d:
             # A tap on a floor of the turned view goes into that room.
             index = floor_at(scene(_rects(plan.rooms), width, height, 1.0,
-                                   room_solids(plan, pieces, width / height)), *point)
+                                   room_solids(plan, pieces, width / height),
+                                   yaw=state.yaw), *point)
             if state.t == 1 and index is not None:
                 _enter(app, plan.rooms[index])
             return
@@ -249,8 +277,24 @@ def _viewer(app, plan: Plan, state: PlanState) -> ft.Control:
             app.render()
             edit_room(app, None, rect)
 
+    def turn(amount):
+        if not state.three_d or state.t != 1:
+            return
+        state.yaw = 0.0 if amount is None else math.remainder(state.yaw + amount, math.tau)
+        draw()
+        try:
+            canvas.update()
+        except RuntimeError:  # not on a page
+            pass
+
+    turning = turn_buttons(turn)
+    turning.visible = state.three_d
+    turn_hint = muted(tr("Drag the house to turn it. Tap a room to go in."))
+    turn_hint.visible = state.three_d
+
     touch = ft.GestureDetector(
-        on_tap_up=tapped,
+        drag_interval=30, on_tap_up=tapped,
+        on_horizontal_drag_update=lambda e: turn(drag_turn(e)),
         content=ft.Container(width=width, height=height, bgcolor=ft.Colors.TRANSPARENT),
     )
     frame = ft.Container(
@@ -264,7 +308,7 @@ def _viewer(app, plan: Plan, state: PlanState) -> ft.Control:
 
     def draw() -> None:
         canvas.shapes = shapes(plan, width, height, state.t, data is not None, marks=marks,
-                               pieces=pieces)
+                               pieces=pieces, yaw=state.yaw)
         if image:
             image.opacity = round(1 - state.t, 3)
 
@@ -291,6 +335,7 @@ def _viewer(app, plan: Plan, state: PlanState) -> ft.Control:
         state.three_d, state.marking, state.first = not state.three_d, False, None
         state.run += 1
         toggle_button.content = toggle_text()
+        turning.visible = turn_hint.visible = state.three_d
         target = 1.0 if state.three_d else 0.0
         run_task = getattr(app.page, "run_task", None)
         if run_task:
@@ -326,6 +371,8 @@ def _viewer(app, plan: Plan, state: PlanState) -> ft.Control:
         ]
     if data or plan.rooms:
         rows.append(ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[frame]))
+    if plan.rooms:
+        rows += [turning, turn_hint]
     rows.append(muted(hint))
     buttons = [toggle_button]
     if data:
@@ -564,7 +611,7 @@ def _item_row(app, kinds: dict[str, str], item: PlanItem) -> ft.Control:
 def _enter(app, room: PlanRoom) -> None:
     state = _state(app)
     state.inside, state.wall = room.id, "north"
-    state.piece, state.entering = None, True
+    state.piece, state.entering, state.room_yaw = None, True, 0.0
     app.render()
 
 
@@ -593,6 +640,15 @@ def _house_card(app, plan: Plan, text: str, kinds: dict[str, str], empty: str) -
     )
 
 
+def _suggest_rooms(app, state) -> list[ft.Control]:
+    documents = [
+        d for d in app.repo.property(state.house_id).documents if d.kind == "floor_plan"
+        # The model reads pictures, not PDF files.
+        and PurePosixPath(d.name).suffix.lower() in _SHOWABLE
+    ]
+    return [rooms_button(app, documents[-1])] if documents else []
+
+
 def plan_view(app) -> list[ft.Control]:
     plan = app.repo.plan(app.house.id)
     state = _state(app)
@@ -604,6 +660,7 @@ def plan_view(app) -> list[ft.Control]:
     return [
         title(tr("Floor plan")),
         _viewer(app, plan, state),
+        *_suggest_rooms(app, state),
         grid([
             *[_room_card(app, plan, room) for room in plan.rooms],
             _house_card(app, plan, tr("Whole house"), ITEM_KINDS,

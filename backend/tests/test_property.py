@@ -101,3 +101,15 @@ def test_postal_code_lookup(api, monkeypatch):
     ok(api.get("/postal-codes/abc"), 422)
     del api.headers["Authorization"]
     ok(api.get("/postal-codes/1000-001"), 401)
+
+
+def test_pdf_floor_plan_is_also_stored_as_a_picture(api, db, base, prop, monkeypatch):
+    from app.routes import property as route
+
+    monkeypatch.setattr(route, "first_page_png", lambda data: b"\x89PNG\r\n\x1a\nrest")
+    send = {"content": PDF, "params": {"filename": "flat.pdf", "kind": "floor_plan"}}
+    stored = ok(api.post(f"{prop}/documents", **send), 201)
+    assert stored["mime_type"] == "application/pdf"
+    rows = ok(api.get(prop))["documents"]
+    assert [r["mime_type"] for r in rows] == ["application/pdf", "image/png"]
+    assert rows[1]["storage_path"].endswith("-flat.png")

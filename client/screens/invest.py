@@ -17,11 +17,13 @@ from data.repository import RepositoryError
 from i18n import tr
 from logic.formatting import money, parse_amount, rate as percent
 from logic.invest import (
-    CONTRACT_RATES, INE_AVERAGE, INE_LATEST, MODERATE_RENT, Rental, choose, flows, history,
+    CONTRACT_RATES, INE_AVERAGE, MODERATE_RENT, Rental, choose, flows, history,
     payback, projection, rental_years, sale_costs, yields,
 )
 from logic.loan import instalment, parse_rate
+from screens import chart_kit as kit
 from screens.common import (
+    swatch,
     DECIMAL_KEYBOARD, M, S, TOUCH, XS, card, grid, heading, muted, pair, secondary_button,
     status_line, title,
 )
@@ -123,6 +125,32 @@ def edit_rental(app, rental: Rental) -> None:
         options=[ft.DropdownOption(key=k, text=v) for k, v in names.items()],
     )
 
+    def step(heading_text: str, fields: list, opened: bool = False) -> ft.ExpansionTile:
+        return ft.ExpansionTile(
+            title=ft.Text(heading_text, weight=ft.FontWeight.W_600), expanded=opened,
+            maintain_state=True, controls=[ft.Container(padding=S, content=ft.Column(
+                tight=True, spacing=M, controls=fields,
+                horizontal_alignment=ft.CrossAxisAlignment.STRETCH))],
+        )
+
+    empty = numbers["empty_months"][0]
+    steps = [
+        step(tr("1. The purchase and the rent"),
+             [price, bought, money_fields["rent"], empty], True),
+        step(tr("2. What the house costs you"),
+             [*(money_fields[k] for k in ("condominium", "imi", "insurance", "maintenance")),
+              numbers["management_rate"][0]]),
+        step(tr("3. Taxes"),
+             [contract, numbers["tax_rate"][0], numbers["sale_tax_rate"][0]]),
+        step(tr("4. Looking ahead (already filled in)"),
+             [*(numbers[k][0] for k in ("rent_growth", "appreciation_low", "appreciation_base",
+                                        "appreciation_high", "other_return")), years]),
+    ]
+    empty.helper = tr("Months a year with no tenant.")
+    numbers["management_rate"][0].helper = tr("What an agency charges. 0 if you do it yourself.")
+    numbers["sale_tax_rate"][0].helper = tr("The IRS rate on your top income.")
+    numbers["other_return"][0].helper = tr("What the sale money could earn, for example a deposit.")
+
     def picked(e):
         numbers["tax_rate"][0].value = str(CONTRACT_RATES[contract.value])
         app.page.update()
@@ -155,6 +183,9 @@ def edit_rental(app, rental: Rental) -> None:
         fields = [price, bought, years, *money_fields.values(),
                   *(f for f, _, _ in numbers.values())]
         if any(f.error for f in fields):
+            for tile in steps:  # open the steps that hold a mistake
+                if any(getattr(f, "error", None) for f in tile.controls[0].content.controls):
+                    tile.expanded = True
             app.page.update()
             return
         try:
@@ -177,15 +208,7 @@ def edit_rental(app, rental: Rental) -> None:
         content=ft.Column(
             width=360, tight=True, spacing=M,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-            controls=[
-                price, bought,
-                money_fields["rent"], n["empty_months"], n["rent_growth"],
-                money_fields["condominium"], money_fields["imi"], money_fields["insurance"],
-                money_fields["maintenance"], n["management_rate"],
-                contract, n["tax_rate"],
-                n["appreciation_low"], n["appreciation_base"], n["appreciation_high"],
-                years, n["sale_tax_rate"], n["other_return"],
-            ],
+            controls=[muted(tr("You type these. Bastion never connects to your bank.")), *steps],
         ),
         actions=[
             ft.TextButton(tr("Cancel"), height=TOUCH, on_click=lambda e: app.close_dialog()),
@@ -330,7 +353,8 @@ def _cells(*values: str, header: bool = False) -> ft.Row:
 
 def _legend(mark: str, color: str, text: str) -> ft.Row:
     return ft.Row(spacing=S, controls=[
-        ft.Text(mark, color=color, weight=ft.FontWeight.W_700),
+        *([ft.Text(mark.split()[0])] if mark[:1].isdigit() else []),
+        swatch(color, mark),
         ft.Text(text, expand=True, size=13),
     ])
 
@@ -346,8 +370,6 @@ def _sample(count: int) -> list[int]:
 
 def _value_card(app, rental, price, value_now, typed_value, past, paths) -> ft.Control:
     ahead = [[(Decimal(n), v) for n, v in enumerate(path)] for path in paths]
-    lines = [(past, ft.Colors.ON_SURFACE_VARIANT, None)]
-    lines += [(points, color, dash) for points, (color, dash, _) in zip(ahead, _LINES)]
     band = ([min(p, key=lambda q: q[1]) for p in zip(*ahead)],
             [max(p, key=lambda q: q[1]) for p in zip(*ahead)])
     source = (
@@ -360,26 +382,35 @@ def _value_card(app, rental, price, value_now, typed_value, past, paths) -> ft.C
     table = [_cells("", *names, header=True)]
     table += [_cells(tr("Year {0}", n), *(money(p[n]) for p in paths))
               for n in _sample(rental.years)]
+    def said(year, values):
+        past_value, base = values[0], values[2]
+        if year < 0:
+            return tr("In {0} it was worth about {1}.", date.today().year + year,
+                      money(past_value))
+        if not year:
+            return tr("Today it is worth about {0}: {1} more than you paid.",
+                      money(value_now), money(value_now - price))
+        return tr("In {0} it could be worth about {1}, between {2} and {3}.",
+                  date.today().year + year, money(base), money(values[1]), money(values[3]))
+
+    series = [(tr("From purchase to today"), past, ft.Colors.ON_SURFACE_VARIANT, None, "━")]
+    series += [(tr("{0}: {1} a year", name, percent(r)), points, color, dash, mark)
+               for name, r, points, (color, dash, mark) in zip(names, rates, ahead, _LINES)]
     return card(
-        heading(tr("Estimated value over time")),
+        *kit.question(tr("How much could my house be worth?"), tr("Estimated value over time")),
         muted(tr("Estimated value today")),
         ft.Text(money(value_now), size=30, weight=ft.FontWeight.W_700),
         muted(source),
         pair(tr("Price paid for the house"), money(price)),
         pair(tr("Change since purchase"), money(value_now - price)),
-        _legend("━━━", ft.Colors.ON_SURFACE_VARIANT, tr("From purchase to today")),
-        *[_legend(mark, color, tr("{0}: {1} a year", name, percent(r)))
-          for name, r, (color, _, mark) in zip(names, rates, _LINES)],
-        _canvas(lambda w, h: line_chart_shapes(lines, w, h, band),
-                tr("Line chart of the estimated value. The table below has the figures.")),
-        ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN, controls=[
-            muted(str(rental.purchase_date.year)),
-            muted(tr("Year {0}", rental.years)),
-        ]),
+        *kit.line_chart(
+            series, tr("Line chart of the estimated value. The table below has the figures."),
+            band=band, selected=rental.years, sentence=said,
+        ),
         *table,
-        muted(tr("Base: INE average 2016-2025 ({0}). High: INE, 3rd quarter 2026 ({1}). Low: "
-                 "European Central Bank inflation target. Past growth is not a forecast; "
-                 "prices can fall.", percent(INE_AVERAGE), percent(INE_LATEST))),
+        muted(tr("Low: prices stop. Base: European Central Bank inflation target (2%). High: "
+                 "INE average 2016-2025 ({0}). Past growth is not a forecast; prices can fall.",
+                 percent(INE_AVERAGE))),
         secondary_button(tr("Edit figures"), lambda e: edit_rental(app, rental),
                          ft.Icons.EDIT_OUTLINED),
     )
@@ -392,7 +423,13 @@ def _cash_card(app, rental, first, monthly_loan, value_now, invested) -> ft.Cont
     found = yields(rental, value_now)
     back = payback(invested, first.operating)
     rows: list[ft.Control] = [
-        heading(tr("If you rent it out")),
+        *kit.question(tr("Does renting pay for itself?"), tr("If you rent it out")),
+        kit.answer(
+            tr("Yes: about {0} is left over each month, after costs, tax and loan.",
+               money((first.cash / 12).quantize(Decimal("0.01"))))
+            if first.cash >= 0 else
+            tr("No: you would add about {0} each month from your pocket.",
+               money((-first.cash / 12).quantize(Decimal("0.01"))))),
         muted(tr("Cash flow a month, first year")),
         ft.Text(money((first.cash / 12).quantize(Decimal("0.01"))), size=30,
                 weight=ft.FontWeight.W_700),
@@ -407,6 +444,7 @@ def _cash_card(app, rental, first, monthly_loan, value_now, invested) -> ft.Cont
     if monthly_loan:
         rows.append(pair(tr("Loan instalment with insurance"), money(monthly_loan)))
     rows += [
+        muted(tr("Yield: what the rent gives each year, as a share of the value of the house.")),
         pair(tr("Gross yield"), percent(found[0]) if found else "-"),
         pair(tr("Net yield after IRS"), percent(found[1]) if found else "-"),
         pair(tr("Total invested"), money(invested)),
@@ -437,9 +475,13 @@ def _donut_card(first) -> ft.Control:
     ]
     items = [(name, value) for name, value in items if value > 0]
     total = sum((v for _, v in items), Decimal("0.00"))
-    rows: list[ft.Control] = [heading(tr("Where the money goes, first year"))]
+    rows: list[ft.Control] = kit.question(
+        tr("What eats the rent?"), tr("Where the money goes, first year"))
     if not total:
         return card(*rows, muted(tr("No expenses to show.")))
+    biggest, most = max(items, key=lambda item: item[1])
+    rows.append(kit.answer(tr("The biggest cost is {0}: {1} of {2} a year.",
+                              biggest.lower(), money(most), money(total))))
     rows.append(_canvas(
         lambda w, h: donut_shapes([v for _, v in items], w, h),
         tr("Donut chart of the yearly expenses. The list below has the figures."), DONUT,
@@ -457,17 +499,34 @@ def _years_cards(years) -> list[ft.Control]:
     cash = [y.flows.cash for y in years]
     total = [(Decimal(0), Decimal(0)), *((Decimal(y.number), y.cumulative) for y in years)]
     picked = _sample(len(years))
+    short_years = sum(1 for value in cash if value < 0)
     bars = card(
-        heading(tr("Cash flow each year")),
-        _canvas(lambda w, h: bar_shapes(cash, w, h),
-                tr("Bar chart of the yearly cash flow. The table below has the figures.")),
+        *kit.question(tr("How much is left each year?"), tr("Cash flow each year")),
+        kit.answer(
+            tr("Every year leaves money over, about {0} in the first.", money(cash[0]))
+            if not short_years else
+            tr("In {0} of {1} years you have to add money; the first year is {2}.",
+               short_years, len(cash), money(cash[0]))),
+        _canvas(lambda w, h: kit.year_bar_shapes(cash, w, h),
+                tr("Bar chart of the yearly cash flow. The table below has the figures."), 200),
         muted(tr("Above the line: money left over. Below: money you add.")),
         *[_cells(tr("Year {0}", n), money(cash[n - 1])) for n in picked],
     )
+
+    def said(year, values):
+        if values[0] >= 0:
+            return tr("By {0} renting will have left you {1} in total.",
+                      date.today().year + year, money(values[0]))
+        return tr("By {0} you will have added {1} in total.",
+                  date.today().year + year, money(-values[0]))
+
     line = card(
-        heading(tr("Profit added up")),
-        _canvas(lambda w, h: line_chart_shapes([(total, ft.Colors.PRIMARY, None)], w, h),
-                tr("Line chart of the added up cash flow. The table below has the figures.")),
+        *kit.question(tr("How much do I gain in total?"), tr("Profit added up")),
+        *kit.line_chart(
+            [(tr("Added up"), total, ft.Colors.PRIMARY, None, "━")],
+            tr("Line chart of the added up cash flow. The table below has the figures."),
+            sentence=said,
+        ),
         muted(tr("Cash flow after tax and loan, without the value of the house.")),
         _cells("", tr("Added up"), tr("Loan owed"), header=True),
         *[_cells(tr("Year {0}", n), money(years[n - 1].cumulative), money(years[n - 1].balance))
@@ -492,8 +551,15 @@ def _choice_card(rental, choices, fee, tax, capital, value_now) -> ft.Control:
         for found, (color, dash, _) in zip(choices, _LINES)
     ]
     names = (tr("Low"), tr("Base"), tr("High"))
+
+    def ahead_by(year, values):
+        words = (tr("In {0}, in the base case, renting is ahead by {1}.") if values[1] >= 0
+                 else tr("In {0}, in the base case, selling now is ahead by {1}."))
+        return words.replace("{0}", str(date.today().year + year)).replace(
+            "{1}", money(abs(values[1])))
+
     return card(
-        heading(tr("Rent or sell")),
+        *kit.question(tr("Is it better to rent or to sell now?"), tr("Rent or sell")),
         pair(tr("Sale price today"), money(value_now)),
         pair(tr("Agency fee"), money(-fee)),
         pair(tr("IRS on the gain (estimate)"), money(-tax)),
@@ -501,9 +567,12 @@ def _choice_card(rental, choices, fee, tax, capital, value_now) -> ft.Control:
         pair(tr("Left if you sell now"), money(value_now - fee - tax - capital)),
         ft.Text(verdict, weight=ft.FontWeight.W_600),
         muted(tr("Renting minus selling now. Above zero, renting is ahead.")),
-        *[_legend(mark, color, name) for name, (color, _, mark) in zip(names, _LINES)],
-        _canvas(lambda w, h: line_chart_shapes(lines, w, h),
-                tr("Line chart of renting against selling. The table below has the figures.")),
+        *kit.line_chart(
+            [(name, points, color, dash, mark)
+             for name, (points, color, dash), (_, _, mark) in zip(names, lines, _LINES)],
+            tr("Line chart of renting against selling. The table below has the figures."),
+            sentence=ahead_by,
+        ),
         _cells("", tr("Sell now"), tr("Rent, then sell"), header=True),
         *[_cells(tr("Year {0}", n), money(base[n - 1].sell_now),
                  money(base[n - 1].rent_then_sell)) for n in _sample(rental.years)],
@@ -559,16 +628,35 @@ def invest_view(app) -> list[ft.Control]:
     value_now = past[-1][1]
     paths = [projection(value_now, r, rental.years) for r in (
         rental.appreciation_low, rental.appreciation_base, rental.appreciation_high)]
-    cards = [_value_card(app, rental, price, value_now, valuation.value, past, paths)]
+    worth = _value_card(app, rental, price, value_now, valuation.value, past, paths)
+    def stack(*controls) -> ft.Column:
+        return ft.Column(tight=True, spacing=M, controls=list(controls),
+                         horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+
+    def figures(e):
+        edit_rental(app, rental)
+
+    terms = kit.words(app, "rent_words", [
+        (tr("Cash flow"), tr("What is left each month after costs, tax and the loan.")),
+        (tr("Yield"), tr("What the rent gives each year, as a share of the value of the house.")),
+        ("IMI", tr("The yearly property tax paid to the municipality.")),
+        ("IRS", tr("Income tax, also charged on rent and on the gain of a sale.")),
+    ])
+    rules = kit.fold(app, "rent_rules", tr("Tax rules used"), [_rules_card()])
     if not rental.rent:
-        cards.append(card(
+        first_answer = kit.summary(
+            tr("Estimated value today"), money(value_now),
+            tr("Add the monthly rent to know if renting is worth it."),
+            action=(tr("Add the rent"), figures))
+        waiting = card(
             heading(tr("If you rent it out")),
             muted(tr("Add the monthly rent to see cash flow, yields and renting against "
                      "selling.")),
-            secondary_button(tr("Add the figures"), lambda e: edit_rental(app, rental),
-                             ft.Icons.ADD),
-        ))
-        return [*head, grid([*cards, _rules_card()])]
+            secondary_button(tr("Add the figures"), figures, ft.Icons.ADD),
+        )
+        return [*head, stack(first_answer, waiting,
+                             kit.fold(app, "rent_value", tr("Value over time"), [worth]),
+                             rules, terms)]
 
     loan = repo.loan(house_id)
     capital = loan.capital if loan else Decimal("0.00")
@@ -580,11 +668,26 @@ def invest_view(app) -> list[ft.Control]:
     extra = (finance.sale_fee_rate, price, finance.purchase_costs, works)
     choices = [choose(rental, years, path, capital, *extra) for path in paths]
     fee, tax = sale_costs(value_now, *extra, rental.sale_tax_rate)
-    cards += [
-        _cash_card(app, rental, first, monthly_loan, value_now, valuation.invested),
-        _donut_card(first),
-        *_years_cards(years),
-        _choice_card(rental, choices, fee, tax, capital, value_now),
-        _rules_card(),
-    ]
-    return [*head, grid(cards)]
+    monthly = (first.cash / 12).quantize(Decimal("0.01"))
+    ahead = choices[1][-1].difference
+    top = kit.summary(
+        tr("Left over each month if you rent"), money(monthly),
+        tr("In the middle scenario, renting ends {0} ahead of selling now after {1} years.",
+           money(ahead), rental.years) if ahead > 0 else
+        tr("In the middle scenario, selling now ends {0} ahead of renting after {1} years.",
+           money(-ahead), rental.years),
+        [pair(tr("Monthly rent"), money(rental.rent)),
+         pair(tr("Estimated value today"), money(value_now))],
+        (tr("Change my figures"), figures))
+    return [*head, stack(
+        top,
+        kit.fold(app, "rent_month", tr("Month by month"),
+                 [grid([_cash_card(app, rental, first, monthly_loan, value_now,
+                                   valuation.invested), _donut_card(first)])],
+                 tr("Rent, costs, tax and loan.")),
+        kit.fold(app, "rent_choice", tr("Rent or sell?"),
+                 [_choice_card(rental, choices, fee, tax, capital, value_now)]),
+        kit.fold(app, "rent_years", tr("Year by year"), [grid(_years_cards(years))]),
+        kit.fold(app, "rent_value", tr("Value over time"), [worth]),
+        rules, terms,
+    )]

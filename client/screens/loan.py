@@ -14,6 +14,7 @@ from logic.loan import (
     FIXED, MAX_MONTHS, VARIABLE, Comparison, add_months, compare, default_fee_rate, instalment,
     parse_rate, plan, progress,
 )
+from screens.chart_kit import fold, words
 from screens.charts import capital_chart, kind_chart, room_chart
 from screens.common import (
     DECIMAL_KEYBOARD, M, S, TOUCH, card, grid, heading, muted, pair, secondary_button, title,
@@ -56,10 +57,12 @@ def edit_loan(app, loan: Loan | None) -> None:
     rate = ft.TextField(
         label=tr("Euribor, or the fixed rate, % a year"),
         value=str(loan.rate) if loan else "", keyboard_type=DECIMAL_KEYBOARD,
+        helper=tr("On your statement, for example 2.35."),
     )
     spread = ft.TextField(
         label=tr("Spread, % (variable rate only)"),
         value=str(loan.spread) if loan else "", keyboard_type=DECIMAL_KEYBOARD,
+        helper=tr("The bank's margin, written in your contract."),
     )
     months = ft.TextField(
         label=tr("Months left"), value=str(loan.months) if loan else "",
@@ -415,33 +418,54 @@ def _simulator_card(app, loan: Loan) -> ft.Control:
         heading(tr("Repay early")),
         amount, fee, muted(note),
         secondary_button(tr("Compare"), calculate, ft.Icons.CALCULATE_OUTLINED),
-        muted(tr("This is an estimate. Taxes on the fee and later rate changes are not "
-                 "included.")),
+        muted(tr("This is an estimate. The fee includes stamp duty. Later rate changes are "
+                 "not included.")),
         results,
     )
+
+
+def _terms(app) -> ft.Control:
+    return words(app, "loan_words", [
+        ("TAN", tr("The yearly interest rate you pay: the Euribor plus the spread.")),
+        ("Euribor", tr("A market rate that changes. The bank updates yours at each review.")),
+        (tr("Spread"), tr("The bank's margin, written in your contract.")),
+        (tr("Instalment"), tr("What you pay every month: part interest, part capital.")),
+        (tr("Repay early"), tr("Paying part of the capital now, to pay less interest.")),
+    ])
 
 
 def loan_view(app) -> list[ft.Control]:
     repo, house_id = app.repo, app.house.id
     loan = repo.loan(house_id)
     summary = repo.summary(house_id)
+    spending = fold(app, "loan_spending", tr("Where the works money went"),
+                    [grid([kind_chart(summary.by_kind), room_chart(summary.rooms)])])
+    groups: list[ft.Control] = []
     if loan is None:
-        cards = [card(
+        groups.append(card(
             heading(tr("Home loan")),
             muted(tr("Type the figures from your bank statement to see the instalment and try "
                      "an early repayment.")),
+            muted(tr("You need: the capital still owed, the rate (Euribor and spread, or "
+                     "fixed) and the months left. Insurance is optional.")),
             secondary_button(tr("Add loan"), lambda e: edit_loan(app, None), ft.Icons.ADD),
-        )]
+        ))
     else:
-        cards = [_summary_card(app, loan)]
+        groups.append(_summary_card(app, loan))
         if loan.capital:
             current = plan(loan.capital, loan.annual_rate, loan.months)
-            cards.append(_progress_card(app, loan))
-            cards.append(_history_card(app, loan))
-            cards.append(_simulator_card(app, loan))
-            cards.append(card(
-                heading(tr("Capital over time")),
-                *capital_chart([(tr("Today's loan"), current.balances())]),
-            ))
-    cards += [kind_chart(summary.by_kind), room_chart(summary.rooms)]
-    return [title(tr("Loan and charts")), grid(cards)]
+            groups += [
+                fold(app, "loan_when", tr("When will it be paid"), [
+                    _progress_card(app, loan),
+                    card(heading(tr("Capital over time")),
+                         *capital_chart([(tr("Today's loan"), current.balances())])),
+                ], tr("Pick a date and see what is left.")),
+                fold(app, "loan_early", tr("Try an early repayment"), [_simulator_card(app, loan)],
+                     tr("Nothing changes until you confirm.")),
+                fold(app, "loan_changes", tr("The bank changed my rate"),
+                     [_history_card(app, loan)], tr("Record each new Euribor or spread.")),
+            ]
+    groups += [spending, _terms(app)]
+    return [title(tr("Loan and charts")), ft.Column(
+        tight=True, spacing=M, controls=groups,
+        horizontal_alignment=ft.CrossAxisAlignment.STRETCH)]

@@ -5,7 +5,7 @@ from dataclasses import replace
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from attachment import Attachment
+from attachment import Attachment, Kind
 from core.finance import Finance
 from core.money import MAX_AMOUNT, resolve_vat
 from core.summary import LineAmount, RoomBudget, Summary, summarise
@@ -13,9 +13,14 @@ from data.models import Comparable, Document, Expense, FixedCost, House, Materia
 from data.models import NewLine, Payment, Profile, Property, Room
 from data.invest import InvestMemory
 from data.loan import LoanMemory
+from data.budget import BudgetMemory
+from data.outlook import OutlookMemory
+from data.listings import ListingsMemory
+from data.vision import VisionMemory
 from data.smart import SmartMemory
 from data.plan import PlanMemory
 from data.repository import RepositoryError
+from logic.pdf_image import first_page_png
 from logic.forms import MAX_LINES, MAX_NAME, ExpenseForm
 from i18n import tr
 from data.security import SecurityMemory
@@ -36,7 +41,7 @@ def _budget(budget: Decimal) -> Decimal:
     return budget
 
 
-class InMemoryRepository(PlanMemory, SecurityMemory, LoanMemory, SmartMemory, InvestMemory):
+class InMemoryRepository(PlanMemory, SecurityMemory, LoanMemory, SmartMemory, InvestMemory, OutlookMemory, VisionMemory, ListingsMemory, BudgetMemory):
     is_demo = False
 
     def __init__(self) -> None:
@@ -276,6 +281,11 @@ class InMemoryRepository(PlanMemory, SecurityMemory, LoanMemory, SmartMemory, In
         items = (*self.property(house_id).documents, Document(uuid4(), kind, file.name))
         self._change(house_id, documents=items)
         self.keep_plan_image(house_id, kind, file)
+        if kind == "floor_plan" and file.name.lower().endswith(".pdf") and file.data:
+            png = first_page_png(file.data)
+            if png:  # the picture of the page, to draw the rooms on
+                name = f"{file.name[:-4]}.png"
+                self.add_document(house_id, kind, Attachment(name, len(png), Kind.IMAGE, data=png))
 
     def document_url(self, house_id: UUID, document: Document) -> str | None:
         return None

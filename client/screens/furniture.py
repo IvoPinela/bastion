@@ -3,6 +3,7 @@ to the photos of the room. Nothing is rebuilt from the photos; the user adds the
 pieces they see in them and picks matching colours."""
 
 import asyncio
+import math
 from dataclasses import replace
 
 import flet as ft
@@ -14,7 +15,9 @@ from logic.furniture import (
     COLORS, KINDS, MAX_ROOM_WIDTH, MAX_SIDE, MAX_TALL, MIN_ROOM_WIDTH, MIN_SIDE, ROOM_HEIGHT,
     Piece, footprint, is_color, new_piece, piece_at, placed, room_size, solids,
 )
-from logic.plan import BACK_WALL, DEFAULT_ASPECT, Rect, Scene, ease, frame_size, scene, shade
+from logic.plan import (
+    BACK_WALL, DEFAULT_ASPECT, Rect, Scene, ease, frame_size, scene, shade, solid_at,
+)
 from screens.common import M, S, TOUCH, card, heading, muted, secondary_button
 
 FLOORS = ("#FFCC80", "#A5D6A7", "#90CAF9", "#F48FB1", "#CE93D8", "#80CBC4", "#FFF59D")
@@ -73,8 +76,10 @@ def paint_scene(drawn: Scene, rooms, t: float, floor_opacity: float = 1.0) -> li
             colors = [base, base]
             if t > 0:  # darker far from the eye
                 colors = [shade(base, 1 - 0.22 * t), shade(base, 1 + 0.2 * t)]
+            top, bottom = (points[0], points[2]) if t == 0 else (
+                min(points, key=lambda p: p[1]), max(points, key=lambda p: p[1]))
             fill = ft.PaintLinearGradient(
-                begin=points[0], end=points[2],
+                begin=top, end=bottom,
                 colors=[ft.Colors.with_opacity(round(floor_opacity, 3), c) for c in colors])
             result.append(path(points, gradient=fill))
         else:
@@ -90,15 +95,49 @@ def paint_scene(drawn: Scene, rooms, t: float, floor_opacity: float = 1.0) -> li
     return result
 
 
-def room_shapes(room, pieces: list[Piece], width: int, height: int, t: float) -> list[cv.Shape]:
-    """One room alone, in a frame with the proportions of the room."""
+def room_scene(room, pieces: list[Piece], width: int, height: int, t: float,
+               yaw: float = 0.0) -> Scene:
+    """One room alone, in a frame with the proportions of the room. The ``tag`` of a
+    solid face is the position of its piece in ``pieces``."""
     room_w = room.width_cm or room_size(_WHOLE, 1)[0]
     aspect = width / height
-    inside = [s for p in pieces for s in solids(p, _WHOLE, aspect, int(room_w))]
+    inside = [replace(s, tag=i) for i, p in enumerate(pieces)
+              for s in solids(p, _WHOLE, aspect, int(room_w))]
     # The same proportion between heights and floor as in the whole plan.
     walls = 0.58 * ROOM_HEIGHT * width / (room_w * BACK_WALL * max(width, height))
-    drawn = scene([_WHOLE], width, height, t, {0: inside}, walls=min(walls, 3.0))
-    return paint_scene(drawn, [room], t)
+    return scene([_WHOLE], width, height, t, {0: inside}, walls=min(walls, 3.0), yaw=yaw)
+
+
+def room_shapes(room, pieces: list[Piece], width: int, height: int, t: float,
+                yaw: float = 0.0) -> list[cv.Shape]:
+    return paint_scene(room_scene(room, pieces, width, height, t, yaw), [room], t)
+
+
+TURN_STEP = math.pi / 8
+"""One tap on a turn button, in radians."""
+_DRAG_TURN = 0.012
+"""Radians turned by each pixel dragged."""
+
+
+def drag_turn(e) -> float:
+    """How much a horizontal drag event turns the model."""
+    delta = e.primary_delta
+    if delta is None:
+        delta = e.local_delta.x if e.local_delta else 0.0
+    return delta * _DRAG_TURN
+
+
+def turn_buttons(turn) -> ft.Row:
+    """``turn(radians)`` turns by that much; ``turn(None)`` goes back to the start."""
+    def button(icon, text: str, amount) -> ft.Control:
+        return ft.IconButton(icon, tooltip=tr(text), width=TOUCH, height=TOUCH,
+                             on_click=lambda e: turn(amount))
+
+    return ft.Row(alignment=ft.MainAxisAlignment.CENTER, spacing=M, controls=[
+        button(ft.Icons.ROTATE_LEFT, "Rotate the 3D view left", -TURN_STEP),
+        button(ft.Icons.RESTART_ALT, "Reset the 3D view", None),
+        button(ft.Icons.ROTATE_RIGHT, "Rotate the 3D view right", TURN_STEP),
+    ])
 
 
 def map_shapes(pieces: list[Piece], size: tuple[float, float], width: int, height: int,
@@ -205,7 +244,42 @@ class Editor:
 
     def draw_preview(self, t: float = 1.0) -> None:
         self.preview.shapes = room_shapes(
-            self.room, self.pieces, self.preview.width, self.preview.height, t)
+            self.room, self.pieces, self.preview.width, self.preview.height, t,
+            getattr(self.state, "room_yaw", 0.0))
+
+    def turn(self, amount: float | None) -> None:
+        yaw = getattr(self.state, "room_yaw", 0.0)
+        self.state.room_yaw = 0.0 if amount is None else math.remainder(yaw + amount, math.tau)
+        self.draw_preview()
+        _update(self.preview)
+
+    def pick_at(self, x: float, y: float) -> None:
+        """Select the piece seen at a point of the 3D view."""
+        found = solid_at(room_scene(
+            self.room, self.pieces, self.preview.width, self.preview.height, 1.0,
+            getattr(self.state, "room_yaw", 0.0)), x, y)
+        if found is not None:
+            self.state.piece = self.pieces[found].id
+            self.build()
+            _update(self.body)
+
+    def _turnable(self) -> ft.Control:
+        width, height = self.preview.width, self.preview.height
+
+        def tapped(e):
+            if e.local_position is not None:
+                self.pick_at(e.local_position.x, e.local_position.y)
+
+        return ft.Container(width=width, height=height, content=ft.Stack(
+            width=width, height=height, controls=[
+                self.preview,
+                ft.GestureDetector(
+                    drag_interval=30, on_tap_up=tapped,
+                    on_horizontal_drag_update=lambda e: self.turn(drag_turn(e)),
+                    content=ft.Container(width=width, height=height,
+                                         bgcolor=ft.Colors.TRANSPARENT),
+                ),
+            ]))
 
     # Data
 
@@ -306,8 +380,12 @@ class Editor:
             items.append(ft.Text(self.problem, color=ft.Colors.ERROR))
         if self.thumbnails:
             items.append(self.thumbnails)
-        items += [ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[self.preview]),
-                  ft.Row(controls=[add])]
+        items += [
+            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[self._turnable()]),
+            turn_buttons(self.turn),
+            muted(tr("Drag the model to turn it. Tap a piece to choose it.")),
+            ft.Row(controls=[add]),
+        ]
         if self.pieces:
             items += self._pieces()
         else:

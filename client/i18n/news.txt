@@ -1,0 +1,12 @@
+Euribor now|Euribor agora|Euríbor ahora|Euribor actuel|Euribor aktuell
+Euribor {0} months|Euribor a {0} meses|Euríbor a {0} meses|Euribor {0} mois|Euribor {0} Monate
+Last months: 3, 6 and 12 month Euribor.|Últimos meses: Euribor a 3, 6 e 12 meses.|Últimos meses: Euríbor a 3, 6 y 12 meses.|Derniers mois : Euribor 3, 6 et 12 mois.|Letzte Monate: Euribor 3, 6 und 12 Monate.
+Monthly averages published by the European Central Bank. Your bank uses the average of the month before each review.|Médias mensais publicadas pelo Banco Central Europeu. O banco usa a média do mês anterior a cada revisão.|Medias mensuales del Banco Central Europeo. El banco usa la media del mes anterior a cada revisión.|Moyennes mensuelles publiées par la Banque centrale européenne. La banque utilise celle du mois précédant chaque révision.|Monatsmittel der Europäischen Zentralbank. Die Bank nimmt das Mittel des Monats vor jeder Anpassung.
+Could not update. Showing what was fetched on {0}.|Não foi possível atualizar. Mostra o que foi obtido em {0}.|No se pudo actualizar. Se muestra lo obtenido el {0}.|Mise à jour impossible. Données obtenues le {0}.|Aktualisierung fehlgeschlagen. Stand vom {0}.
+Could not update. Nothing fetched yet.|Não foi possível atualizar. Ainda não há dados.|No se pudo actualizar. Aún no hay datos.|Mise à jour impossible. Pas encore de données.|Aktualisierung fehlgeschlagen. Noch keine Daten.
+Updated on {0}.|Atualizado em {0}.|Actualizado el {0}.|Mis à jour le {0}.|Aktualisiert am {0}.
+Fetching...|A obter...|Obteniendo...|Chargement...|Wird geladen...
+No headlines right now.|Sem notícias de momento.|Sin noticias por ahora.|Aucune actualité pour le moment.|Zurzeit keine Meldungen.
+Renting and housing law|Leis do arrendamento e habitação|Leyes de alquiler y vivienda|Lois sur la location et le logement|Miet- und Wohnrecht
+Headlines can be wrong or old. Confirm a law in the official gazette.|As notícias podem estar erradas ou desatualizadas. Confirma a lei no Diário da República.|Las noticias pueden ser erróneas o antiguas. Confirma la ley en el boletín oficial.|Les titres peuvent être faux ou anciens. Vérifiez la loi au journal officiel.|Meldungen können falsch oder alt sein. Gesetze im Amtsblatt prüfen.
+Euribor news|Notícias da Euribor|Noticias del Euríbor|Actualités de l'Euribor|Euribor-Nachrichten

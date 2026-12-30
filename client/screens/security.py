@@ -18,6 +18,8 @@ from data.security import MAX_LABEL, Alert, Device, Port, Scanner
 from i18n import tr
 from logic.formatting import day
 from screens import security_charts as charts
+from screens import security_extras as extras
+from screens.security_help import security_help
 from screens.common import (
     M, S, TOUCH, XS, card, grid, heading, muted, pair, secondary_button, status_line, title,
 )
@@ -678,6 +680,7 @@ def _port_rows(device: Device) -> list[ft.Control]:
             icon, f"{text(port)} · {tr(word)}. {tr(risk.why)}",
             ft.Colors.ERROR if risk.severity == "critical" else None,
         ))
+        rows.append(muted(tr("What to do: {0}", tr(risk.todo))))
     if harmless:
         listed = ", ".join(harmless[:MAX_HARMLESS_PORTS])
         if len(harmless) > MAX_HARMLESS_PORTS:
@@ -890,6 +893,10 @@ def _scanners_card(app, scanners: list[Scanner]) -> ft.Control:
 
 
 def security_view(app) -> list[ft.Control]:
+    return [*_security_view(app), extras.guide_card(), *security_help()]
+
+
+def _security_view(app) -> list[ft.Control]:
     repo, house_id = app.repo, app.house.id
     scanners = repo.list_scanners(house_id)
     devices = repo.list_devices(house_id)
@@ -917,6 +924,7 @@ def security_view(app) -> list[ft.Control]:
     return [
         header,
         _status_card(status, len(devices), _gauge_part(app, status, devices, animate)),
+        *extras.overview(app, devices, status, find_risk),
         *_charts_section(app, status, devices, animate),
         *_map_section(app, devices, rooms),
         *_alerts_section(app, alerts, by_id, rooms),

@@ -1,0 +1,37 @@
+"""Suggestions of the local AI, for both repositories."""
+
+from uuid import UUID
+
+from data.repository import RepositoryError
+from i18n import tr
+from logic import vision
+from logic.furniture import KINDS
+
+
+class VisionMemory:
+    def see_furniture(self, house_id: UUID, room_id: UUID) -> list[tuple[str, dict]]:
+        """(wall, what was seen) for the newest photo of each wall."""
+        newest = {p.wall: p for p in self.photos(house_id) if p.room_id == room_id}
+        try:
+            return [(wall, seen) for wall, photo in newest.items()
+                    for seen in vision.furniture_in(
+                        self.photo_data(house_id, photo), list(KINDS))]
+        except vision.VisionError as error:
+            raise RepositoryError(tr(str(error))) from None
+
+    def see_rooms(self, house_id: UUID, document) -> list[dict]:
+        try:
+            return vision.rooms_in(self.plan_image(house_id, document))
+        except vision.VisionError as error:
+            raise RepositoryError(tr(str(error))) from None
+
+
+class VisionHttp:
+    def see_furniture(self, house_id: UUID, room_id: UUID) -> list[tuple[str, dict]]:
+        rows = self._send("POST", f"/houses/{house_id}/vision/rooms/{room_id}",
+                          params={"kinds": ",".join(KINDS)}, timeout=vision.TIMEOUT * 4).json()
+        return [(r["wall"], r) for r in rows]
+
+    def see_rooms(self, house_id: UUID, document) -> list[dict]:
+        return self._send("POST", f"/houses/{house_id}/vision/plan/{document.id}",
+                          timeout=vision.TIMEOUT).json()

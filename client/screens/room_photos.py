@@ -10,6 +10,7 @@ from i18n import tr
 from logic.plan import DEFAULT_ASPECT
 from screens.common import M, S, TOUCH, card, muted, secondary_button, title
 from screens.furniture import Editor
+from screens.suggestions import furniture_button
 
 TURN = ("north", "east", "south", "west")
 
@@ -120,6 +121,7 @@ def room_view(app, state, room, aspect: float = DEFAULT_ASPECT) -> list[ft.Contr
                     with_data=True,
                 ),
             ),
+            *([furniture_button(app, room)] if photos else []),
             *rows,
             secondary_button(tr("Back to the floor plan"), back, ft.Icons.ARROW_BACK),
         ),

@@ -127,3 +127,16 @@ def grid(cards: list[ft.Control]) -> ft.ResponsiveRow:
     for item in cards:
         item.col = {"xs": 12, "md": 6}
     return ft.ResponsiveRow(spacing=M, run_spacing=M, controls=cards)
+
+
+# Pieces of each sample: (how many, width of each).
+_PIECES = {"╍": (3, 6), "┈": (5, 2)}
+
+
+def swatch(color: str, mark: str = "━") -> ft.Row:
+    """A short line sample for a legend, solid, dashed or dotted."""
+    count, width = _PIECES.get(mark[:1], (1, 24))
+    return ft.Row(width=24, spacing=3, tight=True, controls=[
+        ft.Container(width=width, height=4, bgcolor=color, border_radius=2)
+        for _ in range(count)
+    ])

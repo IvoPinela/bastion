@@ -10,8 +10,10 @@ from core.finance import Finance
 from data.models import Comparable, FixedCost, Payment, Profile
 from data.models import LineKind, NewExpense, NewLine
 from logic.forms import ExpenseForm, LineForm
+from screens.budget import seed_budget
 from screens.invest import seed_invest
 from screens.loan import seed_loan
+from screens.outlook import seed_outlook
 from screens.plan import seed_plan
 from screens.security import seed_security
 
@@ -91,9 +93,11 @@ def demo_repository(today: date | None = None) -> InMemoryRepository:
         repo.add_cost(home.id, FixedCost(None, kind, D(amount), how_often))
     seed_loan(repo, home.id)
     seed_invest(repo, home.id)
+    seed_outlook(repo, home.id)
     repo.save_draft(
         ExpenseForm(home.id, today, supplier="Tile Depot", lines=[LineForm(room_id=kitchen.id)])
     )
     seed_security(repo, home.id)
     seed_plan(repo, home.id)
+    seed_budget(repo)
     return repo

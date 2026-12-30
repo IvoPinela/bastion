@@ -12,6 +12,7 @@ import flet.canvas as cv
 
 from i18n import tr
 from logic.formatting import money
+from screens import chart_kit as kit
 from screens.common import S, XS, card, heading, muted, status_line
 
 CHART_HEIGHT = 180
@@ -88,39 +89,17 @@ def capital_chart(series: list[tuple[str, list[Decimal]]]) -> list[ft.Control]:
     if last <= 0:
         return [muted(tr("Nothing left to pay."))]
 
-    def resized(e):
-        e.control.shapes = line_shapes(values, e.width, e.height)
-        e.control.update()
-
-    canvas = cv.Canvas(
-        shapes=line_shapes(values, _FIRST_WIDTH, CHART_HEIGHT),
-        height=CHART_HEIGHT, on_resize=resized,
+    lines = kit.capital_parts(series, STYLES)
+    chart = kit.line_chart(
+        lines, tr("Line chart of the capital owed. The table below has the values."),
+        sentence=kit.capital_answer(series), selected=min(5, round(last / 12)),
     )
-    legend = [
-        ft.Row(spacing=S, controls=[
-            ft.Text(mark, color=color, weight=ft.FontWeight.W_700),
-            ft.Text(name, expand=True, size=13),
-        ])
-        for (name, _), (color, _, _, mark) in zip(series, STYLES)
-    ]
     table = [_cells("", *(name for name, _ in series), header=True)]
     table += [
         _cells(_when(m), *(money(v[m] if m < len(v) else Decimal("0")) for v in values))
         for m in sample_months(last)
     ]
-    return [
-        *legend,
-        muted(money(max(max(v) for v in values))),
-        ft.Semantics(
-            label=tr("Line chart of the capital owed. The table below has the values."),
-            content=canvas,
-        ),
-        ft.Row(
-            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-            controls=[muted(f"{money(Decimal(0))} · {tr('Now')}"), muted(_when(last))],
-        ),
-        *table,
-    ]
+    return [*chart, *table]
 
 
 def _bar(value: Decimal, top: Decimal, color: str, label: str) -> ft.ProgressBar:
@@ -139,6 +118,7 @@ def kind_chart(by_kind: dict) -> ft.Control:
         rows.append(muted(tr("No expenses yet.")))
     else:
         top = items[0][1].total
+        rows.append(kit.kind_answer(tr(items[0][0].capitalize()), top, total))
         for kind, amounts in items:
             name = tr(kind.capitalize())
             text = f"{money(amounts.total)} ({amounts.total / total:.0%})"
@@ -157,7 +137,7 @@ def room_chart(rooms: list) -> ft.Control:
     if not top:
         rows.append(muted(tr("Add rooms with a budget or expenses to compare them.")))
         return card(*rows)
-    rows.append(muted(tr("Upper bar: spent. Lower bar: budget.")))
+    rows += [kit.room_answer(rooms), muted(tr("Upper bar: spent. Lower bar: budget."))]
     for room in sorted(rooms, key=lambda r: -r.spent.total):
         over = bool(room.budget) and room.spent.total > room.budget
         spent = tr("{0} spent", money(room.spent.total))

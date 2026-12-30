@@ -18,6 +18,8 @@ from screens.plan import plan_view
 from screens.smart import smart_view
 from screens.security import security_view
 from screens.add_expense import AddExpenseScreen
+from screens.budget import budget_view
+from screens.similar import similar_view
 from screens.back_button import bind_back_button
 from screens.common import (
     DECIMAL_KEYBOARD, M, MAX_CONTENT_WIDTH, S, TOUCH, WIDE_BREAKPOINT, empty_state, muted,
@@ -39,10 +41,13 @@ DESTINATIONS = [
     ("Floor plan", ft.Icons.ARCHITECTURE_OUTLINED, ft.Icons.ARCHITECTURE),
     ("Security", ft.Icons.SECURITY_OUTLINED, ft.Icons.SECURITY),
     ("Smart home", ft.Icons.LIGHTBULB_OUTLINE, ft.Icons.LIGHTBULB),
+    ("My money", ft.Icons.SAVINGS_OUTLINED, ft.Icons.SAVINGS),
+    ("Similar houses", ft.Icons.TRAVEL_EXPLORE_OUTLINED, ft.Icons.TRAVEL_EXPLORE),
 ]
-VIEWS = [overview, rooms, expenses, property_view, plan_view, security_view, smart_view]
+VIEWS = [overview, rooms, expenses, property_view, plan_view, security_view, smart_view,
+         budget_view, similar_view]
 # Each mode shows only its own tabs, after the menu.
-MODES = ((0, 1, 2, 3, 4), (5,), (6,))
+MODES = ((0, 1, 2, 3, 4), (5,), (6,), (7,), (8,))
 
 
 class BastionApp:
