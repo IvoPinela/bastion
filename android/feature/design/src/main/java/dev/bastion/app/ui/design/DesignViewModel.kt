@@ -1,5 +1,11 @@
 package dev.bastion.app.ui.design
 
+import javax.inject.Inject
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
@@ -51,7 +57,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** One use case per action of the person. */
-internal class DesignActions(repository: DesignRepository) {
+internal class DesignActions @Inject constructor(repository: DesignRepository) {
     val load = LoadDesignUseCase(repository)
     val loadImage = LoadPlanImageUseCase(repository)
     val loadPhoto = LoadPhotoUseCase(repository)
@@ -106,11 +112,17 @@ internal data class DesignState(
     val notice: Notice? = null,
 )
 
-internal class DesignViewModel(
-    private val context: Context, // the application's
+@HiltViewModel(assistedFactory = DesignViewModel.Factory::class)
+internal class DesignViewModel @AssistedInject constructor(
+    @ApplicationContext private val context: Context,
     private val actions: DesignActions,
-    private val houseId: String,
+    @Assisted private val houseId: String,
 ) : ViewModel() {
+    @AssistedFactory
+    interface Factory {
+        fun create(houseId: String): DesignViewModel
+    }
+
     private val _state = MutableStateFlow(DesignState())
     val state: StateFlow<DesignState> = _state.asStateFlow()
 

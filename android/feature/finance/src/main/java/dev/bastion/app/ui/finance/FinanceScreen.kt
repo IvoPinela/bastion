@@ -20,42 +20,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import dev.bastion.app.data.AppSession
-import dev.bastion.app.data.finance.ApiBudgetRepository
-import dev.bastion.app.data.finance.ApiHouseFinanceRepository
-import dev.bastion.app.data.finance.BudgetRepository
-import dev.bastion.app.data.finance.DemoBudgetRepository
-import dev.bastion.app.data.finance.DemoHouseFinanceRepository
-import dev.bastion.app.data.finance.DemoMarketRepository
-import dev.bastion.app.data.finance.HouseFinanceRepository
-import dev.bastion.app.data.finance.HttpMarketRepository
-import dev.bastion.app.data.finance.MarketRepository
 import dev.bastion.app.domain.House
 import dev.bastion.feature.finance.R
-import java.io.File
-
-/** The repositories of this feature, one of each per session. */
-internal class FinanceData(
-    val budgets: BudgetRepository,
-    val houses: HouseFinanceRepository,
-    val market: MarketRepository,
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FinanceScreen(session: AppSession, house: House, onBack: () -> Unit) {
-    val cache = LocalContext.current.applicationContext.cacheDir
-    val data = session.keep("finance-data") {
-        val client = session.client
-        if (client == null) {
-            FinanceData(DemoBudgetRepository(), DemoHouseFinanceRepository(), DemoMarketRepository())
-        } else {
-            FinanceData(ApiBudgetRepository(client), ApiHouseFinanceRepository(client),
-                HttpMarketRepository(File(cache, "finance_news.json")))
-        }
-    }
+fun FinanceScreen(house: House, onBack: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf(R.string.finance_tab_money, R.string.finance_tab_forecast,
         R.string.finance_tab_similar, R.string.finance_tab_news)
@@ -83,10 +54,10 @@ fun FinanceScreen(session: AppSession, house: House, onBack: () -> Unit) {
             }
             pages.SaveableStateProvider(tab) {
                 when (tab) {
-                    0 -> MoneyScreen(data, house)
-                    1 -> ForecastScreen(data, house)
-                    2 -> SimilarScreen(data, house)
-                    else -> NewsScreen(data)
+                    0 -> MoneyScreen(house)
+                    1 -> ForecastScreen(house)
+                    2 -> SimilarScreen(house)
+                    else -> NewsScreen()
                 }
             }
         }

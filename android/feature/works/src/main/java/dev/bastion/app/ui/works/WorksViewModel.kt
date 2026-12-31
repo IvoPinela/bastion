@@ -1,5 +1,9 @@
 package dev.bastion.app.ui.works
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -76,22 +80,31 @@ internal data class WorksState(
     val openUrl: String? = null,
 )
 
-internal class WorksViewModel(private val house: House, repository: WorksRepository) : ViewModel() {
+@HiltViewModel(assistedFactory = WorksViewModel.Factory::class)
+internal class WorksViewModel @AssistedInject constructor(
+    repository: WorksRepository,
+    private val getWorks: GetWorksUseCase,
+    private val createHouse: CreateHouseUseCase,
+    private val updateHouse: UpdateHouseUseCase,
+    private val addRoom: AddRoomUseCase,
+    private val editRoom: EditRoomUseCase,
+    private val deleteRoom: DeleteRoomUseCase,
+    private val filterExpenses: FilterExpensesUseCase,
+    private val addExpense: AddExpenseUseCase,
+    private val editExpense: EditExpenseUseCase,
+    private val deleteExpense: DeleteExpenseUseCase,
+    private val attachmentUrl: GetAttachmentUrlUseCase,
+    private val saveDraft: SaveDraftUseCase,
+    private val discardDraft: DiscardDraftUseCase,
+    @Assisted private val house: House,
+) : ViewModel() {
+    @AssistedFactory
+    interface Factory {
+        fun create(house: House): WorksViewModel
+    }
+
     val isDemo = repository.isDemo
 
-    private val getWorks = GetWorksUseCase(repository)
-    private val createHouse = CreateHouseUseCase(repository)
-    private val updateHouse = UpdateHouseUseCase(repository)
-    private val addRoom = AddRoomUseCase(repository)
-    private val editRoom = EditRoomUseCase(repository)
-    private val deleteRoom = DeleteRoomUseCase(repository)
-    private val filterExpenses = FilterExpensesUseCase()
-    private val addExpense = AddExpenseUseCase(repository)
-    private val editExpense = EditExpenseUseCase(repository)
-    private val deleteExpense = DeleteExpenseUseCase(repository)
-    private val attachmentUrl = GetAttachmentUrlUseCase(repository)
-    private val saveDraft = SaveDraftUseCase(repository)
-    private val discardDraft = DiscardDraftUseCase(repository)
 
     private val _state = MutableStateFlow(WorksState())
     val state: StateFlow<WorksState> = _state.asStateFlow()

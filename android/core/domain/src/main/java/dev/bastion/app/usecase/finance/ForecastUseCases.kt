@@ -1,5 +1,6 @@
 package dev.bastion.app.usecase.finance
 
+import javax.inject.Inject
 import dev.bastion.app.data.finance.HouseFinanceRepository
 import dev.bastion.app.domain.finance.CondoWork
 import dev.bastion.app.domain.finance.Factors
@@ -33,29 +34,29 @@ data class ForecastData(
     val scenario: Rental get() = rental ?: suggestedRental(property)
 }
 
-class LoadForecastUseCase(private val houses: HouseFinanceRepository) {
+class LoadForecastUseCase @Inject constructor(private val houses: HouseFinanceRepository) {
     suspend operator fun invoke(houseId: String) = ForecastData(
         houses.property(houseId), houses.loan(houseId), houses.rental(houseId),
         houses.factors(houseId), houses.condoWorks(houseId), houses.expenses(houseId),
     )
 }
 
-class SaveFactorsUseCase(private val houses: HouseFinanceRepository) {
+class SaveFactorsUseCase @Inject constructor(private val houses: HouseFinanceRepository) {
     suspend operator fun invoke(houseId: String, factors: Factors) =
         houses.saveFactors(houseId, factors)
 }
 
-class AddCondoWorkUseCase(private val houses: HouseFinanceRepository) {
+class AddCondoWorkUseCase @Inject constructor(private val houses: HouseFinanceRepository) {
     suspend operator fun invoke(houseId: String, work: CondoWork) =
         houses.addCondoWork(houseId, work)
 }
 
-class DeleteCondoWorkUseCase(private val houses: HouseFinanceRepository) {
+class DeleteCondoWorkUseCase @Inject constructor(private val houses: HouseFinanceRepository) {
     suspend operator fun invoke(houseId: String, workId: String) =
         houses.deleteCondoWork(houseId, workId)
 }
 
-class SaveRentalUseCase(private val houses: HouseFinanceRepository) {
+class SaveRentalUseCase @Inject constructor(private val houses: HouseFinanceRepository) {
     /** The price paid belongs to the house's figures; it is saved only when it changed. */
     suspend operator fun invoke(houseId: String, rental: Rental, price: BigDecimal) {
         if (!isValid(rental)) throw InvalidFiguresException()
@@ -67,7 +68,7 @@ class SaveRentalUseCase(private val houses: HouseFinanceRepository) {
     }
 }
 
-class BuildReportUseCase {
+class BuildReportUseCase @Inject constructor() {
     operator fun invoke(houseName: String, data: ForecastData): ReportData {
         val valuation = data.valuation
         val loan = data.loan?.takeIf { it.owes }

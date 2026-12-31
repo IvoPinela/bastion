@@ -1,5 +1,6 @@
 package dev.bastion.app.usecase.design
 
+import javax.inject.Inject
 import dev.bastion.app.data.design.DesignRepository
 import dev.bastion.app.domain.design.DesignException
 import dev.bastion.app.domain.design.Piece
@@ -10,7 +11,7 @@ import dev.bastion.app.domain.design.checkStyle
 import dev.bastion.app.domain.design.checkedItem
 import dev.bastion.app.domain.design.checkedRoom
 
-class SaveRoomUseCase(private val repository: DesignRepository) {
+class SaveRoomUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String, room: PlanRoom): PlanRoom =
         repository.saveRoom(houseId, checkedRoom(room))
 }
@@ -19,7 +20,7 @@ class SaveRoomUseCase(private val repository: DesignRepository) {
 data class DeletedRoom(val room: PlanRoom, val items: List<PlanItem>, val pieces: List<Piece>)
 
 /** What is recorded in the room goes with it; its photos must be deleted first. */
-class DeleteRoomUseCase(private val repository: DesignRepository) {
+class DeleteRoomUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String, room: PlanRoom): DeletedRoom {
         val id = requireNotNull(room.id)
         if (repository.photos(houseId).any { it.roomId == id }) {
@@ -32,7 +33,7 @@ class DeleteRoomUseCase(private val repository: DesignRepository) {
     }
 }
 
-class RestoreRoomUseCase(private val repository: DesignRepository) {
+class RestoreRoomUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String, deleted: DeletedRoom) {
         val room = deleted.room
         val id = requireNotNull(repository.saveRoom(houseId, room.copy(id = null)).id)
@@ -46,7 +47,7 @@ class RestoreRoomUseCase(private val repository: DesignRepository) {
     }
 }
 
-class SaveRoomStyleUseCase(private val repository: DesignRepository) {
+class SaveRoomStyleUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String, room: PlanRoom): PlanRoom {
         checkStyle(room.wallColor, room.floorColor, room.widthCm)
         return repository.saveRoomStyle(
@@ -54,12 +55,12 @@ class SaveRoomStyleUseCase(private val repository: DesignRepository) {
     }
 }
 
-class SaveItemUseCase(private val repository: DesignRepository) {
+class SaveItemUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String, item: PlanItem): PlanItem =
         repository.saveItem(houseId, checkedItem(item))
 }
 
-class DeleteItemUseCase(private val repository: DesignRepository) {
+class DeleteItemUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String, itemId: String) =
         repository.deleteItem(houseId, itemId)
 }

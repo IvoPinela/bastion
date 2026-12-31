@@ -1,5 +1,6 @@
 package dev.bastion.app.usecase.design
 
+import javax.inject.Inject
 import dev.bastion.app.data.design.DesignRepository
 import dev.bastion.app.domain.design.MAX_ROOM_NAME
 import dev.bastion.app.domain.design.Piece
@@ -13,7 +14,7 @@ import dev.bastion.app.domain.design.pieceFromPhoto
 import dev.bastion.app.domain.design.withoutRepeats
 
 /** Asks the local model for rooms; returns only new ones and saves nothing. */
-class SuggestRoomsUseCase(private val repository: DesignRepository) {
+class SuggestRoomsUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String, documentId: String): List<SeenRoom> {
         val seen = repository.seeRooms(houseId, documentId)
         return newRooms(seen, repository.plan(houseId).rooms)
@@ -21,7 +22,7 @@ class SuggestRoomsUseCase(private val repository: DesignRepository) {
 }
 
 /** Saves the rooms the person kept ticked. */
-class ConfirmRoomsUseCase(private val repository: DesignRepository) {
+class ConfirmRoomsUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String, rooms: List<SeenRoom>) {
         rooms.forEach {
             val rect = clampRect(it.x, it.y, it.w, it.h)
@@ -33,7 +34,7 @@ class ConfirmRoomsUseCase(private val repository: DesignRepository) {
 }
 
 /** Asks the local model for furniture; returns only new pieces and saves nothing. */
-class SuggestFurnitureUseCase(private val repository: DesignRepository) {
+class SuggestFurnitureUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String, roomId: String): List<Piece> {
         val found = repository.seeFurniture(houseId, roomId).map { pieceFromPhoto(roomId, it) }
         val there = repository.furniture(houseId).filter { it.roomId == roomId }
@@ -41,7 +42,7 @@ class SuggestFurnitureUseCase(private val repository: DesignRepository) {
     }
 }
 
-class ConfirmFurnitureUseCase(private val repository: DesignRepository) {
+class ConfirmFurnitureUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String, pieces: List<Piece>) {
         pieces.forEach { repository.saveFurniture(houseId, checkedPiece(it)) }
     }

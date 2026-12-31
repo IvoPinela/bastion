@@ -1,5 +1,6 @@
 package dev.bastion.app.usecase.property
 
+import javax.inject.Inject
 import dev.bastion.app.data.property.PropertyRepository
 import dev.bastion.app.domain.property.InvestmentEstimate
 import dev.bastion.app.domain.property.Loan
@@ -30,7 +31,7 @@ data class PropertyOverview(
     val investment: InvestmentEstimate?,
 )
 
-class GetPropertyUseCase(private val repository: PropertyRepository) {
+class GetPropertyUseCase @Inject constructor(private val repository: PropertyRepository) {
     suspend operator fun invoke(
         houseId: String, today: LocalDate = LocalDate.now(),
     ): PropertyOverview {

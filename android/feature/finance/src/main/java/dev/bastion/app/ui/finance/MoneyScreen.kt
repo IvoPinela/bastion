@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.finance
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -66,8 +67,10 @@ private fun certificateName(kind: String) =
     else R.string.finance_certificate_tesouro
 
 @Composable
-internal fun MoneyScreen(data: FinanceData, house: House) {
-    val model = viewModel(key = "finance-money-${house.id}") { MoneyViewModel(data, house.id) }
+internal fun MoneyScreen(house: House) {
+    val model = hiltViewModel<MoneyViewModel, MoneyViewModel.Factory>(
+        key = "finance-money-${house.id}",
+    ) { it.create(house.id) }
     var section by rememberSaveable { mutableStateOf("month") }
     var dialog by rememberSaveable { mutableStateOf("") }
     LoadPage(model) { overview ->

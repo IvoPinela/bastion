@@ -1,5 +1,6 @@
 package dev.bastion.app.usecase.finance
 
+import javax.inject.Inject
 import dev.bastion.app.data.finance.BudgetRepository
 import dev.bastion.app.data.finance.HouseFinanceRepository
 import dev.bastion.app.domain.finance.ACCOUNT_KINDS
@@ -31,7 +32,7 @@ private suspend fun BudgetRepository.save(change: (Budget) -> Budget): Budget = 
 
 data class MoneyOverview(val budget: Budget, val housing: Housing, val loan: Loan?)
 
-class LoadMoneyUseCase(private val budgets: BudgetRepository,
+class LoadMoneyUseCase @Inject constructor(private val budgets: BudgetRepository,
                        private val houses: HouseFinanceRepository) {
     suspend operator fun invoke(houseId: String): MoneyOverview {
         val loan = houses.loan(houseId)
@@ -40,7 +41,7 @@ class LoadMoneyUseCase(private val budgets: BudgetRepository,
     }
 }
 
-class EditMonthUseCase(private val budgets: BudgetRepository) {
+class EditMonthUseCase @Inject constructor(private val budgets: BudgetRepository) {
     /** Only the figures of the month change; accounts, certificates and dates stay. */
     suspend operator fun invoke(new: Budget) = budgets.save {
         new.copy(saveRate = it.saveRate, confirmed = it.confirmed, accounts = it.accounts,
@@ -48,59 +49,59 @@ class EditMonthUseCase(private val budgets: BudgetRepository) {
     }
 }
 
-class UpdateBalancesUseCase(private val budgets: BudgetRepository) {
+class UpdateBalancesUseCase @Inject constructor(private val budgets: BudgetRepository) {
     suspend operator fun invoke(balances: Map<String, BigDecimal>) = budgets.save {
         it.copy(accounts = ACCOUNT_KINDS.map { kind -> Account(kind, balances[kind] ?: BigDecimal.ZERO) })
     }
 }
 
-class AddCertificateUseCase(private val budgets: BudgetRepository) {
+class AddCertificateUseCase @Inject constructor(private val budgets: BudgetRepository) {
     suspend operator fun invoke(certificate: Certificate) = budgets.save {
         it.copy(certificates = it.certificates + certificate)
     }
 }
 
-class DeleteCertificateUseCase(private val budgets: BudgetRepository) {
+class DeleteCertificateUseCase @Inject constructor(private val budgets: BudgetRepository) {
     suspend operator fun invoke(certificate: Certificate) = budgets.save {
         it.copy(certificates = it.certificates - certificate)
     }
 }
 
-class SetSaveRateUseCase(private val budgets: BudgetRepository) {
+class SetSaveRateUseCase @Inject constructor(private val budgets: BudgetRepository) {
     suspend operator fun invoke(percent: Int) = budgets.save { it.copy(saveRate = percent) }
 }
 
-class ConfirmSalaryUseCase(private val budgets: BudgetRepository) {
+class ConfirmSalaryUseCase @Inject constructor(private val budgets: BudgetRepository) {
     suspend operator fun invoke(housing: Housing, today: LocalDate) = budgets.save {
         val plan = monthPlan(it, housing, today.monthValue)
         confirmSalary(it, plan, proposeSplit(plan, it.saveRate), today)
     }
 }
 
-class AddPaymentUseCase(private val budgets: BudgetRepository) {
+class AddPaymentUseCase @Inject constructor(private val budgets: BudgetRepository) {
     suspend operator fun invoke(due: Due) = budgets.save { it.copy(payments = it.payments + due) }
 }
 
-class DeletePaymentUseCase(private val budgets: BudgetRepository) {
+class DeletePaymentUseCase @Inject constructor(private val budgets: BudgetRepository) {
     suspend operator fun invoke(due: Due) = budgets.save { it.copy(payments = it.payments - due) }
 }
 
-class SimulateGoalUseCase {
+class SimulateGoalUseCase @Inject constructor() {
     operator fun invoke(goal: BigDecimal, saved: BigDecimal, monthly: BigDecimal): Int? =
         monthsToGoal(goal, saved, monthly)
 }
 
-class SimulateEuriborRiseUseCase {
+class SimulateEuriborRiseUseCase @Inject constructor() {
     operator fun invoke(loan: Loan, points: BigDecimal): BigDecimal =
         euriborUp(loan.capital, loan.annualRate, loan.months, points)
 }
 
-class SimulateRoomRentUseCase {
+class SimulateRoomRentUseCase @Inject constructor() {
     operator fun invoke(rent: BigDecimal, taxRate: BigDecimal, extra: BigDecimal): BigDecimal =
         roomRent(rent, taxRate, extra)
 }
 
-class SimulateAmortiseUseCase {
+class SimulateAmortiseUseCase @Inject constructor() {
     operator fun invoke(loan: Loan, amount: BigDecimal, savingsRate: BigDecimal,
                         on: LocalDate): AmortiseChoice =
         amortiseOrSave(loan.capital, loan.annualRate, loan.months, loan.rateType, amount,

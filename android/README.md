@@ -13,7 +13,8 @@ unidirectional data flow, a domain layer of use cases, and one module per area.
 | `core:ui` | Theme and shared formatting |
 | `feature:*` | Screens and view models: login, home, works, property, finance, design, security, tenants, tenant-detail, calendar, files |
 
-Dependencies are passed by hand (no dependency injection library).
+Dependencies are injected with Hilt. `SessionManager` holds who is signed in, and
+`RepositoryModule` hands each view model the real repository or the demo one.
 
 ## Build
 

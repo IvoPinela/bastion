@@ -2,6 +2,7 @@
 
 package dev.bastion.app.ui.tenants
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -96,15 +97,9 @@ private fun plain(text: String): String =
     Normalizer.normalize(text, Normalizer.Form.NFD).replace(MARKS, "").lowercase()
 
 @Composable
-fun TenantsScreen(repository: Repository, house: House?, onHouse: (House) -> Unit,
+fun TenantsScreen(house: House?, onHouse: (House) -> Unit,
                   onOpen: (String) -> Unit, onCalendar: () -> Unit, onSignOut: () -> Unit) {
-    val model = viewModel(key = "tenants-${System.identityHashCode(repository)}") {
-        TenantsViewModel(
-            GetHousesUseCase(repository), GetTenantsUseCase(repository),
-            GetPeopleUseCase(repository), GetEventsUseCase(repository),
-            SaveTenantUseCase(repository), DeleteTenantUseCase(repository),
-        )
-    }
+    val model = hiltViewModel<TenantsViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val form by model.form.collectAsStateWithLifecycle()
     val notice by model.notice.collectAsStateWithLifecycle()

@@ -1,4 +1,6 @@
 plugins {
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
     alias(libs.plugins.android.library)
 }
 
@@ -15,6 +17,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
     api(project(":core:model"))
     api(project(":core:data"))
     testImplementation(libs.junit)

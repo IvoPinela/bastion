@@ -1,5 +1,7 @@
 package dev.bastion.app.ui.home
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.data.RepositoryException
@@ -15,7 +17,8 @@ data class HomeState(
     val error: String? = null,
 )
 
-class HomeViewModel(private val getHouses: GetHousesUseCase) : ViewModel() {
+@HiltViewModel
+class HomeViewModel @Inject constructor(private val getHouses: GetHousesUseCase) : ViewModel() {
     private val mutable = MutableStateFlow(HomeState())
     val state = mutable.asStateFlow()
 

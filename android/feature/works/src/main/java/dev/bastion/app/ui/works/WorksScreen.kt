@@ -2,6 +2,7 @@
 
 package dev.bastion.app.ui.works
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -52,12 +53,9 @@ import dev.bastion.feature.works.R
 
 @Composable
 fun WorksScreen(session: AppSession, house: House, onBack: () -> Unit) {
-    val model = viewModel(key = "works-${session.hashCode()}-${house.id}") {
-        val repository = session.keep<WorksRepository>("works") {
-            session.client?.let { ApiWorksRepository(it) } ?: DemoWorksRepository()
-        }
-        WorksViewModel(house, repository)
-    }
+    val model = hiltViewModel<WorksViewModel, WorksViewModel.Factory>(
+        key = "works-${session.hashCode()}-${house.id}",
+    ) { it.create(house) }
     val state by model.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }

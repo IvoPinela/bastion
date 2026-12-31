@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.files
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -73,20 +74,11 @@ private const val MAX_PICKED = 10
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilesScreen(repository: Repository, houseId: String, tenantId: String, onBack: () -> Unit) {
+fun FilesScreen(houseId: String, tenantId: String, onBack: () -> Unit) {
     val context = LocalContext.current
-    val model: FilesViewModel = viewModel(
+    val model: FilesViewModel = hiltViewModel<FilesViewModel, FilesViewModel.Factory>(
         key = "files-$houseId-$tenantId",
-        factory = viewModelFactory {
-            initializer {
-                FilesViewModel(
-                    context.applicationContext, GetTenantFilesUseCase(repository),
-                    AddTenantFileUseCase(repository), GetTenantFileUrlUseCase(repository),
-                    DeleteTenantFileUseCase(repository), houseId, tenantId,
-                )
-            }
-        },
-    )
+    ) { it.create(houseId, tenantId) }
     val state by model.state.collectAsStateWithLifecycle()
     val busy = state.progress != null
 

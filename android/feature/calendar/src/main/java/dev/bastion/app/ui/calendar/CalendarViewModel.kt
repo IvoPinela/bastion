@@ -1,5 +1,9 @@
 package dev.bastion.app.ui.calendar
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.data.RepositoryException
@@ -89,8 +93,16 @@ sealed interface CalendarUiState {
         CalendarUiState
 }
 
-class CalendarViewModel(private val getTenants: GetTenantsUseCase, private val houseId: String) :
-    ViewModel() {
+@HiltViewModel(assistedFactory = CalendarViewModel.Factory::class)
+class CalendarViewModel @AssistedInject constructor(
+    private val getTenants: GetTenantsUseCase,
+    @Assisted private val houseId: String,
+) : ViewModel() {
+    @AssistedFactory
+    interface Factory {
+        fun create(houseId: String): CalendarViewModel
+    }
+
 
     private val _state = MutableStateFlow<CalendarUiState>(CalendarUiState.Loading)
     val state: StateFlow<CalendarUiState> = _state.asStateFlow()

@@ -1,5 +1,6 @@
 package dev.bastion.app.usecase.works
 
+import javax.inject.Inject
 import dev.bastion.app.data.works.WorksRepository
 import dev.bastion.app.domain.House
 import dev.bastion.app.domain.works.Expense
@@ -21,7 +22,7 @@ data class Works(
     val summary: Summary,
 )
 
-class GetWorksUseCase(private val repository: WorksRepository) {
+class GetWorksUseCase @Inject constructor(private val repository: WorksRepository) {
     suspend operator fun invoke(house: House): Works {
         val found = repository.house(house)
         val rooms = repository.rooms(house.id)

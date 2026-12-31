@@ -1,5 +1,10 @@
 package dev.bastion.app.ui.files
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
@@ -42,15 +47,22 @@ data class FilesState(
 
 private val STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
 
-class FilesViewModel(
-    private val context: Context,
+@HiltViewModel(assistedFactory = FilesViewModel.Factory::class)
+class FilesViewModel @AssistedInject constructor(
+    @ApplicationContext private val context: Context,
     private val getFiles: GetTenantFilesUseCase,
     private val addFile: AddTenantFileUseCase,
     private val getFileUrl: GetTenantFileUrlUseCase,
     private val deleteFile: DeleteTenantFileUseCase,
-    private val houseId: String,
-    private val tenantId: String,
+    @Assisted("houseId") private val houseId: String,
+    @Assisted("tenantId") private val tenantId: String,
 ) : ViewModel() {
+    @AssistedFactory
+    interface Factory {
+        fun create(@Assisted("houseId") houseId: String,
+                   @Assisted("tenantId") tenantId: String): FilesViewModel
+    }
+
     private val _state = MutableStateFlow(FilesState())
     val state: StateFlow<FilesState> = _state.asStateFlow()
 

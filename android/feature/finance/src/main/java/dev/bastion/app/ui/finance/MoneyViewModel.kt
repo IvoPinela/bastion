@@ -1,5 +1,9 @@
 package dev.bastion.app.ui.finance
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dev.bastion.app.domain.finance.Budget
 import dev.bastion.app.domain.finance.Certificate
 import dev.bastion.app.domain.finance.Due
@@ -21,22 +25,31 @@ import dev.bastion.feature.finance.R
 import java.math.BigDecimal
 import java.time.LocalDate
 
-internal class MoneyViewModel(data: FinanceData, houseId: String) : LoadViewModel<MoneyOverview>(
-    { LoadMoneyUseCase(data.budgets, data.houses)(houseId) },
+@HiltViewModel(assistedFactory = MoneyViewModel.Factory::class)
+internal class MoneyViewModel @AssistedInject constructor(
+    loadMoney: LoadMoneyUseCase,
+    private val editMonth: EditMonthUseCase,
+    private val updateBalances: UpdateBalancesUseCase,
+    private val addCertificate: AddCertificateUseCase,
+    private val deleteCertificate: DeleteCertificateUseCase,
+    private val setSaveRate: SetSaveRateUseCase,
+    private val confirmSalary: ConfirmSalaryUseCase,
+    private val addPayment: AddPaymentUseCase,
+    private val deletePayment: DeletePaymentUseCase,
+    val simulateGoal: SimulateGoalUseCase,
+    val simulateEuribor: SimulateEuriborRiseUseCase,
+    val simulateRoomRent: SimulateRoomRentUseCase,
+    val simulateAmortise: SimulateAmortiseUseCase,
+    @Assisted houseId: String,
+) : LoadViewModel<MoneyOverview>(
+    { loadMoney(houseId) },
 ) {
-    private val editMonth = EditMonthUseCase(data.budgets)
-    private val updateBalances = UpdateBalancesUseCase(data.budgets)
-    private val addCertificate = AddCertificateUseCase(data.budgets)
-    private val deleteCertificate = DeleteCertificateUseCase(data.budgets)
-    private val setSaveRate = SetSaveRateUseCase(data.budgets)
-    private val confirmSalary = ConfirmSalaryUseCase(data.budgets)
-    private val addPayment = AddPaymentUseCase(data.budgets)
-    private val deletePayment = DeletePaymentUseCase(data.budgets)
+    @AssistedFactory
+    interface Factory {
+        fun create(houseId: String): MoneyViewModel
+    }
 
-    val simulateGoal = SimulateGoalUseCase()
-    val simulateEuribor = SimulateEuriborRiseUseCase()
-    val simulateRoomRent = SimulateRoomRentUseCase()
-    val simulateAmortise = SimulateAmortiseUseCase()
+
 
     fun month(budget: Budget) = act { editMonth(budget) }
     fun balances(values: Map<String, BigDecimal>) = act { updateBalances(values) }

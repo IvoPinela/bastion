@@ -1,5 +1,7 @@
 package dev.bastion.app.ui.login
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -37,7 +39,9 @@ data class LoginState(
     override fun toString() = "LoginState(busy=$busy, restoring=$restoring)"
 }
 
-class LoginViewModel(application: Application) : AndroidViewModel(application) {
+@HiltViewModel
+class LoginViewModel @Inject constructor(application: Application) :
+    AndroidViewModel(application) {
     private val messages = Messages { getApplication<Application>().getString(it) }
     private val store = TokenStore(application)
     private val auth = AuthClient(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_KEY, messages)

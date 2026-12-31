@@ -1,5 +1,6 @@
 package dev.bastion.app.usecase.security
 
+import javax.inject.Inject
 import dev.bastion.app.data.security.SecurityRepository
 import dev.bastion.app.domain.security.Alert
 import dev.bastion.app.domain.security.Device
@@ -14,7 +15,7 @@ import dev.bastion.app.domain.security.SmartHome
 private const val RECENT_CLOSED = 5
 
 /** Everything the network screen shows. */
-class GetNetworkUseCase(private val repository: SecurityRepository) {
+class GetNetworkUseCase @Inject constructor(private val repository: SecurityRepository) {
     suspend operator fun invoke(houseId: String) = SecurityData(
         scanners = repository.scanners(houseId),
         devices = repository.devices(houseId),
@@ -25,7 +26,7 @@ class GetNetworkUseCase(private val repository: SecurityRepository) {
 }
 
 /** Trust, rename or place a device. */
-class UpdateDeviceUseCase(private val repository: SecurityRepository) {
+class UpdateDeviceUseCase @Inject constructor(private val repository: SecurityRepository) {
     suspend operator fun invoke(houseId: String, device: Device, changes: DeviceChanges) {
         // The API refuses an empty change.
         if (changes.isEmpty) return
@@ -35,12 +36,12 @@ class UpdateDeviceUseCase(private val repository: SecurityRepository) {
 }
 
 /** Close an alert, or reopen it. */
-class SetAlertAcknowledgedUseCase(private val repository: SecurityRepository) {
+class SetAlertAcknowledgedUseCase @Inject constructor(private val repository: SecurityRepository) {
     suspend operator fun invoke(houseId: String, alert: Alert, acknowledged: Boolean) =
         repository.setAlert(houseId, alert.id, acknowledged)
 }
 
-class CreateScannerUseCase(private val repository: SecurityRepository) {
+class CreateScannerUseCase @Inject constructor(private val repository: SecurityRepository) {
     suspend operator fun invoke(houseId: String, name: String): NewScanner {
         val label = name.trim().take(MAX_LABEL)
         require(label.isNotEmpty())
@@ -48,26 +49,26 @@ class CreateScannerUseCase(private val repository: SecurityRepository) {
     }
 }
 
-class RevokeScannerUseCase(private val repository: SecurityRepository) {
+class RevokeScannerUseCase @Inject constructor(private val repository: SecurityRepository) {
     suspend operator fun invoke(houseId: String, scannerId: String) =
         repository.revokeScanner(houseId, scannerId)
 }
 
-class GetHardeningUseCase(private val repository: SecurityRepository) {
+class GetHardeningUseCase @Inject constructor(private val repository: SecurityRepository) {
     operator fun invoke(houseId: String): Set<Hardening> = repository.hardeningDone(houseId)
 }
 
-class SetHardeningUseCase(private val repository: SecurityRepository) {
+class SetHardeningUseCase @Inject constructor(private val repository: SecurityRepository) {
     operator fun invoke(houseId: String, item: Hardening, done: Boolean) =
         repository.setHardening(houseId, item, done)
 }
 
-class GetSmartHomeUseCase(private val repository: SecurityRepository) {
+class GetSmartHomeUseCase @Inject constructor(private val repository: SecurityRepository) {
     suspend operator fun invoke(houseId: String): SmartHome = repository.smartHome(houseId)
 }
 
 /** Only what Home Assistant says can be switched, and is answering. */
-class SwitchSmartDeviceUseCase(private val repository: SecurityRepository) {
+class SwitchSmartDeviceUseCase @Inject constructor(private val repository: SecurityRepository) {
     suspend operator fun invoke(houseId: String, device: SmartDevice, on: Boolean) {
         require(device.controllable && device.available)
         repository.switchDevice(houseId, device.entityId, on)

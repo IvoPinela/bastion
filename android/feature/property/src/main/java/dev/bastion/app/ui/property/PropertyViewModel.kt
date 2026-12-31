@@ -1,5 +1,9 @@
 package dev.bastion.app.ui.property
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -74,10 +78,16 @@ data class PropertyState(
     val comparison: Comparison? = null,
 )
 
-class PropertyViewModel(
+@HiltViewModel(assistedFactory = PropertyViewModel.Factory::class)
+class PropertyViewModel @AssistedInject constructor(
     private val useCases: PropertyUseCases,
-    private val houseId: String,
+    @Assisted private val houseId: String,
 ) : ViewModel() {
+    @AssistedFactory
+    interface Factory {
+        fun create(houseId: String): PropertyViewModel
+    }
+
     private val _state = MutableStateFlow(PropertyState())
     val state: StateFlow<PropertyState> = _state.asStateFlow()
 

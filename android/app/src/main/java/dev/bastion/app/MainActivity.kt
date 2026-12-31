@@ -1,11 +1,15 @@
 package dev.bastion.app
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import dev.bastion.app.data.SessionManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,11 +33,26 @@ import dev.bastion.app.ui.login.LoginScreen
 import dev.bastion.app.ui.tenants.TenantsScreen
 
 /** Who is signed in and which house is open. Survives rotation. */
-class SessionViewModel : ViewModel() {
-    var app by mutableStateOf<AppSession?>(null)
+@HiltViewModel
+class SessionViewModel @Inject constructor(private val manager: SessionManager) : ViewModel() {
+    var app by mutableStateOf(manager.session)
+        private set
     var house by mutableStateOf<House?>(null)
+
+    fun open(session: AppSession) {
+        manager.session = session
+        app = session
+    }
+
+    fun close() {
+        app?.signOut()
+        manager.session = null
+        house = null
+        app = null
+    }
 }
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,24 +62,19 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun BastionApp(session: SessionViewModel = viewModel()) {
+private fun BastionApp(session: SessionViewModel = hiltViewModel()) {
     val app = session.app
     if (app == null) {
-        LoginScreen(onSignedIn = { session.app = it })
+        LoginScreen(onSignedIn = session::open)
         return
     }
-    val repository = app.tenants
     val nav = rememberNavController()
     val back: () -> Unit = { nav.popBackStack() }
-    val signOut = {
-        app.signOut()
-        session.house = null
-        session.app = null
-    }
+    val signOut = session::close
     NavHost(nav, startDestination = "home") {
         composable("home") {
             HomeScreen(
-                session = app,
+                sessionKey = app.hashCode(),
                 house = session.house,
                 onHouse = { session.house = it },
                 onOpen = { nav.navigate(it.route) },
@@ -68,13 +82,12 @@ private fun BastionApp(session: SessionViewModel = viewModel()) {
             )
         }
         composable("works") { session.house?.let { WorksScreen(app, it, back) } }
-        composable("property") { session.house?.let { PropertyScreen(app, it, back) } }
-        composable("finance") { session.house?.let { FinanceScreen(app, it, back) } }
+        composable("property") { session.house?.let { PropertyScreen(it, back) } }
+        composable("finance") { session.house?.let { FinanceScreen(it, back) } }
         composable("design") { session.house?.let { DesignScreen(app, it, back) } }
         composable("security") { session.house?.let { SecurityScreen(app, it, back) } }
         composable("tenants") {
             TenantsScreen(
-                repository = repository,
                 house = session.house,
                 onHouse = { session.house = it },
                 onOpen = { nav.navigate("tenant/$it") },
@@ -85,7 +98,6 @@ private fun BastionApp(session: SessionViewModel = viewModel()) {
         composable("tenant/{id}") { entry ->
             val id = entry.arguments?.getString("id").orEmpty()
             TenantDetailScreen(
-                repository = repository,
                 houseId = session.house?.id.orEmpty(),
                 tenantId = id,
                 onBack = { nav.popBackStack() },
@@ -94,7 +106,6 @@ private fun BastionApp(session: SessionViewModel = viewModel()) {
         }
         composable("tenant/{id}/files") { entry ->
             FilesScreen(
-                repository = repository,
                 houseId = session.house?.id.orEmpty(),
                 tenantId = entry.arguments?.getString("id").orEmpty(),
                 onBack = { nav.popBackStack() },
@@ -102,7 +113,6 @@ private fun BastionApp(session: SessionViewModel = viewModel()) {
         }
         composable("calendar") {
             CalendarScreen(
-                repository = repository,
                 houseId = session.house?.id.orEmpty(),
                 onBack = { nav.popBackStack() },
                 onOpen = { nav.navigate("tenant/$it") },

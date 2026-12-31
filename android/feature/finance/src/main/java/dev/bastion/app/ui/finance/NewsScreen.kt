@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.finance
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,8 +39,8 @@ private val STAMP = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
 private const val TICK = 60_000L
 
 @Composable
-internal fun NewsScreen(data: FinanceData) {
-    val model = viewModel(key = "finance-news") { NewsViewModel(data) }
+internal fun NewsScreen() {
+    val model = hiltViewModel<NewsViewModel>(key = "finance-news")
     val market by model.market.collectAsStateWithLifecycle()
     val refreshing by model.refreshing.collectAsStateWithLifecycle()
     LaunchedEffect(model) {

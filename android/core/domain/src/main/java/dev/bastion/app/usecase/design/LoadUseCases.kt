@@ -1,5 +1,6 @@
 package dev.bastion.app.usecase.design
 
+import javax.inject.Inject
 import dev.bastion.app.data.RepositoryException
 import dev.bastion.app.data.design.DesignRepository
 import dev.bastion.app.domain.design.HouseRoom
@@ -19,7 +20,7 @@ data class Design(
     val partial: Boolean,
 )
 
-class LoadDesignUseCase(private val repository: DesignRepository) {
+class LoadDesignUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String): Design {
         val plan = repository.plan(houseId)
         var partial = false
@@ -39,7 +40,7 @@ class LoadDesignUseCase(private val repository: DesignRepository) {
 }
 
 /** The newest floor plan that can be drawn; a PDF only when there is no picture. */
-class LoadPlanImageUseCase(private val repository: DesignRepository) {
+class LoadPlanImageUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String): PlanImage? {
         val documents = repository.planDocuments(houseId)
         val picture = documents.lastOrNull { it.isImage }
@@ -49,7 +50,7 @@ class LoadPlanImageUseCase(private val repository: DesignRepository) {
     }
 }
 
-class LoadPhotoUseCase(private val repository: DesignRepository) {
+class LoadPhotoUseCase @Inject constructor(private val repository: DesignRepository) {
     suspend operator fun invoke(houseId: String, photoId: String): ByteArray? =
         repository.photoData(houseId, photoId)
 }

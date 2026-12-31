@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.home
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import dev.bastion.app.data.AppSession
 import dev.bastion.app.domain.House
 import dev.bastion.app.usecase.GetHousesUseCase
 import dev.bastion.feature.home.R
@@ -56,15 +56,13 @@ enum class Area(val route: String, val title: Int, val hint: Int, val icon: Imag
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    session: AppSession,
+    sessionKey: Int,
     house: House?,
     onHouse: (House) -> Unit,
     onOpen: (Area) -> Unit,
     onSignOut: () -> Unit,
 ) {
-    val model = viewModel(key = "home-${session.hashCode()}") {
-        HomeViewModel(GetHousesUseCase(session.tenants))
-    }
+    val model = hiltViewModel<HomeViewModel>(key = "home-$sessionKey")
     val state by model.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { model.load() }
     LaunchedEffect(state.houses) {

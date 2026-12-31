@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.property
 
+import javax.inject.Inject
 import dev.bastion.app.data.property.PropertyRepository
 import dev.bastion.app.usecase.property.AddComparableUseCase
 import dev.bastion.app.usecase.property.AddCostUseCase
@@ -23,7 +24,7 @@ import dev.bastion.app.usecase.property.SimulateRepaymentUseCase
 import dev.bastion.app.usecase.property.UploadDocumentUseCase
 
 /** One use case per thing the person can do on this screen. */
-class PropertyUseCases(repository: PropertyRepository) {
+class PropertyUseCases @Inject constructor(repository: PropertyRepository) {
     val get = GetPropertyUseCase(repository)
     val saveProfile = SaveProfileUseCase(repository)
     val saveFinance = SaveFinanceUseCase(repository)

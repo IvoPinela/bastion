@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.finance
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,8 +51,10 @@ import kotlin.math.abs
 private val STAMP = DateTimeFormatter.ofPattern("dd/MM HH:mm")
 
 @Composable
-internal fun SimilarScreen(data: FinanceData, house: House) {
-    val model = viewModel(key = "finance-similar-${house.id}") { SimilarViewModel(data, house.id) }
+internal fun SimilarScreen(house: House) {
+    val model = hiltViewModel<SimilarViewModel, SimilarViewModel.Factory>(
+        key = "finance-similar-${house.id}",
+    ) { it.create(house.id) }
     var section by rememberSaveable { mutableStateOf(SALE) }
     LoadPage(model) { home ->
         Chips(

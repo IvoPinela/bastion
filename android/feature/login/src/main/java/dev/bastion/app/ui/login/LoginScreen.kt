@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.login
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +48,7 @@ import dev.bastion.app.data.AppSession
 
 @Composable
 fun LoginScreen(onSignedIn: (AppSession) -> Unit) {
-    val model: LoginViewModel = viewModel()
+    val model: LoginViewModel = hiltViewModel()
     val state by model.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.signedIn) {

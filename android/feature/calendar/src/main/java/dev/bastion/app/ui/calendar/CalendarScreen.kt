@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.calendar
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -44,11 +45,11 @@ import dev.bastion.app.usecase.tenants.GetTenantsUseCase
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CalendarScreen(repository: Repository, houseId: String, onBack: () -> Unit,
+fun CalendarScreen(houseId: String, onBack: () -> Unit,
                    onOpen: (String) -> Unit) {
-    val model: CalendarViewModel = viewModel(key = "calendar-$houseId") {
-        CalendarViewModel(GetTenantsUseCase(repository), houseId)
-    }
+    val model: CalendarViewModel = hiltViewModel<CalendarViewModel, CalendarViewModel.Factory>(
+        key = "calendar-$houseId",
+    ) { it.create(houseId) }
     val state by model.state.collectAsStateWithLifecycle()
     // Each time the screen comes back, a tenant may have been changed.
     LaunchedEffect(model) { model.load() }

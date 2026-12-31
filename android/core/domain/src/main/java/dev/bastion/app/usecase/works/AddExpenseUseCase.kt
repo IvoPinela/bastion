@@ -1,5 +1,6 @@
 package dev.bastion.app.usecase.works
 
+import javax.inject.Inject
 import dev.bastion.app.data.RepositoryException
 import dev.bastion.app.data.works.WorksRepository
 import dev.bastion.app.domain.works.FilesNotSavedException
@@ -8,7 +9,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 /** Saves the expense with its files, or nothing. */
-class AddExpenseUseCase(private val repository: WorksRepository) {
+class AddExpenseUseCase @Inject constructor(private val repository: WorksRepository) {
     // Not cancellable: leaving the screen must not leave half an expense behind.
     suspend operator fun invoke(houseId: String, expense: NewExpense) = withContext(NonCancellable) {
         checkFiles(expense)

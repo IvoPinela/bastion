@@ -2,6 +2,7 @@
 
 package dev.bastion.app.ui.detail
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -59,15 +60,11 @@ import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 @Composable
-fun TenantDetailScreen(repository: Repository, houseId: String, tenantId: String,
+fun TenantDetailScreen(houseId: String, tenantId: String,
                        onBack: () -> Unit, onFiles: () -> Unit) {
-    val model: TenantDetailViewModel = viewModel(key = "detail-$houseId-$tenantId") {
-        TenantDetailViewModel(
-            GetTenantRecordUseCase(repository), AddPersonUseCase(repository),
-            DeletePersonUseCase(repository), AddEventUseCase(repository),
-            DeleteEventUseCase(repository), houseId, tenantId,
-        )
-    }
+    val model: TenantDetailViewModel = hiltViewModel<TenantDetailViewModel, TenantDetailViewModel.Factory>(
+        key = "detail-$houseId-$tenantId",
+    ) { it.create(houseId, tenantId) }
     val state by model.state.collectAsStateWithLifecycle()
     val content = state as? DetailState.Content
 

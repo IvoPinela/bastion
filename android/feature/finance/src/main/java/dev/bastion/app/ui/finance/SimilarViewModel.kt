@@ -1,5 +1,9 @@
 package dev.bastion.app.ui.finance
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.domain.finance.Comparable
 import dev.bastion.app.domain.finance.SimilarAnswer
@@ -18,13 +22,21 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal class SimilarViewModel(data: FinanceData, private val houseId: String) :
-    LoadViewModel<HomeFigures>({ LoadHomeFiguresUseCase(data.houses)(houseId) }) {
-    private val search = SearchSimilarUseCase(data.houses)
-    private val keep = KeepListingUseCase(data.houses)
-    private val remove = DeleteComparableUseCase(data.houses)
-    private val useMedian = UseMedianPriceUseCase(data.houses)
-    val readListing = ReadListingUseCase()
+@HiltViewModel(assistedFactory = SimilarViewModel.Factory::class)
+internal class SimilarViewModel @AssistedInject constructor(
+    loadFigures: LoadHomeFiguresUseCase,
+    private val search: SearchSimilarUseCase,
+    private val keep: KeepListingUseCase,
+    private val remove: DeleteComparableUseCase,
+    private val useMedian: UseMedianPriceUseCase,
+    val readListing: ReadListingUseCase,
+    @Assisted private val houseId: String,
+) : LoadViewModel<HomeFigures>({ loadFigures(houseId) }) {
+    @AssistedFactory
+    interface Factory {
+        fun create(houseId: String): SimilarViewModel
+    }
+
 
     private val mutableResults = MutableStateFlow<Map<String, Load<SimilarAnswer>>>(emptyMap())
     /** By operation, "sale" or "rent". Kept so that changing tabs spends no searches. */

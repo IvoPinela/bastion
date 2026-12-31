@@ -1,5 +1,6 @@
 package dev.bastion.app.usecase.finance
 
+import javax.inject.Inject
 import dev.bastion.app.data.finance.HouseFinanceRepository
 import dev.bastion.app.domain.finance.Comparable
 import dev.bastion.app.domain.finance.NIL
@@ -19,7 +20,7 @@ data class HomeFigures(
     val paidPerM2: BigDecimal?,
 )
 
-class LoadHomeFiguresUseCase(private val houses: HouseFinanceRepository) {
+class LoadHomeFiguresUseCase @Inject constructor(private val houses: HouseFinanceRepository) {
     suspend operator fun invoke(houseId: String): HomeFigures {
         val property = houses.property(houseId)
         val rent = houses.rental(houseId)?.rent?.takeIf { it.signum() != 0 }
@@ -33,12 +34,12 @@ class LoadHomeFiguresUseCase(private val houses: HouseFinanceRepository) {
     }
 }
 
-class SearchSimilarUseCase(private val houses: HouseFinanceRepository) {
+class SearchSimilarUseCase @Inject constructor(private val houses: HouseFinanceRepository) {
     suspend operator fun invoke(houseId: String, operation: String, force: Boolean) =
         houses.similar(houseId, operation, force)
 }
 
-class KeepListingUseCase(private val houses: HouseFinanceRepository) {
+class KeepListingUseCase @Inject constructor(private val houses: HouseFinanceRepository) {
     suspend operator fun invoke(houseId: String, comparable: Comparable) {
         if (comparable.description.isBlank() || comparable.price.signum() <= 0 ||
             comparable.areaM2.signum() <= 0
@@ -50,18 +51,18 @@ class KeepListingUseCase(private val houses: HouseFinanceRepository) {
     }
 }
 
-class DeleteComparableUseCase(private val houses: HouseFinanceRepository) {
+class DeleteComparableUseCase @Inject constructor(private val houses: HouseFinanceRepository) {
     suspend operator fun invoke(houseId: String, comparableId: String) =
         houses.deleteComparable(houseId, comparableId)
 }
 
-class UseMedianPriceUseCase(private val houses: HouseFinanceRepository) {
+class UseMedianPriceUseCase @Inject constructor(private val houses: HouseFinanceRepository) {
     suspend operator fun invoke(houseId: String, medianPerM2: BigDecimal, source: String) {
         houses.saveFactors(houseId, houses.factors(houseId)
             .copy(medianPriceM2 = medianPerM2, medianSource = source.take(200)))
     }
 }
 
-class ReadListingUseCase {
+class ReadListingUseCase @Inject constructor() {
     operator fun invoke(text: String): Pasted = readListing(text)
 }

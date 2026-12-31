@@ -1,5 +1,7 @@
 package dev.bastion.app.ui.tenants
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.data.RepositoryException
@@ -49,7 +51,8 @@ data class TenantForm(
 /** A failure to tell once, while the content stays on screen. */
 data class Notice(val message: String?)
 
-class TenantsViewModel(
+@HiltViewModel
+class TenantsViewModel @Inject constructor(
     private val getHouses: GetHousesUseCase,
     private val getTenants: GetTenantsUseCase,
     private val getPeople: GetPeopleUseCase,

@@ -1,5 +1,9 @@
 package dev.bastion.app.ui.security
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -47,17 +51,22 @@ data class Notice(
     val undo: (() -> Unit)? = null,
 )
 
-class SecurityViewModel(
-    repository: SecurityRepository,
-    private val houseId: String,
+@HiltViewModel(assistedFactory = SecurityViewModel.Factory::class)
+class SecurityViewModel @AssistedInject constructor(
+    private val getNetwork: GetNetworkUseCase,
+    private val updateDevice: UpdateDeviceUseCase,
+    private val setAcknowledged: SetAlertAcknowledgedUseCase,
+    private val createScannerUseCase: CreateScannerUseCase,
+    private val revokeScannerUseCase: RevokeScannerUseCase,
+    private val getHardening: GetHardeningUseCase,
+    private val setHardening: SetHardeningUseCase,
+    @Assisted private val houseId: String,
 ) : ViewModel() {
-    private val getNetwork = GetNetworkUseCase(repository)
-    private val updateDevice = UpdateDeviceUseCase(repository)
-    private val setAcknowledged = SetAlertAcknowledgedUseCase(repository)
-    private val createScannerUseCase = CreateScannerUseCase(repository)
-    private val revokeScannerUseCase = RevokeScannerUseCase(repository)
-    private val getHardening = GetHardeningUseCase(repository)
-    private val setHardening = SetHardeningUseCase(repository)
+    @AssistedFactory
+    interface Factory {
+        fun create(houseId: String): SecurityViewModel
+    }
+
 
     private val _state = MutableStateFlow<NetworkState>(NetworkState.Loading)
     val state: StateFlow<NetworkState> = _state.asStateFlow()

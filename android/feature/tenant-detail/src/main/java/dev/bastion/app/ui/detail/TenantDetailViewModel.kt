@@ -1,5 +1,9 @@
 package dev.bastion.app.ui.detail
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.data.RepositoryException
@@ -35,15 +39,22 @@ sealed interface DetailState {
     ) : DetailState
 }
 
-class TenantDetailViewModel(
+@HiltViewModel(assistedFactory = TenantDetailViewModel.Factory::class)
+class TenantDetailViewModel @AssistedInject constructor(
     private val getRecord: GetTenantRecordUseCase,
     private val addPersonUseCase: AddPersonUseCase,
     private val deletePersonUseCase: DeletePersonUseCase,
     private val addEventUseCase: AddEventUseCase,
     private val deleteEventUseCase: DeleteEventUseCase,
-    private val houseId: String,
-    private val tenantId: String,
+    @Assisted("houseId") private val houseId: String,
+    @Assisted("tenantId") private val tenantId: String,
 ) : ViewModel() {
+    @AssistedFactory
+    interface Factory {
+        fun create(@Assisted("houseId") houseId: String,
+                   @Assisted("tenantId") tenantId: String): TenantDetailViewModel
+    }
+
     private val mutable = MutableStateFlow<DetailState>(DetailState.Loading)
     val state: StateFlow<DetailState> = mutable.asStateFlow()
 

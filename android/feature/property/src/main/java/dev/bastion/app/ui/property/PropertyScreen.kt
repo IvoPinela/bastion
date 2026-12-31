@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.property
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -64,10 +65,10 @@ internal fun Context.view(address: String): Boolean = try {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PropertyScreen(session: AppSession, house: House, onBack: () -> Unit) {
-    val model: PropertyViewModel = viewModel(key = "property-${house.id}") {
-        PropertyViewModel(PropertyUseCases(session.propertyRepository()), house.id)
-    }
+fun PropertyScreen(house: House, onBack: () -> Unit) {
+    val model: PropertyViewModel = hiltViewModel<PropertyViewModel, PropertyViewModel.Factory>(
+        key = "property-${house.id}",
+    ) { it.create(house.id) }
     val state by model.state.collectAsStateWithLifecycle()
     var section by rememberSaveable { mutableStateOf(Tab.HOUSE) }
     val snackbar = remember { SnackbarHostState() }

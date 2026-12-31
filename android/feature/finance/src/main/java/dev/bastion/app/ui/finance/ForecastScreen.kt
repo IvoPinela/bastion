@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.finance
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -54,10 +55,10 @@ import kotlin.math.roundToInt
 private const val INE_URL = "https://www.ine.pt"
 
 @Composable
-internal fun ForecastScreen(data: FinanceData, house: House) {
-    val model = viewModel(key = "finance-forecast-${house.id}") {
-        ForecastViewModel(data, house.id)
-    }
+internal fun ForecastScreen(house: House) {
+    val model = hiltViewModel<ForecastViewModel, ForecastViewModel.Factory>(
+        key = "finance-forecast-${house.id}",
+    ) { it.create(house.id) }
     var dialog by rememberSaveable { mutableStateOf("") }
     val edit = { name: String -> dialog = name }
 

@@ -2,6 +2,7 @@
 
 package dev.bastion.app.ui.security
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,10 +58,13 @@ private enum class Page(val label: Int) {
 
 @Composable
 fun SecurityScreen(session: AppSession, house: House, onBack: () -> Unit) {
-    val repository = session.securityRepository()
-    val key = "${System.identityHashCode(repository)}-${house.id}"
-    val model = viewModel(key = "security-$key") { SecurityViewModel(repository, house.id) }
-    val smart = viewModel(key = "smart-$key") { SmartViewModel(repository, house.id) }
+    val key = "${session.hashCode()}-${house.id}"
+    val model = hiltViewModel<SecurityViewModel, SecurityViewModel.Factory>(
+        key = "security-$key",
+    ) { it.create(house.id) }
+    val smart = hiltViewModel<SmartViewModel, SmartViewModel.Factory>(
+        key = "smart-$key",
+    ) { it.create(house.id) }
     val state by model.state.collectAsStateWithLifecycle()
     val smartState by smart.state.collectAsStateWithLifecycle()
     val hardening by model.hardening.collectAsStateWithLifecycle()

@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.design
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,12 +62,9 @@ internal sealed interface Editing {
 @Composable
 fun DesignScreen(session: AppSession, house: House, onBack: () -> Unit) {
     val context = LocalContext.current.applicationContext
-    val model = viewModel(key = "design-${session.hashCode()}-${house.id}") {
-        val repository = session.keep<DesignRepository>("design") {
-            session.client?.let { ApiDesignRepository(it) } ?: DemoDesignRepository()
-        }
-        DesignViewModel(context, DesignActions(repository), house.id)
-    }
+    val model = hiltViewModel<DesignViewModel, DesignViewModel.Factory>(
+        key = "design-${session.hashCode()}-${house.id}",
+    ) { it.create(house.id) }
     val state by model.state.collectAsStateWithLifecycle()
 
     var tab by rememberSaveable { mutableStateOf(0) }

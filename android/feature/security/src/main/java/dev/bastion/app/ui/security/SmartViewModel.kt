@@ -1,5 +1,9 @@
 package dev.bastion.app.ui.security
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.data.RepositoryException
@@ -25,12 +29,17 @@ sealed interface SmartState {
     ) : SmartState
 }
 
-class SmartViewModel(
-    repository: SecurityRepository,
-    private val houseId: String,
+@HiltViewModel(assistedFactory = SmartViewModel.Factory::class)
+class SmartViewModel @AssistedInject constructor(
+    private val getSmartHome: GetSmartHomeUseCase,
+    private val switchDevice: SwitchSmartDeviceUseCase,
+    @Assisted private val houseId: String,
 ) : ViewModel() {
-    private val getSmartHome = GetSmartHomeUseCase(repository)
-    private val switchDevice = SwitchSmartDeviceUseCase(repository)
+    @AssistedFactory
+    interface Factory {
+        fun create(houseId: String): SmartViewModel
+    }
+
 
     private val _state = MutableStateFlow<SmartState>(SmartState.Loading)
     val state: StateFlow<SmartState> = _state.asStateFlow()

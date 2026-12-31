@@ -1,5 +1,6 @@
 package dev.bastion.app.usecase.property
 
+import javax.inject.Inject
 import dev.bastion.app.data.property.PropertyRepository
 import dev.bastion.app.domain.property.Loan
 import dev.bastion.app.domain.property.RateType
@@ -8,7 +9,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 /** Records the change and stores the loan under its new conditions. */
-class ChangeLoanConditionsUseCase(private val repository: PropertyRepository) {
+class ChangeLoanConditionsUseCase @Inject constructor(private val repository: PropertyRepository) {
     suspend operator fun invoke(
         houseId: String, loan: Loan, onDate: LocalDate, rateType: RateType, rate: BigDecimal,
         spread: BigDecimal,

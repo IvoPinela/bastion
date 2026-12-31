@@ -1,5 +1,6 @@
 package dev.bastion.app.usecase.works
 
+import javax.inject.Inject
 import dev.bastion.app.data.RepositoryException
 import dev.bastion.app.data.works.WorksRepository
 import dev.bastion.app.domain.works.Attachment
@@ -9,7 +10,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 /** Replaces the figures of an expense, then removes and adds its files. */
-class EditExpenseUseCase(private val repository: WorksRepository) {
+class EditExpenseUseCase @Inject constructor(private val repository: WorksRepository) {
     suspend operator fun invoke(
         houseId: String, expenseId: String, expense: NewExpense, removed: List<Attachment>,
     ) = withContext(NonCancellable) {

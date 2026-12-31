@@ -1,5 +1,9 @@
 package dev.bastion.app.ui.finance
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.domain.finance.CondoWork
 import dev.bastion.app.domain.finance.Factors
@@ -23,13 +27,21 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-internal class ForecastViewModel(data: FinanceData, private val houseId: String) :
-    LoadViewModel<ForecastData>({ LoadForecastUseCase(data.houses)(houseId) }) {
-    private val saveFactors = SaveFactorsUseCase(data.houses)
-    private val addWork = AddCondoWorkUseCase(data.houses)
-    private val deleteWork = DeleteCondoWorkUseCase(data.houses)
-    private val saveRental = SaveRentalUseCase(data.houses)
-    private val buildReport = BuildReportUseCase()
+@HiltViewModel(assistedFactory = ForecastViewModel.Factory::class)
+internal class ForecastViewModel @AssistedInject constructor(
+    private val loadForecast: LoadForecastUseCase,
+    private val saveFactors: SaveFactorsUseCase,
+    private val addWork: AddCondoWorkUseCase,
+    private val deleteWork: DeleteCondoWorkUseCase,
+    private val saveRental: SaveRentalUseCase,
+    private val buildReport: BuildReportUseCase,
+    @Assisted private val houseId: String,
+) : LoadViewModel<ForecastData>({ loadForecast(houseId) }) {
+    @AssistedFactory
+    interface Factory {
+        fun create(houseId: String): ForecastViewModel
+    }
+
 
     private val mutableExported = MutableStateFlow<Message?>(null)
     val exported: StateFlow<Message?> = mutableExported.asStateFlow()
@@ -48,7 +60,7 @@ internal class ForecastViewModel(data: FinanceData, private val houseId: String)
         viewModelScope.launch {
             mutableExported.value = try {
                 // The screen may have been recreated while the file was being chosen.
-                val data = loaded ?: LoadForecastUseCase(source)(houseId)
+                val data = loaded ?: loadForecast(houseId)
                 withContext(Dispatchers.IO) {
                     val out = open() ?: throw IOException("No file.")
                     out.use { write(buildReport(houseName, data), it) }
@@ -62,5 +74,4 @@ internal class ForecastViewModel(data: FinanceData, private val houseId: String)
         }
     }
 
-    private val source = data.houses
 }
