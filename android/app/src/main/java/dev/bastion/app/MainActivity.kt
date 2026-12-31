@@ -28,6 +28,7 @@ import dev.bastion.app.ui.finance.FinanceScreen
 import dev.bastion.app.ui.design.DesignScreen
 import dev.bastion.app.ui.calendar.CalendarScreen
 import dev.bastion.app.ui.detail.TenantDetailScreen
+import dev.bastion.app.ui.home.AgendaScreen
 import dev.bastion.app.ui.files.FilesScreen
 import dev.bastion.app.ui.login.LoginScreen
 import dev.bastion.app.ui.tenants.TenantsScreen
@@ -81,6 +82,7 @@ private fun BastionApp(session: SessionViewModel = hiltViewModel()) {
                 onSignOut = signOut,
             )
         }
+        composable("agenda") { session.house?.let { AgendaScreen(app.hashCode(), it, back) } }
         composable("works") { session.house?.let { WorksScreen(app, it, back) } }
         composable("property") { session.house?.let { PropertyScreen(it, back) } }
         composable("finance") { session.house?.let { FinanceScreen(it, back) } }

@@ -6,6 +6,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.bastion.app.data.AgendaRepository
+import dev.bastion.app.data.ApiAgendaRepository
+import dev.bastion.app.data.DemoAgendaRepository
 import dev.bastion.app.data.Repository
 import dev.bastion.app.data.SessionManager
 import dev.bastion.app.data.design.ApiDesignRepository
@@ -48,6 +51,13 @@ object RepositoryModule {
     fun design(manager: SessionManager): DesignRepository = manager.require().let { session ->
         session.keep("design") {
             session.client?.let { ApiDesignRepository(it) } ?: DemoDesignRepository()
+        }
+    }
+
+    @Provides
+    fun agenda(manager: SessionManager): AgendaRepository = manager.require().let { session ->
+        session.keep("agenda") {
+            session.client?.let { ApiAgendaRepository(it) } ?: DemoAgendaRepository()
         }
     }
 

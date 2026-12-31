@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.HomeWork
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -47,6 +48,7 @@ import dev.bastion.feature.home.R
 enum class Area(val route: String, val title: Int, val hint: Int, val icon: ImageVector) {
     WORKS("works", R.string.home_works, R.string.home_works_hint, Icons.Filled.Build),
     PROPERTY("property", R.string.home_property, R.string.home_property_hint, Icons.Filled.HomeWork),
+    AGENDA("agenda", R.string.home_alerts, R.string.home_alerts_hint, Icons.Filled.Notifications),
     TENANTS("tenants", R.string.home_tenants, R.string.home_tenants_hint, Icons.Filled.Group),
     FINANCE("finance", R.string.home_finance, R.string.home_finance_hint, Icons.Filled.Calculate),
     DESIGN("design", R.string.home_design, R.string.home_design_hint, Icons.Filled.Map),

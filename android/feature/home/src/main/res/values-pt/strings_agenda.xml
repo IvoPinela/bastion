@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_alerts">Prazos e IRS</string>
+    <string name="home_alerts_hint">Rendas, contratos, IMI, resumo IRS e cópia</string>
+    <string name="agenda_title">Prazos e IRS</string>
+    <string name="agenda_back">Voltar</string>
+    <string name="agenda_add">Adicionar lembrete</string>
+    <string name="agenda_nothing">Nada para tratar por agora.</string>
+    <string name="agenda_rent">Renda deste mês por registar</string>
+    <string name="agenda_contract_end">O contrato acaba</string>
+    <string name="agenda_anniversary">Aniversário do contrato: a renda pode ser atualizada</string>
+    <string name="agenda_certificate">O certificado energético caduca</string>
+    <string name="agenda_imi">IMI a pagar</string>
+    <string name="agenda_late">%1$d dias em atraso</string>
+    <string name="agenda_today">Hoje</string>
+    <string name="agenda_in_days">Daqui a %1$d dias</string>
+    <string name="agenda_done">Feito</string>
+    <string name="agenda_delete">Apagar</string>
+    <string name="agenda_tax">Resumo para o IRS</string>
+    <string name="agenda_income">Rendas recebidas: €%1$s</string>
+    <string name="agenda_expenses">Despesas que podem contar: €%1$s</string>
+    <string name="agenda_check">Obras e compras a confirmar: €%1$s</string>
+    <string name="agenda_share">Partilhar para Excel</string>
+    <string name="agenda_note">Uma ajuda, não é aconselhamento fiscal. Confirma com um contabilista ou no Portal das Finanças.</string>
+    <string name="agenda_backup">Cópia de segurança</string>
+    <string name="agenda_backup_hint">Uma cópia dos teus dados vai para o Google Drive do teu computador. Não partilhes essa pasta.</string>
+    <string name="agenda_backup_now">Fazer uma cópia agora</string>
+    <string name="agenda_copied">Cópia guardada: %1$s</string>
+    <string name="agenda_what">O que lembrar</string>
+    <string name="agenda_date">Data (dia/mês/ano)</string>
+    <string name="agenda_once">Uma vez</string>
+    <string name="agenda_monthly">Mensal</string>
+    <string name="agenda_yearly">Anual</string>
+    <string name="agenda_invalid">Escreve um título e uma data válida.</string>
+    <string name="agenda_save">Guardar</string>
+    <string name="agenda_cancel">Cancelar</string>
+    <string name="agenda_rents_note">As rendas são os pagamentos que registaste; sem nenhum registo, é uma estimativa.</string>
+</resources>

@@ -15,6 +15,7 @@ from screens.invest import seed_invest
 from screens.loan import seed_loan
 from screens.outlook import seed_outlook
 from screens.tenants import seed_tenants
+from logic.agenda import Reminder
 from screens.plan import seed_plan
 from screens.security import seed_security
 
@@ -96,6 +97,8 @@ def demo_repository(today: date | None = None) -> InMemoryRepository:
     seed_invest(repo, home.id)
     seed_outlook(repo, home.id)
     seed_tenants(repo, home.id)
+    repo.add_reminder(home.id, Reminder(
+        None, "Home insurance", date.today() + timedelta(days=20), 12))
     repo.save_draft(
         ExpenseForm(home.id, today, supplier="Tile Depot", lines=[LineForm(room_id=kitchen.id)])
     )

@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.data.RepositoryException
 import dev.bastion.app.domain.House
+import dev.bastion.app.usecase.BackupUseCase
 import dev.bastion.app.usecase.GetHousesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +19,21 @@ data class HomeState(
 )
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(private val getHouses: GetHousesUseCase) : ViewModel() {
+class HomeViewModel @Inject constructor(
+    private val getHouses: GetHousesUseCase,
+    private val backup: BackupUseCase,
+) : ViewModel() {
+    init {
+        // One copy a day, made quietly when the app is opened.
+        viewModelScope.launch {
+            try {
+                backup(auto = true)
+            } catch (e: RepositoryException) {
+                // The button in "Deadlines and taxes" says why.
+            }
+        }
+    }
+
     private val mutable = MutableStateFlow(HomeState())
     val state = mutable.asStateFlow()
 

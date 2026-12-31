@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_alerts">Deadlines and taxes</string>
+    <string name="home_alerts_hint">Rents, contracts, IMI, tax summary and backup</string>
+    <string name="agenda_title">Deadlines and taxes</string>
+    <string name="agenda_back">Back</string>
+    <string name="agenda_add">Add reminder</string>
+    <string name="agenda_nothing">Nothing to deal with for now.</string>
+    <string name="agenda_rent">Rent of this month not written down</string>
+    <string name="agenda_contract_end">Contract ends</string>
+    <string name="agenda_anniversary">Contract anniversary: the rent may be updated</string>
+    <string name="agenda_certificate">Energy certificate expires</string>
+    <string name="agenda_imi">Property tax (IMI) to pay</string>
+    <string name="agenda_late">%1$d days late</string>
+    <string name="agenda_today">Today</string>
+    <string name="agenda_in_days">In %1$d days</string>
+    <string name="agenda_done">Done</string>
+    <string name="agenda_delete">Delete</string>
+    <string name="agenda_tax">Summary for the income tax</string>
+    <string name="agenda_income">Rent received: €%1$s</string>
+    <string name="agenda_expenses">Expenses that may count: €%1$s</string>
+    <string name="agenda_check">Works to check: €%1$s</string>
+    <string name="agenda_share">Share for Excel</string>
+    <string name="agenda_note">A help, not tax advice. Confirm with an accountant or on the Portal das Finanças.</string>
+    <string name="agenda_backup">Backup</string>
+    <string name="agenda_backup_hint">A copy of your data goes to the Google Drive of your computer. Do not share that folder.</string>
+    <string name="agenda_backup_now">Make a copy now</string>
+    <string name="agenda_copied">Copy saved: %1$s</string>
+    <string name="agenda_what">What to remember</string>
+    <string name="agenda_date">Date (day/month/year)</string>
+    <string name="agenda_once">Once</string>
+    <string name="agenda_monthly">Monthly</string>
+    <string name="agenda_yearly">Yearly</string>
+    <string name="agenda_invalid">Enter a title and a valid date.</string>
+    <string name="agenda_save">Save</string>
+    <string name="agenda_cancel">Cancel</string>
+    <string name="agenda_rents_note">Rents are the payments you wrote down; for a tenant with none, an estimate.</string>
+</resources>

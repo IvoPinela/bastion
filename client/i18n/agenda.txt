@@ -1,0 +1,35 @@
+Deadlines and taxes|Prazos e IRS|Plazos e impuestos|Échéances et impôts|Fristen und Steuern
+Late rent, contracts, insurance, IMI and the summary for the tax return.|Rendas em atraso, contratos, seguros, IMI e o resumo para o IRS.|Alquileres atrasados, contratos, seguros, IMI y el resumen para la declaración.|Loyers en retard, contrats, assurances, IMI et le résumé pour la déclaration.|Mietrückstände, Verträge, Versicherungen, IMI und die Übersicht für die Steuer.
+Deadlines this month|Prazos neste mês|Plazos este mes|Échéances ce mois-ci|Fristen diesen Monat
+Rent of this month not written down|Renda deste mês por registar|Alquiler de este mes sin registrar|Loyer du mois non enregistré|Miete dieses Monats nicht erfasst
+Contract ends|O contrato acaba|El contrato termina|Fin du contrat|Der Vertrag endet
+Contract anniversary: the rent may be updated|Aniversário do contrato: a renda pode ser atualizada|Aniversario del contrato: el alquiler puede actualizarse|Anniversaire du contrat : le loyer peut être révisé|Vertragsjubiläum: Die Miete kann angepasst werden
+Energy certificate expires|O certificado energético caduca|El certificado energético caduca|Le certificat énergétique expire|Der Energieausweis läuft ab
+Property tax (IMI) to pay|IMI a pagar|IMI por pagar|Taxe foncière (IMI) à payer|Grundsteuer (IMI) fällig
+What to remember|O que lembrar|Qué recordar|À ne pas oublier|Woran erinnern
+Repeat|Repetir|Repetir|Répéter|Wiederholen
+Once|Uma vez|Una vez|Une fois|Einmal
+Every month|Todos os meses|Cada mes|Chaque mois|Jeden Monat
+Every 3 months|De 3 em 3 meses|Cada 3 meses|Tous les 3 mois|Alle 3 Monate
+Every 6 months|De 6 em 6 meses|Cada 6 meses|Tous les 6 mois|Alle 6 Monate
+Every year|Todos os anos|Cada año|Chaque année|Jedes Jahr
+Add reminder|Adicionar lembrete|Añadir recordatorio|Ajouter un rappel|Erinnerung hinzufügen
+Enter a title and a date.|Escreve um título e uma data.|Escribe un título y una fecha.|Indiquez un titre et une date.|Titel und Datum angeben.
+{0} days late|{0} dias em atraso|{0} días de retraso|{0} jours de retard|{0} Tage überfällig
+In {0} days|Daqui a {0} dias|Dentro de {0} días|Dans {0} jours|In {0} Tagen
+Summary for the income tax|Resumo para o IRS|Resumen para la declaración|Résumé pour l'impôt sur le revenu|Übersicht für die Einkommensteuer
+Expenses that may count|Despesas que podem contar|Gastos que pueden contar|Dépenses déductibles possibles|Möglicherweise absetzbare Ausgaben
+Works to check|Obras e compras a confirmar|Obras y compras por confirmar|Travaux et achats à vérifier|Arbeiten und Käufe zu prüfen
+Lines (* is an estimate)|Linhas (* é uma estimativa)|Líneas (* es una estimación)|Lignes (* estimation)|Zeilen (* geschätzt)
+Excel (CSV)|Excel (CSV)|Excel (CSV)|Excel (CSV)|Excel (CSV)
+A help to fill in the tax return, not tax advice. Confirm what counts with an accountant or on the Portal das Finanças.|Uma ajuda para preencher o IRS, não é aconselhamento fiscal. Confirma o que conta com um contabilista ou no Portal das Finanças.|Una ayuda para la declaración, no es asesoramiento fiscal. Confirma qué cuenta con un gestor o en el Portal das Finanças.|Une aide pour la déclaration, pas un conseil fiscal. Vérifiez avec un comptable ou sur le Portal das Finanças.|Eine Hilfe für die Steuererklärung, keine Steuerberatung. Mit Steuerberater oder Portal das Finanças prüfen.
+Backup|Cópia de segurança|Copia de seguridad|Sauvegarde|Sicherung
+A copy of your data goes to your Google Drive once a day. It holds personal data: do not share that folder.|Uma cópia dos teus dados vai para o teu Google Drive uma vez por dia. Tem dados pessoais: não partilhes essa pasta.|Una copia de tus datos va a tu Google Drive una vez al día. Contiene datos personales: no compartas esa carpeta.|Une copie de vos données va dans votre Google Drive une fois par jour. Elle contient des données personnelles : ne partagez pas ce dossier.|Einmal täglich geht eine Kopie Ihrer Daten in Ihr Google Drive. Sie enthält persönliche Daten: Ordner nicht teilen.
+Make a copy now|Fazer uma cópia agora|Hacer una copia ahora|Faire une copie maintenant|Jetzt sichern
+Copy saved: {0}|Cópia guardada: {0}|Copia guardada: {0}|Copie enregistrée : {0}|Kopie gespeichert: {0}
+The demo has nothing to back up.|A demo não tem nada para guardar.|La demo no tiene nada que guardar.|La démo n'a rien à sauvegarder.|In der Demo gibt es nichts zu sichern.
+Set up the drive folder first|Define primeiro a pasta do Drive|Configura primero la carpeta del Drive|Configurez d'abord le dossier Drive|Zuerst den Drive-Ordner einrichten
+Cannot write to the drive folder|Não é possível escrever na pasta do Drive|No se puede escribir en la carpeta del Drive|Impossible d'écrire dans le dossier Drive|In den Drive-Ordner kann nicht geschrieben werden
+Nothing to deal with for now.|Nada para tratar por agora.|Nada pendiente por ahora.|Rien à traiter pour l'instant.|Im Moment nichts zu erledigen.
+Deadlines|Prazos|Plazos|Échéances|Fristen
+Rents are the payments you wrote down; for a tenant with none, an estimate.|As rendas são os pagamentos que registaste; sem nenhum registo, é uma estimativa.|Los alquileres son los pagos que registraste; sin registros, es una estimación.|Les loyers sont les paiements enregistrés ; sans aucun, une estimation.|Mieten sind die erfassten Zahlungen; ohne Einträge eine Schätzung.

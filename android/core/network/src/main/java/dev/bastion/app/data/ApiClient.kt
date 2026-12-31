@@ -178,8 +178,11 @@ class ApiClient(
     suspend fun get(path: List<String>, query: Map<String, String> = emptyMap()): String =
         request("GET", path, query = query)
 
-    suspend fun post(path: List<String>, body: JSONObject = JSONObject()): String =
-        request("POST", path, body.body())
+    suspend fun post(
+        path: List<String>,
+        body: JSONObject = JSONObject(),
+        query: Map<String, String> = emptyMap(),
+    ): String = request("POST", path, body.body(), query)
 
     suspend fun put(path: List<String>, body: JSONObject): String =
         request("PUT", path, body.body())
