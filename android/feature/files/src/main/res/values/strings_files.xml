@@ -32,4 +32,5 @@
     <string name="files_failed">That did not work. Please try again.</string>
     <string name="files_no_camera">No camera app was found.</string>
     <string name="files_no_app">No app can open this.</string>
+    <string name="files_other">Other documents</string>
 </resources>

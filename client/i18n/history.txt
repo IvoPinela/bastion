@@ -12,3 +12,4 @@ Repair|Reparação|Reparación|Réparation|Reparatur
 Contact|Contacto|Contacto|Contact|Kontakt
 Came in|Entrou|Entró|Entrée|Einzug
 Left|Saiu|Salió|Sortie|Auszug
+Other documents|Outros documentos|Otros documentos|Autres documents|Andere Dokumente

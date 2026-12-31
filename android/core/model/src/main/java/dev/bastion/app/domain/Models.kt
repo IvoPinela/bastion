@@ -69,7 +69,8 @@ data class TenantEvent(
 }
 
 enum class Phase(val wire: String) {
-    BEFORE("before"), AFTER("after"), DEPOSIT("deposit"), CONTRACT("contract")
+    BEFORE("before"), AFTER("after"), DEPOSIT("deposit"), CONTRACT("contract"),
+    OTHER("other")
 }
 
 data class TenantFile(val id: String, val tenantId: String, val phase: Phase, val name: String)

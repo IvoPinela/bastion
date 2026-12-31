@@ -279,6 +279,7 @@ private fun SectionHeader(
         Phase.AFTER -> R.string.files_after
         Phase.DEPOSIT -> R.string.files_deposit
         Phase.CONTRACT -> R.string.files_contract
+        Phase.OTHER -> R.string.files_other
     }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {

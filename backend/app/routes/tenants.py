@@ -32,7 +32,7 @@ from app.storage import Files
 
 router = APIRouter(prefix="/houses/{house_id}", tags=["tenants"])
 FILE_TYPES = {"image/jpeg", "image/png", "image/webp", "application/pdf"}
-Phase = Literal["before", "after", "deposit", "contract"]
+Phase = Literal["before", "after", "deposit", "contract", "other"]
 
 
 def _rows(db, table: str, house_id: UUID, order: str) -> list[dict]:

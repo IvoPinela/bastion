@@ -14,10 +14,11 @@ from uuid import UUID
 
 ZERO = Decimal("0.00")
 PHASES = {"before": "Before renting", "after": "After renting",
-          "deposit": "Deposit proof", "contract": "Contract"}
+          "deposit": "Deposit proof", "contract": "Contract",
+          "other": "Other documents"}
 # Folder names on the drive, in Portuguese as the owner reads them there.
 FOLDERS = {"before": "1 Antes", "after": "2 Depois", "deposit": "3 Caucao",
-           "contract": "4 Contrato"}
+           "contract": "4 Contrato", "other": "5 Outros"}
 
 
 @dataclass(frozen=True)
