@@ -48,7 +48,7 @@ All screenshots use the built-in demo, with invented data.
 One API and one database serve every client. The network scanner and the optional integrations plug into the API.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph clients["Clients"]
         android["Android app<br/>Kotlin, Jetpack Compose"]
         web["Web app<br/>Python, Flet"]
@@ -160,7 +160,7 @@ erDiagram
 The first available source wins, and the screen says which one was used.
 
 ```mermaid
-flowchart LR
+flowchart TB
     a{"Own estimate?"} -- yes --> v["Value"]
     a -- no --> b{"Sold comparables?"}
     b -- "yes: area x median price per m2" --> v
