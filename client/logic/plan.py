@@ -224,12 +224,22 @@ def _far_side(a: tuple[float, float], b: tuple[float, float], toward: float) -> 
     return False
 
 
+# Rooms marked by hand or suggested often overlap a little. Without this margin their
+# painting order would flip while the house turns.
+_ROOM_OVERLAP = 0.03
+
+
 def draw_order(rects: list[Rect], toward: tuple[float, float] = _TOWARD) -> list[int]:
     """Rooms from the farthest to the nearest, seen from the ``toward`` direction."""
 
     def behind(a: Rect, b: Rect) -> bool:
-        return (_far_side((a.x, a.x + a.w), (b.x, b.x + b.w), toward[0])
-                or _far_side((a.y, a.y + a.h), (b.y, b.y + b.h), toward[1]))
+        # Shrinking the farther room gives the margin to the comparison.
+        return (_far_side((a.x, a.x + a.w - _ROOM_OVERLAP), (b.x, b.x + b.w), toward[0])
+                if toward[0] > 0 else
+                _far_side((a.x + _ROOM_OVERLAP, a.x + a.w), (b.x, b.x + b.w), toward[0])) or (
+                _far_side((a.y, a.y + a.h - _ROOM_OVERLAP), (b.y, b.y + b.h), toward[1])
+                if toward[1] > 0 else
+                _far_side((a.y + _ROOM_OVERLAP, a.y + a.h), (b.y, b.y + b.h), toward[1]))
 
     waiting = sorted(
         range(len(rects)),
@@ -296,6 +306,30 @@ def solid_order(solids: list[Solid], toward: tuple[float, float] = _TOWARD) -> l
     return order
 
 
+def piece_order(solids: list[Solid], toward: tuple[float, float] = _TOWARD) -> list[int]:
+    """Painting order piece by piece: the parts of one piece (same tag) stay together,
+    so two pieces that touch or overlap cannot interleave and flicker while turning."""
+    pieces: dict[int, list[int]] = {}
+    for i, solid in enumerate(solids):
+        pieces.setdefault(solid.tag, []).append(i)
+    groups = list(pieces.values())
+    if len(groups) < 2:
+        return solid_order(solids, toward)
+    boxes = []
+    for parts in groups:
+        xs = [p[0] for i in parts for p in solids[i].base]
+        ys = [p[1] for i in parts for p in solids[i].base]
+        boxes.append(Solid(
+            ((min(xs), min(ys)), (max(xs), min(ys)), (max(xs), max(ys)), (min(xs), max(ys))),
+            min(solids[i].z0 for i in parts), max(solids[i].z1 for i in parts), "#000000",
+            flat=all(solids[i].flat for i in parts)))
+    order: list[int] = []
+    for group in solid_order(boxes, toward):
+        parts = groups[group]
+        order += [parts[i] for i in solid_order([solids[p] for p in parts], toward)]
+    return order
+
+
 _OUTWARD = {"north": (0, -1), "west": (-1, 0), "east": (1, 0), "south": (0, 1)}
 
 
@@ -336,11 +370,12 @@ def back_out(t: float) -> float:
 
 def scene(rects: list[Rect], width: float, height: float, t: float,
           solids: dict[int, list[Solid]] | None = None, walls: float = 1.0,
-          yaw: float = 0.0) -> Scene:
+          yaw: float = 0.0, steady: bool = False) -> Scene:
     """Everything to draw in a ``width`` by ``height`` frame at step ``t`` of the
     change from flat plan (0) to isometric view (1). ``solids`` maps the index of a
     room to what stands in it; ``walls`` makes all heights taller or lower; ``yaw``
-    turns the model, in radians."""
+    turns the model, in radians. ``steady`` keeps the size and the centre fixed, so
+    that the house turns without wobbling."""
     t = min(max(t, 0.0), 1.0)
     # The extra turn unwinds as the view goes back to the flat plan.
     yaw = math.remainder(yaw, math.tau)
@@ -418,7 +453,7 @@ def scene(rects: list[Rect], width: float, height: float, t: float,
                             project(min(max(x + dx, r.x), r.x + r.w),
                                     min(max(y + dy, r.y), r.y + r.h))
                             for x, y in solid.base], "", -1))
-                for i in solid_order(inside, toward):
+                for i in piece_order(inside, toward):
                     raw += [(index, "solid", points, color, inside[i].tag)
                             for points, color in prism(inside[i], grow)]
             raw += near
@@ -438,18 +473,24 @@ def scene(rects: list[Rect], width: float, height: float, t: float,
         span_x, span_y = max(xs) - min(xs), max(ys) - min(ys)
         # Once turned by hand the size stays put: measured on the circle the plan
         # sweeps, not on its outline, which changes with every degree.
-        steady = min(abs(yaw) / 0.35, 1.0)
-        if steady:
+        still = 1.0 if steady else min(abs(yaw) / 0.35, 1.0)
+        axis = None
+        if still:
             ground = [(x * width, y * height) for r in rects
                       for x in (r.x, r.x + r.w) for y in (r.y, r.y + r.h)]
             middle = tuple((max(v) + min(v)) / 2 for v in zip(*ground))
             across = 2 * max(math.dist(middle, p) for p in ground)
-            span_x += max(across - span_x, 0.0) * steady
-            span_y += max(across * squeeze + ceiling - span_y, 0.0) * steady
+            if steady:
+                span_x, span_y = across, across * squeeze + ceiling
+                dx, dy = middle[0] - width / 2, middle[1] - height / 2
+                axis = (dx * cos - dy * sin, (dx * sin + dy * cos) * squeeze - ceiling / 2)
+            else:
+                span_x += max(across - span_x, 0.0) * still
+                span_y += max(across * squeeze + ceiling - span_y, 0.0) * still
         fit = FIT * min(width / span_x, height / span_y)
         scale = 1 + (fit - 1) * t
-        centre_x = (max(xs) + min(xs)) / 2 * t
-        centre_y = (max(ys) + min(ys)) / 2 * t
+        centre_x = (axis[0] if axis else (max(xs) + min(xs)) / 2) * t
+        centre_y = (axis[1] if axis else (max(ys) + min(ys)) / 2) * t
 
     def place(x: float, y: float) -> tuple[float, float]:
         return (x - centre_x) * scale + width / 2, (y - centre_y) * scale + height / 2

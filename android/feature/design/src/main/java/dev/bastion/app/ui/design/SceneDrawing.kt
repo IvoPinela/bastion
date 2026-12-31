@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -24,9 +25,11 @@ import dev.bastion.app.domain.design.shade
 import kotlin.math.abs
 import kotlin.math.max
 
-private val FLOORS =
-    listOf("#FFCC80", "#A5D6A7", "#90CAF9", "#F48FB1", "#CE93D8", "#80CBC4", "#FFF59D")
-private const val WALL = "#ECEFF1"
+private const val WOOD = "#C49A6C"
+private const val TILE = "#CFD3D1"
+private val TILED = listOf("kitchen", "bath", "wc", "toilet", "laundry", "balcony",
+    "cozinha", "banho", "lavandaria", "varanda", "terraço")
+private const val WALL = "#F1EFEA"
 private val OUTLINE = Color(0xFF37474F)
 internal val INK = Color(0xFF1F2933)
 
@@ -43,6 +46,50 @@ private fun pathOf(points: List<Offset>) = Path().apply {
     moveTo(points[0].x, points[0].y)
     for (i in 1 until points.size) lineTo(points[i].x, points[i].y)
     close()
+}
+
+private fun between(a: Offset, b: Offset, share: Float) = a + (b - a) * share
+
+/**
+ * Boards or tiles on a floor, and the shade where it meets the walls. The view keeps
+ * parallel lines parallel, so dividing the edges places them exactly.
+ */
+private fun DrawScope.dressFloor(corners: List<Offset>, path: Path, tiled: Boolean,
+                                 strength: Float) {
+    if (corners.size != 4) return
+    val (a, b, c, d) = corners
+    val step = (if (tiled) 22.dp else 11.dp).toPx()
+    val rows = ((d - a).getDistance() / step).toInt().coerceIn(2, 60)
+    val joint = Color.Black.copy(alpha = 0.13f * strength)
+    clipPath(path) {
+        for (k in 1 until rows) {
+            val share = k / rows.toFloat()
+            drawLine(joint, between(a, d, share), between(b, c, share), 1f)
+        }
+        val columns = ((b - a).getDistance() / step).toInt().coerceIn(2, 60)
+        if (tiled) {
+            for (k in 1 until columns) {
+                val share = k / columns.toFloat()
+                drawLine(joint, between(a, b, share), between(d, c, share), 1f)
+            }
+        } else {
+            for (row in 0 until rows) { // board ends, staggered from row to row
+                var share = 0.17f + (row * 0.37f) % 0.6f
+                while (share < 1f) {
+                    val top = between(between(a, d, row / rows.toFloat()),
+                        between(b, c, row / rows.toFloat()), share)
+                    val bottom = between(between(a, d, (row + 1) / rows.toFloat()),
+                        between(b, c, (row + 1) / rows.toFloat()), share)
+                    drawLine(joint, top, bottom, 1f)
+                    share += 0.55f
+                }
+            }
+        }
+        for ((wide, alpha) in listOf(26.dp to 0.05f, 15.dp to 0.07f, 7.dp to 0.09f)) {
+            drawPath(path, Color.Black.copy(alpha = alpha * strength),
+                style = Stroke(wide.toPx()))
+        }
+    }
 }
 
 /**
@@ -72,19 +119,21 @@ internal fun DrawScope.paintScene(
         val points = face.points.map(map)
         val path = pathOf(points)
         if (face.part == Part.SHADOW) {
-            drawPath(path, Color.Black.copy(alpha = 0.22f))
+            drawPath(path, Color.Black.copy(alpha = 0.10f), style = Stroke(7.dp.toPx()))
+            drawPath(path, Color.Black.copy(alpha = 0.20f))
             continue
         }
         if (face.part == Part.SOLID) {
             drawPath(path, colorOf(face.color))
             if (t == 1f) { // outlines only when still, to keep the turn smooth
-                drawPath(path, Color.Black.copy(alpha = 0.35f), style = Stroke(0.7.dp.toPx()))
+                drawPath(path, Color.Black.copy(alpha = 0.22f), style = Stroke(0.7.dp.toPx()))
             }
             continue
         }
         val room = rooms[face.room]
         if (face.part == Part.FLOOR) {
-            val base = room.floorColor.ifEmpty { FLOORS[face.room % FLOORS.size] }
+            val tiled = TILED.any { room.name.contains(it, ignoreCase = true) }
+            val base = room.floorColor.ifEmpty { if (tiled) TILE else WOOD }
             val colors = if (t > 0) { // darker far from the eye
                 listOf(shade(base, 1 - 0.22 * t), shade(base, 1 + 0.2 * t))
             } else listOf(base, base)
@@ -92,6 +141,7 @@ internal fun DrawScope.paintScene(
             val bottom = if (t == 0f) points[2] else points.maxBy { it.y }
             drawPath(path, Brush.linearGradient(
                 colors.map { colorOf(it).copy(alpha = floorOpacity) }, top, bottom))
+            if (t > 0) dressFloor(points, path, tiled, t)
         } else {
             val base = shade(room.wallColor.ifEmpty { WALL }, wallLight(face.part))
             drawPath(path, Brush.linearGradient(
@@ -101,6 +151,8 @@ internal fun DrawScope.paintScene(
         drawPath(path, edge, style = Stroke(1.dp.toPx()))
         if (face.part != Part.FLOOR) { // the light top edge of the wall
             drawLine(Color.White, points[3], points[2], 3.dp.toPx())
+            // The skirting board at the foot of the wall.
+            drawLine(Color.Black.copy(alpha = 0.18f), points[0], points[1], 3.dp.toPx())
         }
     }
 }

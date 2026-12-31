@@ -1,6 +1,7 @@
 package dev.bastion.app.design
 
 import dev.bastion.app.domain.design.*
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -126,6 +127,21 @@ class GeometryTest {
         assertEquals(listOf(1, 0), solidOrder(listOf(top, leg)))
         assertEquals(listOf(1, 0), solidOrder(
             listOf(box(0.5, 0.5, 0.9, 0.9), box(0.0, 0.0, 1.0, 1.0, flat = true))))
+    }
+
+    @Test
+    fun turningByHandKeepsTheHouseInPlaceAndInTheFrame() {
+        val rects = listOf(PlanRect(0.0, 0.0, 0.6, 1.0), PlanRect(0.59, 0.0, 0.41, 1.0))
+        val middles = (0 until 36).map { step ->
+            val drawn = scene(rects, 400.0, 300.0, 1.0, yaw = step * 0.175, steady = true)
+            val points = drawn.faces.filter { it.part == Part.FLOOR }.flatMap { it.points }
+            assertTrue(drawn.faces.flatMap { it.points }.all {
+                it.x in 0.0..400.0 && it.y in 0.0..300.0
+            })
+            Pt((points.maxOf { it.x } + points.minOf { it.x }) / 2,
+                (points.maxOf { it.y } + points.minOf { it.y }) / 2)
+        }
+        assertTrue(middles.all { abs(it.x - 200) < 1 && abs(it.y - middles[0].y) < 1 })
     }
 
     @Test

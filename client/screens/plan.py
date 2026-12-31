@@ -87,9 +87,11 @@ def room_solids(plan: Plan, pieces, aspect: float) -> dict:
     found: dict = {}
     for index, room in enumerate(plan.rooms):
         rect = Rect(room.x, room.y, room.w, room.h)
-        for piece in pieces:
+        for number, piece in enumerate(pieces):
             if piece.room_id == room.id:
-                found.setdefault(index, []).extend(solids(piece, rect, aspect, room.width_cm))
+                found.setdefault(index, []).extend(
+                    replace(s, tag=number)
+                    for s in solids(piece, rect, aspect, room.width_cm))
     return found
 
 
@@ -98,7 +100,7 @@ def shapes(plan: Plan, width: int, height: int, t: float, over_image: bool,
            marks: dict | None = None, pieces=(), yaw: float = 0.0) -> list[cv.Shape]:
     """``marks`` maps a room id to the (text, colour) of what is in that room."""
     furniture = room_solids(plan, pieces, width / height)
-    drawn = scene(_rects(plan.rooms), width, height, t, furniture, yaw=yaw)
+    drawn = scene(_rects(plan.rooms), width, height, t, furniture, yaw=yaw, steady=True)
     floor_opacity = (0.35 + 0.65 * t) if over_image else 1.0
     result = paint_scene(drawn, plan.rooms, t, floor_opacity)
     labels = {index: (x, y) for index, x, y in drawn.labels}
@@ -253,7 +255,7 @@ def _viewer(app, plan: Plan, state: PlanState) -> ft.Control:
             # A tap on a floor of the turned view goes into that room.
             index = floor_at(scene(_rects(plan.rooms), width, height, 1.0,
                                    room_solids(plan, pieces, width / height),
-                                   yaw=state.yaw), *point)
+                                   yaw=state.yaw, steady=True), *point)
             if state.t == 1 and index is not None:
                 _enter(app, plan.rooms[index])
             return

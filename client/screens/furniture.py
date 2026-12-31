@@ -48,6 +48,45 @@ def _middle(a, b) -> tuple[float, float]:
     return (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
 
 
+_TILED = ("kitchen", "bath", "wc", "toilet", "laundry", "balcony", "cozinha", "banho",
+          "lavandaria", "varanda", "terraço")
+_WOOD, _TILE = "#C49A6C", "#CFD3D1"
+
+
+def _between(a, b, share: float) -> tuple[float, float]:
+    return a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share
+
+
+def _dress_floor(points, tiled: bool, strength: float) -> list[cv.Shape]:
+    """Boards or tiles on a floor, and the shade where it meets the walls. The view
+    keeps parallel lines parallel, so dividing the edges places them exactly."""
+    a, b, c, d = points
+    step = 24 if tiled else 13
+    joint = ft.Paint(color=ft.Colors.with_opacity(round(0.14 * strength, 3), "#000000"),
+                     stroke_width=1)
+
+    def lines(start, end, other_start, other_end) -> list[cv.Shape]:
+        count = min(max(int(math.dist(start, end) / step), 2), 40)
+        return [cv.Line(*_between(start, end, k / count),
+                        *_between(other_start, other_end, k / count), paint=joint)
+                for k in range(1, count)]
+
+    shapes = lines(a, d, b, c)
+    if tiled:
+        shapes += lines(a, b, d, c)
+    across, down = max(math.dist(a, b), 1.0), max(math.dist(a, d), 1.0)
+    for inset, alpha in ((2, 0.14), (6, 0.08), (11, 0.04)):
+        u, v = min(inset / across, 0.45), min(inset / down, 0.45)
+
+        def at(x: float, y: float):
+            return _between(_between(a, b, x), _between(d, c, x), y)
+
+        shapes.append(path(
+            [at(u, v), at(1 - u, v), at(1 - u, 1 - v), at(u, 1 - v)],
+            ft.Colors.with_opacity(round(alpha * strength, 3), "#000000"), stroke=5))
+    return shapes
+
+
 def paint_scene(drawn: Scene, rooms, t: float, floor_opacity: float = 1.0) -> list[cv.Shape]:
     """The shapes of rooms and furniture. ``rooms`` are the plan rooms in the order
     given to ``scene``."""
@@ -72,7 +111,8 @@ def paint_scene(drawn: Scene, rooms, t: float, floor_opacity: float = 1.0) -> li
             continue
         room = rooms[face.room]
         if face.part == "floor":
-            base = room.floor_color or FLOORS[face.room % len(FLOORS)]
+            tiled = any(word in getattr(room, "name", "").lower() for word in _TILED)
+            base = room.floor_color or (_TILE if tiled else _WOOD)
             colors = [base, base]
             if t > 0:  # darker far from the eye
                 colors = [shade(base, 1 - 0.22 * t), shade(base, 1 + 0.2 * t)]
@@ -82,6 +122,8 @@ def paint_scene(drawn: Scene, rooms, t: float, floor_opacity: float = 1.0) -> li
                 begin=top, end=bottom,
                 colors=[ft.Colors.with_opacity(round(floor_opacity, 3), c) for c in colors])
             result.append(path(points, gradient=fill))
+            if t > 0 and len(points) == 4:
+                result += _dress_floor(points, tiled, t)
         else:
             base = shade(room.wall_color or WALL, _WALL_LIGHT[face.part])
             fill = ft.PaintLinearGradient(
@@ -92,6 +134,9 @@ def paint_scene(drawn: Scene, rooms, t: float, floor_opacity: float = 1.0) -> li
         if face.part != "floor":  # the light top edge of the wall
             result.append(cv.Line(*points[3], *points[2],
                                   paint=ft.Paint(color="#FFFFFF", stroke_width=3)))
+            # The skirting board at the foot of the wall.
+            result.append(cv.Line(*points[0], *points[1], paint=ft.Paint(
+                color=ft.Colors.with_opacity(0.18, "#000000"), stroke_width=3)))
     return result
 
 
@@ -105,7 +150,8 @@ def room_scene(room, pieces: list[Piece], width: int, height: int, t: float,
               for s in solids(p, _WHOLE, aspect, int(room_w))]
     # The same proportion between heights and floor as in the whole plan.
     walls = 0.58 * ROOM_HEIGHT * width / (room_w * BACK_WALL * max(width, height))
-    return scene([_WHOLE], width, height, t, {0: inside}, walls=min(walls, 3.0), yaw=yaw)
+    return scene([_WHOLE], width, height, t, {0: inside}, walls=min(walls, 3.0), yaw=yaw,
+                 steady=True)
 
 
 def room_shapes(room, pieces: list[Piece], width: int, height: int, t: float,

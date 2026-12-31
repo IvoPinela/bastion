@@ -1,5 +1,9 @@
 package dev.bastion.app.ui.design
 
+import androidx.compose.animation.core.animate
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
@@ -89,8 +93,10 @@ private val EQUIPMENT = Color(0xFFEF6C00)
 
 private fun solidsByRoom(design: Design, rooms: List<PlanRoom>, aspect: Double) =
     rooms.withIndex().associate { (index, room) ->
-        index to design.pieces.filter { it.roomId == room.id }
-            .flatMap { solidsOf(it, room.rect, aspect, room.widthCm) }
+        index to design.pieces.filter { it.roomId == room.id }.withIndex()
+            .flatMap { (n, piece) ->
+                solidsOf(piece, room.rect, aspect, room.widthCm).map { it.copy(tag = n) }
+            }
     }.filterValues { it.isNotEmpty() }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -106,6 +112,8 @@ internal fun PlanTab(
     var marking by rememberSaveable { mutableStateOf(false) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var yaw by rememberSaveable { mutableStateOf(0.0) }
+    val scope = rememberCoroutineScope()
+    var spin by remember { mutableStateOf<Job?>(null) }
     var first by remember { mutableStateOf<Pt?>(null) }
     val turning = remember { Animatable(if (threeD) 1f else 0f) }
     val rooms = design.plan.rooms
@@ -152,7 +160,7 @@ internal fun PlanTab(
                         marking = marking,
                         first = first,
                         selectedId = selectedId,
-                        onTurn = { yaw = wrapAngle(yaw + it) },
+                        onTurn = { spin?.cancel(); yaw = wrapAngle(yaw + it) },
                         onSelect = { selectedId = it },
                         onMove = { room, rect -> model.saveRoom(room.at(rect)) },
                         onEnter = onEnter,
@@ -180,7 +188,17 @@ internal fun PlanTab(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (threeD) {
-                    TurnButtons { yaw = if (it == null) 0.0 else wrapAngle(yaw + it) }
+                    TurnButtons {
+                        // The buttons turn the house smoothly, the short way round.
+                        spin?.cancel()
+                        val start = yaw
+                        val change = it ?: wrapAngle(-start)
+                        spin = scope.launch {
+                            animate(0f, change.toFloat(), animationSpec = tween(450)) { v, _ ->
+                                yaw = wrapAngle(start + v)
+                            }
+                        }
+                    }
                 }
                 Text(
                     stringResource(
@@ -293,7 +311,7 @@ private fun PlanFrame(
     val solids = remember(design.pieces, rooms) { solidsByRoom(design, rooms, aspect) }
     val drawn = remember(rooms, solids, width, height, t, yaw) {
         scene(rooms.map { it.rect }, width.toDouble(), height.toDouble(), t.toDouble(), solids,
-            yaw = yaw)
+            yaw = yaw, steady = true)
     }
     val devices = remember(design) {
         devicesByRoom(design.plan.rooms, design.houseRooms, design.devices)

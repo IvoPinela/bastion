@@ -130,18 +130,25 @@ fun solidAt(drawn: Scene, x: Double, y: Double): Int? = drawn.faces.lastOrNull {
 private val TOWARD = Pt(1.0, 1.0)
 
 /** True when the span [a0]..[a1] is entirely farther from the eye than [b0]..[b1]. */
-private fun farSide(a0: Double, a1: Double, b0: Double, b1: Double, toward: Double): Boolean =
+private fun farSide(a0: Double, a1: Double, b0: Double, b1: Double, toward: Double,
+                    slack: Double = EPS): Boolean =
     when {
-        toward > EPS -> a1 <= b0 + EPS
-        toward < -EPS -> a0 >= b1 - EPS
+        toward > EPS -> a1 <= b0 + slack
+        toward < -EPS -> a0 >= b1 - slack
         else -> false
     }
+
+/**
+ * Rooms marked by hand or suggested often overlap a little. Without this margin their
+ * painting order would flip while the house turns.
+ */
+private const val ROOM_OVERLAP = 0.03
 
 /** Rooms from the farthest to the nearest, seen from the [toward] direction. */
 fun drawOrder(rects: List<PlanRect>, toward: Pt = TOWARD): List<Int> {
     fun behind(a: PlanRect, b: PlanRect) =
-        farSide(a.x, a.x + a.w, b.x, b.x + b.w, toward.x) ||
-            farSide(a.y, a.y + a.h, b.y, b.y + b.h, toward.y)
+        farSide(a.x, a.x + a.w, b.x, b.x + b.w, toward.x, ROOM_OVERLAP) ||
+            farSide(a.y, a.y + a.h, b.y, b.y + b.h, toward.y, ROOM_OVERLAP)
 
     val waiting = rects.indices.sortedBy {
         toward.x * (rects[it].x + rects[it].w / 2) + toward.y * (rects[it].y + rects[it].h / 2)
@@ -215,6 +222,31 @@ fun solidOrder(solids: List<Solid>, toward: Pt = TOWARD): List<Int> {
     return order
 }
 
+/**
+ * Painting order piece by piece: the parts of one piece (same tag) stay together, so two
+ * pieces that touch or overlap cannot interleave and flicker while turning.
+ */
+fun pieceOrder(solids: List<Solid>, toward: Pt = TOWARD): List<Int> {
+    val pieces = solids.indices.groupBy { solids[it].tag }.values.toList()
+    if (pieces.size < 2) return solidOrder(solids, toward)
+    val boxes = pieces.map { parts ->
+        val corners = parts.flatMap { solids[it].base }
+        val x0 = corners.minOf { it.x }
+        val x1 = corners.maxOf { it.x }
+        val y0 = corners.minOf { it.y }
+        val y1 = corners.maxOf { it.y }
+        Solid(
+            listOf(Pt(x0, y0), Pt(x1, y0), Pt(x1, y1), Pt(x0, y1)),
+            parts.minOf { solids[it].z0 }, parts.maxOf { solids[it].z1 }, "#000000",
+            flat = parts.all { solids[it].flat },
+        )
+    }
+    return solidOrder(boxes, toward).flatMap { piece ->
+        val parts = pieces[piece]
+        solidOrder(parts.map { solids[it] }, toward).map { parts[it] }
+    }
+}
+
 private fun outward(side: Part): Pt = when (side) {
     Part.NORTH -> Pt(0.0, -1.0)
     Part.WEST -> Pt(-1.0, 0.0)
@@ -274,6 +306,8 @@ fun scene(
     solids: Map<Int, List<Solid>> = emptyMap(),
     walls: Double = 1.0,
     yaw: Double = 0.0,
+    /** Keeps the size and the centre fixed, so that the house turns without wobbling. */
+    steady: Boolean = false,
 ): Scene {
     val step = min(max(t, 0.0), 1.0)
     // The extra turn unwinds as the view goes back to the flat plan.
@@ -372,7 +406,7 @@ fun scene(
                         })
                     }
                 }
-                for (i in solidOrder(inside, toward)) {
+                for (i in pieceOrder(inside, toward)) {
                     raw += prism(inside[i], grow).map { (points, color) ->
                         Face(index, Part.SOLID, points, color, inside[i].tag)
                     }
@@ -404,8 +438,9 @@ fun scene(
         var spanY = maxY - minY
         // Once turned by hand the size stays put: measured on the circle the plan
         // sweeps, not on its outline, which changes with every degree.
-        val steady = min(abs(turn) / 0.35, 1.0)
-        if (steady > 0) {
+        val still = if (steady) 1.0 else min(abs(turn) / 0.35, 1.0)
+        var axis: Pt? = null
+        if (still > 0) {
             val ground = rects.flatMap { r ->
                 listOf(r.x, r.x + r.w).flatMap { x ->
                     listOf(r.y, r.y + r.h).map { y -> Pt(x * width, y * height) }
@@ -414,13 +449,21 @@ fun scene(
             val middleX = (ground.maxOf { it.x } + ground.minOf { it.x }) / 2
             val middleY = (ground.maxOf { it.y } + ground.minOf { it.y }) / 2
             val across = 2 * ground.maxOf { hypot(it.x - middleX, it.y - middleY) }
-            spanX += max(across - spanX, 0.0) * steady
-            spanY += max(across * squeeze + ceiling - spanY, 0.0) * steady
+            if (steady) {
+                spanX = across
+                spanY = across * squeeze + ceiling
+                val dx = middleX - width / 2
+                val dy = middleY - height / 2
+                axis = Pt(dx * cos - dy * sin, (dx * sin + dy * cos) * squeeze - ceiling / 2)
+            } else {
+                spanX += max(across - spanX, 0.0) * still
+                spanY += max(across * squeeze + ceiling - spanY, 0.0) * still
+            }
         }
         val fit = FIT * min(width / spanX, height / spanY)
         scale = 1 + (fit - 1) * step
-        centreX = (maxX + minX) / 2 * step
-        centreY = (maxY + minY) / 2 * step
+        centreX = (axis?.x ?: ((maxX + minX) / 2)) * step
+        centreY = (axis?.y ?: ((maxY + minY) / 2)) * step
     }
 
     fun place(p: Pt) =
