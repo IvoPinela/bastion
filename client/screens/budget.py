@@ -2,7 +2,7 @@
 payment dates. Everything is typed by the owner; nothing connects to a bank."""
 
 from dataclasses import replace
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import flet as ft
@@ -11,6 +11,7 @@ from data.repository import RepositoryError
 from i18n import tr
 from logic import budget as b
 from logic import wealth as w
+from screens import palette
 from logic.formatting import day, money, parse_amount
 from logic.loan import parse_rate, plan
 from screens.common import (
@@ -22,6 +23,10 @@ ZERO = Decimal("0.00")
 IGCP_URL = "https://www.igcp.pt/pt/aforristas/produtos-de-aforro/certificados-de-aforro"
 SECTIONS = {"month": "My month", "accounts": "Accounts", "invest": "Investments",
             "spending": "Spending", "split": "Salary", "sims": "Simulate", "dates": "Dates"}
+SECTION_ICONS = {"month": ft.Icons.CALENDAR_MONTH, "accounts": ft.Icons.ACCOUNT_BALANCE,
+                 "invest": ft.Icons.TRENDING_UP, "spending": ft.Icons.SHOPPING_CART,
+                 "split": ft.Icons.PAYMENTS, "sims": ft.Icons.CALCULATE,
+                 "dates": ft.Icons.EVENT}
 KINDS = {"accounts": "Accounts", "certificates": "Certificates", "deposit": "Term deposit",
          "ppr": "Retirement plan (PPR)", "funds": "Funds and ETFs", "shares": "Shares",
          "crypto": "Crypto", "other": "Other"}
@@ -534,13 +539,28 @@ def _dates(app, budget: b.Budget) -> list[ft.Control]:
     return [card(*rows), card(*mine)]
 
 
-def _bar(label: str, amount: Decimal, largest: Decimal, total: Decimal | None = None):
+def _bar(label: str, amount: Decimal, largest: Decimal, total: Decimal | None = None,
+         color: str | None = None, icon: str | None = None):
     share = f" · {round(amount / total * 100)}%" if total else ""
+    line = pair(label, money(amount) + share)
+    if color:
+        line = ft.Row(spacing=S, controls=[palette.badge(icon, color) if icon else palette.dot(color),
+                                           ft.Container(content=line, expand=True)])
     return ft.Column(tight=True, spacing=2,
                      horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
-                         pair(label, money(amount) + share),
-                         ft.ProgressBar(value=float(amount / largest) if largest else 0),
+                         line,
+                         ft.ProgressBar(value=float(min(amount / largest, 1)) if largest else 0,
+                                        color=color, bar_height=8, border_radius=4),
                      ])
+
+
+GROUP_NAMES = {"available": "Money you can reach", "retirement": "Retirement",
+               "markets": "Markets", "crypto": "Crypto", "rest": "Other"}
+SUB_NAMES = {"supermarket": "Supermarket", "butcher_bakery": "Butcher and bakery",
+             "energy": "Electricity and gas", "water": "Water", "telecom": "Phone and internet",
+             "rides": "Rides", "fuel": "Fuel", "tolls": "Tolls", "public": "Public transport",
+             "eating_out": "Eating out", "subscriptions": "Subscriptions", "travel": "Travel",
+             "": "Other"}
 
 
 def _month_name(stamp: str) -> str:
@@ -598,8 +618,20 @@ def _invest(app, budget: b.Budget) -> list[ft.Control]:
                  pair(tr("With the house"), money(total + equity))]
     parts = w.allocation(budget)
     where = [heading(tr("Where it is"))]
-    where += [_bar(tr(KINDS[k]), v, parts[0][1], total) for k, v in parts] or [
-        muted(tr("Nothing written down yet."))]
+    if not parts:
+        where.append(muted(tr("Nothing written down yet.")))
+    else:
+        where.append(palette.ring(
+            [(palette.KIND_COLORS[k], float(v)) for k, v in parts], money(total)))
+    held = dict(parts)
+    for group, kinds in w.GROUPS:
+        mine_kinds = [(k, held[k]) for k in kinds if k in held]
+        if not mine_kinds:
+            continue
+        where.append(pair(tr(GROUP_NAMES[group]), money(sum(v for _, v in mine_kinds))))
+        where += [_bar(tr(KINDS[k]), v, total, total, palette.KIND_COLORS[k],
+                       palette.KIND_ICONS[k])
+                  for k, v in mine_kinds]
 
     put, now, percent = w.gain(budget)
     mine = [heading(tr("Investments"))]
@@ -682,7 +714,25 @@ def _spending(app, budget: b.Budget) -> list[ft.Control]:
     if earlier:
         before = sum((v for _, v in w.spending(budget, earlier[0])), ZERO)
         rows.append(muted(tr("In {0} it was {1}.", _month_name(earlier[0]), money(before))))
-    rows += [_bar(tr(CATEGORIES[k]), v, parts[0][1], total) for k, v in parts]
+    rows.append(palette.ring(
+        [(palette.CATEGORY_COLORS[k], float(v)) for k, v in parts], money(total)))
+    for k, v in parts:
+        limit = w.limit_of(budget, k)
+        rows.append(_bar(tr(CATEGORIES[k]), v, limit or parts[0][1], total,
+                         palette.CATEGORY_COLORS[k], palette.CATEGORY_ICONS[k]))
+        if limit:
+            over = v > limit
+            rows.append(status_line(
+                ft.Icons.WARNING_AMBER if over else ft.Icons.CHECK_CIRCLE_OUTLINE,
+                tr("{0} over the limit of {1}.", money(v - limit), money(limit)) if over else
+                tr("{0} left of the limit of {1}.", money(limit - v), money(limit)),
+                palette.DANGER if over else None))
+        finer = w.subdivisions(budget, month, k)
+        if finer:
+            rows.append(muted(" · ".join(
+                f"{tr(SUB_NAMES[name])} {money(amount)}" for name, amount in finer)))
+    rows.append(secondary_button(tr("Monthly limits"), lambda e: edit_limits(app),
+                                 ft.Icons.SPEED))
     shown = [m for m in budget.movements if f"{m.on:%Y-%m}" == month]
     lines = [heading(tr("Payments"))]
     for m in shown[:60]:
@@ -700,7 +750,31 @@ def _spending(app, budget: b.Budget) -> list[ft.Control]:
         ]))
     if len(shown) > 60:
         lines.append(muted(tr("Showing the latest {0}.", 60)))
-    return [card(heading(tr("Where it went")), *rows), card(*lines), paste]
+    fixed = w.recurring(budget)
+    extra = []
+    if fixed:
+        yearly = sum((v for _, v in fixed), ZERO) * 12
+        extra.append(card(
+            heading(tr("Payments that repeat")),
+            muted(tr("Seen in two or more months. About {0} a year.", money(yearly))),
+            *[pair(name, money(v)) for name, v in fixed[:15]]))
+    return [card(heading(tr("Where it went")), *rows), *extra, card(*lines), paste]
+
+
+def edit_limits(app) -> None:
+    budget = app.repo.budget()
+    fields = {k: _field(tr(v) + ", €", w.limit_of(budget, k)) for k, v in CATEGORIES.items()}
+
+    def submit():
+        values = {k: _number(f) for k, f in fields.items()}
+        if any(v is None or v < 0 for v in values.values()):
+            return False
+        limits = tuple(b.Limit(k, v) for k, v in values.items() if v)
+        app.repo.save_budget(replace(budget, limits=limits))
+        return True
+
+    _dialog(app, tr("Monthly limits"), [
+        muted(tr("Leave a category empty to set no limit.")), *fields.values()], submit)
 
 
 def _recategorise(app, budget: b.Budget, item: b.Movement, category: str):
@@ -730,7 +804,8 @@ def budget_view(app) -> list[ft.Control]:
 
     # Chips wrap, so five sections still fit a narrow phone.
     tabs = ft.Row(wrap=True, spacing=S, run_spacing=S, controls=[
-        ft.Chip(label=ft.Text(tr(label)), selected=key == section, on_select=choose(key))
+        ft.Chip(label=ft.Text(tr(label)), leading=ft.Icon(SECTION_ICONS[key], size=18),
+                selected=key == section, on_select=choose(key), show_checkmark=False)
         for key, label in SECTIONS.items()
     ])
     return [title(tr("Budget")), tabs, grid(_BODIES[section](app, app.repo.budget()))]
@@ -756,7 +831,11 @@ def seed_budget(repo) -> None:
             b.Movement(today.replace(day=1), Decimal(amount), w.category_of(name), name)
             for name, amount in (("Continente", "84.30"), ("Galp", "60.00"),
                                  ("EDP", "47.15"), ("Farmacia Central", "18.90"),
-                                 ("Netflix", "11.99"))),
+                                 ("Netflix", "11.99")))
+        + tuple(b.Movement((today.replace(day=1) - timedelta(days=1)).replace(day=1),
+                           Decimal(amount), w.category_of(name), name)
+                for name, amount in (("EDP", "44.80"), ("Netflix", "11.99"))),
+        limits=(b.Limit("food", Decimal("250.00")), b.Limit("transport", Decimal("50.00"))),
         history=(b.Snapshot(f"{today.year - 1}-{today.month:02d}", Decimal("7400.00")),),
         payments=(b.Due("Internet", Decimal("35.00"), 8),
                   b.Due("Car insurance", Decimal("240.00"), 15, today.month % 12 + 1)),

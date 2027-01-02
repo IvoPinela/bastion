@@ -251,4 +251,17 @@
     <string name="security_smart_confirm_text">The device in your home changes right away.</string>
     <string name="security_smart_confirm_on">Turn on</string>
     <string name="security_smart_confirm_off">Turn off</string>
+    <string name="security_score_title">Score of each device</string>
+    <string name="security_score_good">Good</string>
+    <string name="security_score_attention">Needs attention</string>
+    <string name="security_score_danger">Act now</string>
+    <string name="security_score_note">From open ports and unknown devices only. Not a full audit.</string>
+    <string name="security_open_title">What is open, by kind</string>
+    <string name="security_open_remote">Remote control</string>
+    <string name="security_open_files">File sharing</string>
+    <string name="security_open_web">Web pages</string>
+    <string name="security_open_data">Databases</string>
+    <string name="security_open_smart">Smart devices</string>
+    <string name="security_open_other">Other</string>
+    <string name="security_open_count">Ports: %1$d · devices: %2$d</string>
 </resources>

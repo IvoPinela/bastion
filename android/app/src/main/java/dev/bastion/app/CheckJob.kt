@@ -27,6 +27,7 @@ import dev.bastion.app.data.TokenStore
 import dev.bastion.app.data.finance.ApiHouseFinanceRepository
 import dev.bastion.app.data.finance.DemoHouseFinanceRepository
 import dev.bastion.app.data.finance.HouseFinanceRepository
+import dev.bastion.app.data.security.securityRepository
 import dev.bastion.core.network.BuildConfig
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -97,6 +98,7 @@ class CheckJob : JobService() {
         val homes: HouseFinanceRepository = session.keep("finance-house") {
             session.client?.let { ApiHouseFinanceRepository(it) } ?: DemoHouseFinanceRepository()
         }
+        val network = session.securityRepository()
         val kept = getSharedPreferences("notified", MODE_PRIVATE)
         val seen = kept.getStringSet("keys", emptySet()).orEmpty()
         val now = mutableSetOf<String>()
@@ -120,6 +122,22 @@ class CheckJob : JobService() {
                     show(key, title, listOf(alert.subject, alert.due.format(date), house.name)
                         .filter { it.isNotEmpty() }.joinToString(" · "))
                 }
+            }
+            // Only a count is shown: names on the network are not to be trusted.
+            val open = try {
+                network.alerts(house.id, false, null)
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
+            }
+            val warnings = open.map { "net|${house.id}|${it.id}" }
+            now += warnings
+            val fresh = warnings.count { it !in seen }
+            if (fresh > 0) {
+                show("network|${house.id}", getString(R.string.notify_network),
+                    resources.getQuantityString(R.plurals.notify_network_text, fresh, fresh,
+                        house.name))
             }
             // A home the owner only views has no search: that is not a failure.
             val alike = try {

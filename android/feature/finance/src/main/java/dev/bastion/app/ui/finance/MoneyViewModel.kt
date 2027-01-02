@@ -24,6 +24,8 @@ import dev.bastion.app.usecase.finance.UpdateBalancesUseCase
 import dev.bastion.feature.finance.R
 import java.math.BigDecimal
 import java.time.LocalDate
+import dev.bastion.app.domain.finance.Limit
+import dev.bastion.app.usecase.finance.SaveLimitsUseCase
 import dev.bastion.app.domain.finance.Investment
 import dev.bastion.app.domain.finance.Movement
 import dev.bastion.app.usecase.finance.ChangeMovementUseCase
@@ -53,6 +55,7 @@ internal class MoneyViewModel @AssistedInject constructor(
     private val deleteInvestment: DeleteInvestmentUseCase,
     private val importStatement: ImportStatementUseCase,
     private val changeMovement: ChangeMovementUseCase,
+    private val saveLimits: SaveLimitsUseCase,
     @Assisted houseId: String,
 ) : LoadViewModel<MoneyOverview>(
     { loadMoney(houseId) },
@@ -73,6 +76,8 @@ internal class MoneyViewModel @AssistedInject constructor(
     fun delete(item: Investment) = act(R.string.finance_deleted) { deleteInvestment(item) }
     fun category(item: Movement, category: String) = act { changeMovement.category(item, category) }
     fun delete(item: Movement) = act(R.string.finance_deleted) { changeMovement.delete(item) }
+
+    fun limits(values: List<Limit>) = act { saveLimits(values) }
 
     fun month(budget: Budget) = act { editMonth(budget) }
     fun balances(values: Map<String, BigDecimal>) = act { updateBalances(values) }

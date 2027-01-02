@@ -65,3 +65,41 @@ def recent_changes(devices, now: datetime) -> tuple[int, int]:
         for d in devices if d.first_seen_at < since for p in d.ports
     )
     return len(new), ports
+
+
+# What kind of door an open port is, for the breakdown on screen.
+EXPOSURE = (
+    ("remote", frozenset({22, 23, 2323, 3389, 5555, 5900, 5901, 5902, 5985})),
+    ("files", frozenset({21, 69, 139, 445, 548, 2049})),
+    ("web", frozenset({80, 443, 8000, 8080, 8443})),
+    ("data", frozenset({1433, 2375, 3306, 5432, 6379, 27017})),
+    ("smart", frozenset({161, 554, 1883, 8883, 9100})),
+)
+
+
+def exposure(devices) -> list[tuple[str, int, int]]:
+    """(group, open ports, devices) for the groups that have any, most ports first."""
+    ports: dict[str, int] = {}
+    owners: dict[str, set] = {}
+    for device in devices:
+        for port in device.ports:
+            if port.open:
+                group = next((g for g, n in EXPOSURE if port.port in n), "other")
+                ports[group] = ports.get(group, 0) + 1
+                owners.setdefault(group, set()).add(device.mac)
+    return sorted(((g, n, len(owners[g])) for g, n in ports.items()),
+                  key=lambda t: (-t[1], t[0]))
+
+
+def device_score(device, find_risk) -> int:
+    """100 is nothing known against it. A guide to what to look at first."""
+    found = {}
+    for port in device.ports:
+        if port.open and (risk := find_risk(port.port, port.protocol, port.service)):
+            found[risk.why] = risk.severity
+    score = 100 - sum(60 if s == "critical" else 25 for s in found.values())
+    return max(score - (0 if device.known else 25), 0)
+
+
+def score_level(score: int) -> str:
+    return "good" if score >= 80 else "attention" if score >= 50 else "danger"

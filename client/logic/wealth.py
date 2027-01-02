@@ -218,3 +218,61 @@ def grow(start: Decimal, monthly: Decimal, rate: Decimal, years: int) -> Growth:
     final = cents(value)
     earned = max(final - put, ZERO)
     return Growth(cents(put), final, cents(final - earned * WITHHOLDING / 100), tuple(marks))
+
+
+# Investments by how the money is held. Facts about access, not advice.
+GROUPS = (("available", ("accounts", "certificates", "deposit")), ("retirement", ("ppr",)),
+          ("markets", ("funds", "shares")), ("crypto", ("crypto",)), ("rest", ("other",)))
+
+_SUBWORDS = {
+    "food": (("supermarket", ("continente", "pingo doce", "lidl", "auchan", "aldi", "mercadona",
+                              "intermarche", "minipreco", "froiz", "supermercado")),
+             ("butcher_bakery", ("talho", "padaria"))),
+    "bills": (("energy", ("edp", "galp power", "endesa", "iberdrola", "goldenergy")),
+              ("water", ("agua", "epal", "simas")),
+              ("telecom", ("meo", "nos comun", "vodafone", "nowo", "digi"))),
+    "transport": (("rides", ("uber", "bolt")), ("fuel", ("galp", "repsol", "prio", "bp ",
+                                                         "cepsa", "combustivel")),
+                  ("tolls", ("via verde", "portagem")),
+                  ("public", ("cp comboios", "metro", "carris"))),
+    "leisure": (("eating_out", ("uber eats", "restaurante", "cafe", "glovo", "mcdonald")),
+                ("subscriptions", ("netflix", "spotify", "steam")),
+                ("travel", ("hotel", "booking"))),
+}
+
+
+def subcategory_of(category: str, description: str) -> str:
+    """A finer name inside a category, or "" when the words do not tell."""
+    words = _plain(description) + " "
+    for name, names in _SUBWORDS.get(category, ()):
+        if any(re.search(rf"(?<![a-z]){re.escape(n)}", words) for n in names):
+            return name
+    return ""
+
+
+def subdivisions(budget: Budget, month: str, category: str) -> list[tuple[str, Decimal]]:
+    totals: dict[str, Decimal] = {}
+    for m in budget.movements:
+        if f"{m.on:%Y-%m}" == month and m.category == category:
+            name = subcategory_of(category, m.description)
+            totals[name] = totals.get(name, ZERO) + m.amount
+    return sorted(totals.items(), key=lambda t: (-t[1], t[0])) if any(totals) else []
+
+
+def limit_of(budget: Budget, category: str) -> Decimal | None:
+    return next((x.amount for x in budget.limits if x.category == category), None)
+
+
+def recurring(budget: Budget) -> list[tuple[str, Decimal]]:
+    """Payments with the same name and a similar amount in two or more months:
+    (name, latest amount). Supermarkets repeat but are not a subscription."""
+    seen: dict[str, dict[str, Decimal]] = {}
+    for m in sorted(budget.movements, key=lambda m: m.on):
+        if m.description and m.category != "food":
+            seen.setdefault(m.description, {})[f"{m.on:%Y-%m}"] = m.amount
+    found = []
+    for name, months in seen.items():
+        amounts = list(months.values())
+        if len(amounts) >= 2 and max(amounts) <= min(amounts) * Decimal("1.2"):
+            found.append((name, amounts[-1]))
+    return sorted(found, key=lambda t: (-t[1], t[0]))

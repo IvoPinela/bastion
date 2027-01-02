@@ -87,6 +87,14 @@ class Snapshot:
 
 
 @dataclass(frozen=True)
+class Limit:
+    """The most the owner wants to spend a month on a category."""
+
+    category: str
+    amount: Decimal
+
+
+@dataclass(frozen=True)
 class Budget:
     salary: Decimal = ZERO
     """Net, a month."""
@@ -113,6 +121,7 @@ class Budget:
     investments: tuple[Investment, ...] = ()
     movements: tuple[Movement, ...] = ()
     history: tuple[Snapshot, ...] = ()
+    limits: tuple[Limit, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -318,6 +327,7 @@ def check(budget: Budget) -> bool:
         and 0 <= budget.save_rate <= 100
         and max(len(budget.accounts), len(budget.certificates),
                 len(budget.payments), len(budget.investments)) <= MAX_ITEMS
+        and len(budget.limits) <= 20 and all(0 < x.amount < top for x in budget.limits)
         and len(budget.movements) <= 500 and len(budget.history) <= 120
         and all(0 < len(i.name) <= 60 and not looks_like_number(i.name)
                 and 0 <= i.invested < top and 0 <= i.value < top for i in budget.investments)

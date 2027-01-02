@@ -101,10 +101,12 @@ internal fun DrawScope.paintScene(
     rooms: List<PlanRoom>,
     t: Float,
     floorOpacity: Float,
+    /** While the house turns, the fine detail is left out so that every frame is quick. */
+    moving: Boolean = false,
     map: (Pt) -> Offset,
 ) {
     if (t > 0) { // soft shadow under the house, in two steps
-        for ((reach, strength) in listOf(1.0 to 0.18f, 0.5 to 0.16f)) {
+        for ((reach, strength) in if (moving) listOf(1.0 to 0.28f) else listOf(1.0 to 0.18f, 0.5 to 0.16f)) {
             for (face in drawn.faces) {
                 if (face.part != Part.FLOOR) continue
                 val moved = face.points.map {
@@ -125,7 +127,7 @@ internal fun DrawScope.paintScene(
         }
         if (face.part == Part.SOLID) {
             drawPath(path, colorOf(face.color))
-            if (t == 1f) { // outlines only when still, to keep the turn smooth
+            if (t == 1f && !moving) { // outlines only when still, to keep the turn smooth
                 drawPath(path, Color.Black.copy(alpha = 0.22f), style = Stroke(0.7.dp.toPx()))
             }
             continue
@@ -141,7 +143,7 @@ internal fun DrawScope.paintScene(
             val bottom = if (t == 0f) points[2] else points.maxBy { it.y }
             drawPath(path, Brush.linearGradient(
                 colors.map { colorOf(it).copy(alpha = floorOpacity) }, top, bottom))
-            if (t > 0) dressFloor(points, path, tiled, t)
+            if (t > 0 && !moving) dressFloor(points, path, tiled, t)
         } else {
             val base = shade(room.wallColor.ifEmpty { WALL }, wallLight(face.part))
             drawPath(path, Brush.linearGradient(

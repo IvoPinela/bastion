@@ -70,6 +70,12 @@ class Snapshot(RequestModel):
     total: Balance
 
 
+class Limit(RequestModel):
+    category: Literal["food", "house", "bills", "transport", "health", "leisure",
+                      "shopping", "other"]
+    amount: Money
+
+
 class BudgetData(RequestModel):
     salary: Money = Decimal(0)
     holiday: Money = Decimal(0)
@@ -91,3 +97,4 @@ class BudgetData(RequestModel):
     investments: list[Investment] = Field(default_factory=list, max_length=100)
     movements: list[Movement] = Field(default_factory=list, max_length=500)
     history: list[Snapshot] = Field(default_factory=list, max_length=120)
+    limits: list[Limit] = Field(default_factory=list, max_length=20)

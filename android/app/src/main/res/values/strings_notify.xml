@@ -11,4 +11,9 @@
         <item quantity="one">%1$d new home · %2$s</item>
         <item quantity="other">%1$d new homes · %2$s</item>
     </plurals>
+    <string name="notify_network">Network alerts</string>
+    <plurals name="notify_network_text">
+        <item quantity="one">%1$d new alert · %2$s</item>
+        <item quantity="other">%1$d new alerts · %2$s</item>
+    </plurals>
 </resources>

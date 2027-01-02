@@ -1,6 +1,7 @@
 package dev.bastion.app.usecase.finance
 
 import javax.inject.Inject
+import dev.bastion.app.domain.finance.Limit
 import dev.bastion.app.domain.finance.Investment
 import dev.bastion.app.domain.finance.Movement
 import dev.bastion.app.domain.finance.NIL
@@ -62,7 +63,8 @@ class EditMonthUseCase @Inject constructor(private val budgets: BudgetRepository
     suspend operator fun invoke(new: Budget) = budgets.save {
         new.copy(saveRate = it.saveRate, confirmed = it.confirmed, accounts = it.accounts,
             certificates = it.certificates, payments = it.payments,
-            investments = it.investments, movements = it.movements, history = it.history)
+            investments = it.investments, movements = it.movements, history = it.history,
+            limits = it.limits)
     }
 }
 
@@ -161,4 +163,8 @@ class ChangeMovementUseCase @Inject constructor(private val budgets: BudgetRepos
     }
 
     suspend fun delete(item: Movement) = budgets.save { it.copy(movements = it.movements - item) }
+}
+
+class SaveLimitsUseCase @Inject constructor(private val budgets: BudgetRepository) {
+    suspend operator fun invoke(limits: List<Limit>) = budgets.save { it.copy(limits = limits) }
 }

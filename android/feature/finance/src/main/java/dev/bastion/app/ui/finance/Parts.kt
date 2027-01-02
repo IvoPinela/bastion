@@ -1,5 +1,8 @@
 package dev.bastion.app.ui.finance
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -150,11 +153,14 @@ internal fun Action(label: Int, onClick: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun Chips(options: List<Pair<String, String>>, selected: String,
-                   onSelect: (String) -> Unit) {
+                   icons: Map<String, ImageVector> = emptyMap(), onSelect: (String) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (key, label) ->
             FilterChip(selected = key == selected, onClick = { onSelect(key) },
-                label = { Text(label) })
+                label = { Text(label) },
+                leadingIcon = icons[key]?.let { icon ->
+                    { Icon(icon, null, Modifier.size(18.dp)) }
+                })
         }
     }
 }
@@ -194,7 +200,7 @@ internal fun FieldInput(field: Field, value: String, error: Int?, onChange: (Str
     if (choices != null) {
         Column {
             Text(stringResource(field.label))
-            Chips(choices.map { it.first to stringResource(it.second) }, value, onChange)
+            Chips(choices.map { it.first to stringResource(it.second) }, value, onSelect = onChange)
         }
         return
     }

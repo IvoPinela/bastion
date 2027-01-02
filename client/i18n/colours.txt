@@ -1,0 +1,36 @@
+Money you can reach|Dinheiro à mão|Dinero disponible|Argent disponible|Verfügbares Geld
+Retirement|Reforma|Jubilación|Retraite|Ruhestand
+Markets|Mercados|Mercados|Marchés|Märkte
+Supermarket|Supermercado|Supermercado|Supermarché|Supermarkt
+Butcher and bakery|Talho e padaria|Carnicería y panadería|Boucherie et boulangerie|Metzger und Bäcker
+Electricity and gas|Luz e gás|Luz y gas|Électricité et gaz|Strom und Gas
+Phone and internet|Telefone e internet|Teléfono e internet|Téléphone et internet|Telefon und Internet
+Rides|Viagens (TVDE)|Viajes (VTC)|VTC|Fahrdienste
+Fuel|Combustível|Combustible|Carburant|Kraftstoff
+Tolls|Portagens|Peajes|Péages|Maut
+Public transport|Transportes públicos|Transporte público|Transports en commun|Öffentlicher Verkehr
+Eating out|Comer fora|Comer fuera|Restaurants|Auswärts essen
+Subscriptions|Subscrições|Suscripciones|Abonnements|Abos
+Travel|Viagens|Viajes|Voyages|Reisen
+Monthly limits|Limites por mês|Límites mensuales|Limites mensuelles|Monatslimits
+{0} over the limit of {1}.|{0} acima do limite de {1}.|{0} por encima del límite de {1}.|{0} au-dessus de la limite de {1}.|{0} über dem Limit von {1}.
+{0} left of the limit of {1}.|Sobram {0} do limite de {1}.|Quedan {0} del límite de {1}.|Reste {0} sur la limite de {1}.|Noch {0} vom Limit {1}.
+Payments that repeat|Pagamentos que se repetem|Pagos que se repiten|Paiements récurrents|Wiederkehrende Zahlungen
+Seen in two or more months. About {0} a year.|Vistos em dois ou mais meses. Cerca de {0} por ano.|Vistos en dos o más meses. Unos {0} al año.|Vus sur deux mois ou plus. Environ {0} par an.|In zwei oder mehr Monaten. Etwa {0} im Jahr.
+Leave a category empty to set no limit.|Deixa uma categoria vazia para não ter limite.|Deja vacía una categoría para no poner límite.|Laissez vide pour ne pas fixer de limite.|Leer lassen für kein Limit.
+Score of each device|Nota de cada aparelho|Nota de cada aparato|Note de chaque appareil|Bewertung je Gerät
+From open ports and unknown devices only. Not a full audit.|Só a partir de portas abertas e aparelhos desconhecidos. Não é uma auditoria completa.|Solo según puertos abiertos y aparatos desconocidos. No es una auditoría completa.|D'après les ports ouverts et appareils inconnus. Pas un audit complet.|Nur aus offenen Ports und unbekannten Geräten. Kein vollständiges Audit.
+What is open, by kind|O que está aberto, por tipo|Qué está abierto, por tipo|Ce qui est ouvert, par type|Was offen ist, nach Art
+No open port was found.|Não foi encontrada nenhuma porta aberta.|No se encontró ningún puerto abierto.|Aucun port ouvert.|Kein offener Port gefunden.
+Remote control|Controlo remoto|Control remoto|Prise en main à distance|Fernsteuerung
+Lets someone operate a device.|Deixa alguém comandar o aparelho.|Permite manejar el aparato.|Permet de piloter l'appareil.|Erlaubt die Bedienung des Geräts.
+File sharing|Partilha de ficheiros|Compartir archivos|Partage de fichiers|Dateifreigabe
+Lets others read or write files.|Deixa outros ler ou escrever ficheiros.|Permite leer o escribir archivos.|Permet de lire ou écrire des fichiers.|Erlaubt Lesen oder Schreiben.
+Web pages|Páginas web|Páginas web|Pages web|Webseiten
+Settings pages of routers and devices.|Páginas de configuração de routers e aparelhos.|Páginas de ajustes de routers y aparatos.|Pages de réglages des appareils.|Einstellungsseiten der Geräte.
+Databases|Bases de dados|Bases de datos|Bases de données|Datenbanken
+Stored data, rarely meant to be open.|Dados guardados, raramente devem estar abertos.|Datos guardados, rara vez deben estar abiertos.|Données stockées, rarement à exposer.|Gespeicherte Daten, selten offen gewollt.
+Smart devices|Aparelhos inteligentes|Aparatos inteligentes|Objets connectés|Smarte Geräte
+Cameras, printers and sensors.|Câmaras, impressoras e sensores.|Cámaras, impresoras y sensores.|Caméras, imprimantes et capteurs.|Kameras, Drucker und Sensoren.
+Anything else that answers.|Tudo o resto que responde.|Todo lo demás que responde.|Tout le reste qui répond.|Alles andere, was antwortet.
+Ports: {0} · devices: {1}|Portas: {0} · aparelhos: {1}|Puertos: {0} · aparatos: {1}|Ports : {0} · appareils : {1}|Ports: {0} · Geräte: {1}

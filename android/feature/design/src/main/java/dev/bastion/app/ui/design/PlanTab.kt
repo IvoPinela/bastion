@@ -7,6 +7,10 @@ import kotlinx.coroutines.launch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.animateDecay
+import androidx.compose.animation.core.exponentialDecay
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -84,6 +88,8 @@ import kotlin.math.PI
 import kotlin.math.roundToInt
 
 internal const val TURN_STEP = PI / 8
+private const val MAX_SPIN = 7.0
+
 /** Radians turned by each dp dragged. */
 internal const val DRAG_TURN = 0.012
 private const val MAX_CHIPS = 3
@@ -114,6 +120,7 @@ internal fun PlanTab(
     var yaw by rememberSaveable { mutableStateOf(0.0) }
     val scope = rememberCoroutineScope()
     var spin by remember { mutableStateOf<Job?>(null) }
+    var moving by remember { mutableStateOf(false) }
     var first by remember { mutableStateOf<Pt?>(null) }
     val turning = remember { Animatable(if (threeD) 1f else 0f) }
     val rooms = design.plan.rooms
@@ -160,7 +167,21 @@ internal fun PlanTab(
                         marking = marking,
                         first = first,
                         selectedId = selectedId,
-                        onTurn = { spin?.cancel(); yaw = wrapAngle(yaw + it) },
+                        moving = moving,
+                        onTurn = { spin?.cancel(); moving = true; yaw = wrapAngle(yaw + it) },
+                        onRelease = { speed ->
+                            // A flick keeps turning and slows down by itself.
+                            spin = scope.launch {
+                                var last = 0f
+                                AnimationState(0f, speed.toFloat()).animateDecay(
+                                    exponentialDecay(frictionMultiplier = 1.6f),
+                                ) {
+                                    yaw = wrapAngle(yaw + (value - last))
+                                    last = value
+                                }
+                                moving = false
+                            }
+                        },
                         onSelect = { selectedId = it },
                         onMove = { room, rect -> model.saveRoom(room.at(rect)) },
                         onEnter = onEnter,
@@ -193,10 +214,12 @@ internal fun PlanTab(
                         spin?.cancel()
                         val start = yaw
                         val change = it ?: wrapAngle(-start)
+                        moving = true
                         spin = scope.launch {
                             animate(0f, change.toFloat(), animationSpec = tween(450)) { v, _ ->
                                 yaw = wrapAngle(start + v)
                             }
+                            moving = false
                         }
                     }
                 }
@@ -294,7 +317,10 @@ private fun PlanFrame(
     marking: Boolean,
     first: Pt?,
     selectedId: String?,
+    moving: Boolean,
     onTurn: (Double) -> Unit,
+    /** The finger left while turning, at this many radians a second. */
+    onRelease: (Double) -> Unit,
     onSelect: (String?) -> Unit,
     onMove: (PlanRoom, PlanRect) -> Unit,
     onEnter: (String) -> Unit,
@@ -343,6 +369,7 @@ private fun PlanFrame(
     }
     val latestThreeD by rememberUpdatedState(threeD)
     val latestTurn by rememberUpdatedState(onTurn)
+    val latestRelease by rememberUpdatedState(onRelease)
     val latestTurnable by rememberUpdatedState(threeD && t == 1f)
     val latestMove by rememberUpdatedState(onMove)
 
@@ -361,6 +388,8 @@ private fun PlanFrame(
                         var total = Offset.Zero
                         var moved = false
                         var pinched = false
+                        var turned = false
+                        val speed = VelocityTracker()
                         while (true) {
                             val event = awaitPointerEvent()
                             val pressed = event.changes.filter { it.pressed }
@@ -391,6 +420,9 @@ private fun PlanFrame(
                                         total.y / density / viewport.zoom / height)
                                 } else if (moved && latestThreeD) {
                                     if (latestTurnable) {
+                                        turned = true
+                                        speed.addPosition(
+                                            pressed[0].uptimeMillis, pressed[0].position)
                                         latestTurn(delta.x / density * DRAG_TURN)
                                     }
                                 } else if (moved) {
@@ -401,6 +433,10 @@ private fun PlanFrame(
                                 }
                             }
                             event.changes.forEach { it.consume() }
+                        }
+                        if (turned) {
+                            val swipe = speed.calculateVelocity().x / density * DRAG_TURN
+                            latestRelease(swipe.coerceIn(-MAX_SPIN, MAX_SPIN))
                         }
                         val result = dragged
                         if (!pinched && !moved) {
@@ -430,7 +466,7 @@ private fun PlanFrame(
                 )
             }
             val floorOpacity = if (picture != null) 0.35f + 0.65f * t else 1f
-            paintScene(drawn, rooms, t, floorOpacity, ::map)
+            paintScene(drawn, rooms, t, floorOpacity, moving, ::map)
 
             val tags = Tags(this, measurer)
             drawn.labels.forEach { label ->

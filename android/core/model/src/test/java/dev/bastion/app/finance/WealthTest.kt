@@ -5,6 +5,8 @@ import dev.bastion.app.domain.finance.Budget
 import dev.bastion.app.domain.finance.addMovements
 import dev.bastion.app.domain.finance.grow
 import dev.bastion.app.domain.finance.readStatement
+import dev.bastion.app.domain.finance.recurring
+import dev.bastion.app.domain.finance.subdivisions
 import dev.bastion.app.domain.finance.snapshot
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -43,5 +45,13 @@ class WealthTest {
         assertEquals(1, kept.history.size)
         assertEquals(d("1126.83"), grow(d("1000"), d("0"), d("12"), 1).final)
         assertEquals(d("1091.32"), grow(d("1000"), d("0"), d("12"), 1).net)
+    }
+
+    @Test fun subdivisionsAndRepeats() {
+        val rows = readStatement(
+            "2027-01-02;Lidl;20,00\n2027-01-04;Netflix;11,99\n2026-12-04;Netflix;11,99")
+        val budget = addMovements(Budget(), rows).first
+        assertEquals(listOf("supermarket" to d("20.00")), subdivisions(budget, "2027-01", "food"))
+        assertEquals(listOf("Netflix" to d("11.99")), recurring(budget))
     }
 }

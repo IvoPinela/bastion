@@ -205,3 +205,76 @@ fun grow(start: BigDecimal, monthly: BigDecimal, rate: BigDecimal, years: Int): 
     val earned = (final - put).max(NIL)
     return Growth(cents(put), final, cents(final - (earned * WITHHOLDING).over(HUNDRED)))
 }
+
+/** The most the owner wants to spend a month on a category. */
+data class Limit(val category: String, val amount: BigDecimal)
+
+/** Investments by how the money is held. Facts about access, not advice. */
+val GROUPS = listOf(
+    "available" to listOf("accounts", "certificates", "deposit"),
+    "retirement" to listOf("ppr"),
+    "markets" to listOf("funds", "shares"),
+    "crypto" to listOf("crypto"),
+    "rest" to listOf("other"),
+)
+
+private val SUBWORDS = mapOf(
+    "food" to listOf(
+        "supermarket" to listOf("continente", "pingo doce", "lidl", "auchan", "aldi",
+            "mercadona", "intermarche", "minipreco", "froiz", "supermercado"),
+        "butcher_bakery" to listOf("talho", "padaria"),
+    ),
+    "bills" to listOf(
+        "energy" to listOf("edp", "galp power", "endesa", "iberdrola", "goldenergy"),
+        "water" to listOf("agua", "epal", "simas"),
+        "telecom" to listOf("meo", "nos comun", "vodafone", "nowo", "digi"),
+    ),
+    "transport" to listOf(
+        "rides" to listOf("uber", "bolt"),
+        "fuel" to listOf("galp", "repsol", "prio", "bp ", "cepsa", "combustivel"),
+        "tolls" to listOf("via verde", "portagem"),
+        "public" to listOf("cp comboios", "metro", "carris"),
+    ),
+    "leisure" to listOf(
+        "eating_out" to listOf("uber eats", "restaurante", "cafe", "glovo", "mcdonald"),
+        "subscriptions" to listOf("netflix", "spotify", "steam"),
+        "travel" to listOf("hotel", "booking"),
+    ),
+)
+
+/** A finer name inside a category, or "" when the words do not tell. */
+fun subcategoryOf(category: String, description: String): String {
+    val words = plain(description) + " "
+    return SUBWORDS[category].orEmpty().firstOrNull { (_, names) ->
+        names.any { Regex("(?<![a-z])" + Regex.escape(it)).containsMatchIn(words) }
+    }?.first.orEmpty()
+}
+
+fun subdivisions(budget: Budget, month: String, category: String): List<Pair<String, BigDecimal>> {
+    val totals = budget.movements
+        .filter { it.category == category && YearMonth.from(it.on).toString() == month }
+        .groupBy { subcategoryOf(category, it.description) }
+        .map { (name, rows) -> name to rows.map { it.amount }.total() }
+    if (totals.none { it.first.isNotEmpty() }) return emptyList()
+    return totals.sortedWith(
+        compareByDescending<Pair<String, BigDecimal>> { it.second }.thenBy { it.first })
+}
+
+fun limitOf(budget: Budget, category: String): BigDecimal? =
+    budget.limits.firstOrNull { it.category == category }?.amount
+
+/**
+ * Payments with the same name and a similar amount in two or more months: (name, latest
+ * amount). Supermarkets repeat but are not a subscription.
+ */
+fun recurring(budget: Budget): List<Pair<String, BigDecimal>> =
+    budget.movements.sortedBy { it.on }
+        .filter { it.description.isNotEmpty() && it.category != "food" }
+        .groupBy { it.description }
+        .mapNotNull { (name, rows) ->
+            val months = rows.associate { YearMonth.from(it.on) to it.amount }.values.toList()
+            val steady = months.size >= 2 &&
+                months.maxOf { it } <= months.minOf { it } * BigDecimal("1.2")
+            if (steady) name to months.last() else null
+        }
+        .sortedWith(compareByDescending<Pair<String, BigDecimal>> { it.second }.thenBy { it.first })

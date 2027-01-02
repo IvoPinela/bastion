@@ -7,6 +7,7 @@ import dev.bastion.app.domain.finance.Budget
 import dev.bastion.app.domain.finance.Certificate
 import dev.bastion.app.domain.finance.Due
 import dev.bastion.app.domain.finance.Investment
+import dev.bastion.app.domain.finance.Limit
 import dev.bastion.app.domain.finance.Movement
 import dev.bastion.app.domain.finance.Snapshot
 import dev.bastion.app.domain.finance.categoryOf
@@ -55,7 +56,13 @@ class DemoBudgetRepository(today: LocalDate = LocalDate.now()) : BudgetRepositor
             "Farmacia Central" to "18.90", "Netflix" to "11.99",
         ).map { (name, amount) ->
             Movement(today.withDayOfMonth(1), BigDecimal(amount), categoryOf(name), name)
+        } + listOf("EDP" to "44.80", "Netflix" to "11.99").map { (name, amount) ->
+            Movement(today.withDayOfMonth(1).minusMonths(1), BigDecimal(amount),
+                categoryOf(name), name)
         },
+        limits = listOf(
+            Limit("food", BigDecimal("250.00")), Limit("transport", BigDecimal("50.00")),
+        ),
         history = listOf(
             Snapshot(YearMonth.from(today).minusYears(1).toString(), BigDecimal("7400.00")),
         ),
@@ -123,6 +130,9 @@ private fun budgetOf(json: JSONObject): Budget {
         history = json.optJSONArray("history")?.rows {
             Snapshot(it.getString("month"), it.money("total"))
         }.orEmpty(),
+        limits = json.optJSONArray("limits")?.rows {
+            Limit(it.getString("category"), it.money("amount"))
+        }.orEmpty(),
     )
 }
 
@@ -164,4 +174,7 @@ private fun Budget.toJson(): JSONObject = JSONObject()
     }))
     .put("history", JSONArray(history.map {
         JSONObject().put("month", it.month).put("total", it.total.toPlainString())
+    }))
+    .put("limits", JSONArray(limits.map {
+        JSONObject().put("category", it.category).put("amount", it.amount.toPlainString())
     }))

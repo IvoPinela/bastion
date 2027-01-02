@@ -1,5 +1,12 @@
 package dev.bastion.app.ui.finance
 
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -86,6 +93,15 @@ internal fun MoneyScreen(house: House) {
                 "dates" to stringResource(R.string.finance_section_dates),
             ),
             section,
+            mapOf(
+                "month" to Icons.Filled.CalendarMonth,
+                "accounts" to Icons.Filled.AccountBalance,
+                "invest" to Icons.AutoMirrored.Filled.TrendingUp,
+                "spending" to Icons.Filled.ShoppingCart,
+                "split" to Icons.Filled.Payments,
+                "sims" to Icons.Filled.Calculate,
+                "dates" to Icons.Filled.Event,
+            ),
         ) { section = it }
         val edit = { name: String -> dialog = name }
         when (section) {

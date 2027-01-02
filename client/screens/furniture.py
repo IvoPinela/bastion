@@ -87,13 +87,15 @@ def _dress_floor(points, tiled: bool, strength: float) -> list[cv.Shape]:
     return shapes
 
 
-def paint_scene(drawn: Scene, rooms, t: float, floor_opacity: float = 1.0) -> list[cv.Shape]:
+def paint_scene(drawn: Scene, rooms, t: float, floor_opacity: float = 1.0,
+                moving: bool = False) -> list[cv.Shape]:
     """The shapes of rooms and furniture. ``rooms`` are the plan rooms in the order
-    given to ``scene``."""
+    given to ``scene``. While the model turns, ``moving`` leaves the fine detail out
+    so that every frame is quick."""
     result: list[cv.Shape] = []
     edge = ft.Colors.with_opacity(0.55, _OUTLINE)
     if t > 0:  # soft shadow under the house, in two steps
-        for reach, strength in ((1.0, 0.18), (0.5, 0.16)):
+        for reach, strength in ((1.0, 0.28),) if moving else ((1.0, 0.18), (0.5, 0.16)):
             for face in drawn.faces:
                 if face.part == "floor":
                     result.append(path(
@@ -106,7 +108,7 @@ def paint_scene(drawn: Scene, rooms, t: float, floor_opacity: float = 1.0) -> li
             continue
         if face.part == "solid":
             result.append(path(points, face.color))
-            if t == 1:  # outlines only when still, to keep the turn smooth
+            if t == 1 and not moving:  # outlines only when still, to keep the turn smooth
                 result.append(path(points, ft.Colors.with_opacity(0.35, "#000000"), stroke=0.7))
             continue
         room = rooms[face.room]
@@ -122,7 +124,7 @@ def paint_scene(drawn: Scene, rooms, t: float, floor_opacity: float = 1.0) -> li
                 begin=top, end=bottom,
                 colors=[ft.Colors.with_opacity(round(floor_opacity, 3), c) for c in colors])
             result.append(path(points, gradient=fill))
-            if t > 0 and len(points) == 4:
+            if t > 0 and len(points) == 4 and not moving:
                 result += _dress_floor(points, tiled, t)
         else:
             base = shade(room.wall_color or WALL, _WALL_LIGHT[face.part])

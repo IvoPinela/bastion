@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from i18n import tr
 from logic.budget import (
-    Account, Budget, Certificate, Due, Investment, Movement, Snapshot, check,
+    Account, Budget, Certificate, Due, Investment, Limit, Movement, Snapshot, check,
 )
 from logic.wealth import snapshot
 
@@ -53,6 +53,8 @@ def from_json(data: dict) -> Budget:
             for m in data.get("movements", ())),
         history=tuple(Snapshot(s["month"], Decimal(str(s["total"])))
                       for s in data.get("history", ())),
+        limits=tuple(Limit(x["category"], Decimal(str(x["amount"])))
+                     for x in data.get("limits", ())),
     )
 
 

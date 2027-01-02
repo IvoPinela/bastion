@@ -94,6 +94,8 @@ internal fun StatusTab(
             return@TabList
         }
         item { GaugeCard(status, data) }
+        item { ScoreCard(data.devices) }
+        item { ExposureCard(data.devices) }
         item { PlanCard(data, status, allActions) { allActions = true } }
         item { WeekCard(data) }
         item { ReportCard(houseName, data, status, onNotice) }

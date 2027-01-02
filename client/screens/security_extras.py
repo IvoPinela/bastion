@@ -10,7 +10,10 @@ import flet as ft
 from data.repository import RepositoryError
 from i18n import tr
 from logic.export import pdf, xlsx
-from logic.security_plan import Action, actions, device_label, recent_changes
+from logic.security_plan import (
+    Action, actions, device_label, device_score, exposure, recent_changes, score_level,
+)
+from screens import palette
 from screens.common import S, card, grid, heading, muted, pair, secondary_button, status_line
 
 FIRST_ACTIONS = 5
@@ -175,6 +178,58 @@ def report_card(app, devices, status, find_risk) -> ft.Control:
 def overview(app, devices, status, find_risk) -> list[ft.Control]:
     """Shown near the top once a scan has arrived."""
     return [
+        grid([score_card(devices, find_risk), exposure_card(devices)]),
         action_plan_card(app, devices, status, find_risk),
         grid([week_card(devices), report_card(app, devices, status, find_risk)]),
     ]
+
+
+_LEVELS = {"good": (palette.GOOD, ft.Icons.CHECK_CIRCLE_OUTLINE, "Good"),
+           "attention": (palette.ATTENTION, ft.Icons.WARNING_AMBER, "Needs attention"),
+           "danger": (palette.DANGER, ft.Icons.DANGEROUS_OUTLINED, "Act now")}
+_GROUPS = {"remote": ("Remote control", palette.RED, ft.Icons.SETTINGS_REMOTE, "Lets someone operate a device."),
+           "files": ("File sharing", palette.ORANGE, ft.Icons.FOLDER_SHARED, "Lets others read or write files."),
+           "web": ("Web pages", palette.BLUE, ft.Icons.LANGUAGE, "Settings pages of routers and devices."),
+           "data": ("Databases", palette.VIOLET, ft.Icons.STORAGE, "Stored data, rarely meant to be open."),
+           "smart": ("Smart devices", palette.AQUA, ft.Icons.SENSORS, "Cameras, printers and sensors."),
+           "other": ("Other", palette.GREY, ft.Icons.MORE_HORIZ, "Anything else that answers.")}
+
+
+def score_card(devices, find_risk) -> ft.Control:
+    rows: list[ft.Control] = [heading(tr("Score of each device"))]
+    if not devices:
+        return card(*rows, muted(tr("Devices appear here after the first scan.")))
+    scored = sorted(((device_score(d, find_risk), device_label(d)) for d in devices))
+    average = round(sum(s for s, _ in scored) / len(scored))
+    color, icon, word = _LEVELS[score_level(average)]
+    rows.append(ft.Row(spacing=S, controls=[
+        ft.Icon(icon, color=color, size=30),
+        ft.Text(f"{average}/100 · {tr(word)}", size=24, weight=ft.FontWeight.W_700)]))
+    for score, name in scored[:12]:
+        color, icon, word = _LEVELS[score_level(score)]
+        rows += [
+            ft.Row(spacing=S, controls=[
+                ft.Icon(icon, color=color, size=18), ft.Text(name, expand=True),
+                ft.Text(f"{score} · {tr(word)}")]),
+            ft.ProgressBar(value=score / 100, color=color, bar_height=8, border_radius=4),
+        ]
+    rows.append(muted(tr("From open ports and unknown devices only. Not a full audit.")))
+    return card(*rows)
+
+
+def exposure_card(devices) -> ft.Control:
+    rows: list[ft.Control] = [heading(tr("What is open, by kind"))]
+    found = exposure(devices)
+    if not found:
+        return card(*rows, muted(tr("No open port was found.")))
+    total = sum(n for _, n, _ in found)
+    rows.append(palette.ring([(_GROUPS[g][1], n) for g, n, _ in found], str(total)))
+    for group, ports, owners in found:
+        name, color, icon, about = _GROUPS[group]
+        rows += [
+            ft.Row(spacing=S, controls=[
+                palette.badge(icon, color), ft.Text(tr(name), expand=True),
+                ft.Text(tr("Ports: {0} · devices: {1}", ports, owners))]),
+            muted(tr(about)),
+        ]
+    return card(*rows)

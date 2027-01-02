@@ -50,3 +50,15 @@ def test_growth():
     found = w.grow(D("1000"), D("0"), D("12"), 1)
     assert found.final == D("1126.83") and found.net == D("1091.32")
     assert w.grow(D("0"), D("100"), D("0"), 2).final == D("2400.00")
+
+
+def test_subdivisions_limits_and_repeats():
+    rows = w.read_statement("2027-01-02;Lidl;20,00\n2027-01-03;Talho do Ze;10,00\n"
+                            "2027-01-04;Netflix;11,99\n2026-12-04;Netflix;11,99")
+    budget = replace(w.add_movements(b.Budget(), rows)[0],
+                     limits=(b.Limit("food", D("25")),))
+    assert w.subdivisions(budget, "2027-01", "food") == [
+        ("supermarket", D("20.00")), ("butcher_bakery", D("10.00"))]
+    assert w.recurring(budget) == [("Netflix", D("11.99"))]
+    assert w.limit_of(budget, "food") == D("25") and w.limit_of(budget, "house") is None
+    assert from_json(to_json(budget)) == budget and b.check(budget)

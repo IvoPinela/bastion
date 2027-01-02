@@ -32,6 +32,7 @@ PROPERTY_TAB = 3
 MAX_FRAME_WIDTH = 720
 MAX_FRAME_HEIGHT = 520
 FRAMES = 36
+TURN_FRAMES = 14
 FRAME_SECONDS = 0.033
 _SHOWABLE = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"}
 
@@ -97,12 +98,13 @@ def room_solids(plan: Plan, pieces, aspect: float) -> dict:
 
 def shapes(plan: Plan, width: int, height: int, t: float, over_image: bool,
            first: tuple[float, float] | None = None,
-           marks: dict | None = None, pieces=(), yaw: float = 0.0) -> list[cv.Shape]:
+           marks: dict | None = None, pieces=(), yaw: float = 0.0,
+           moving: bool = False) -> list[cv.Shape]:
     """``marks`` maps a room id to the (text, colour) of what is in that room."""
     furniture = room_solids(plan, pieces, width / height)
     drawn = scene(_rects(plan.rooms), width, height, t, furniture, yaw=yaw, steady=True)
     floor_opacity = (0.35 + 0.65 * t) if over_image else 1.0
-    result = paint_scene(drawn, plan.rooms, t, floor_opacity)
+    result = paint_scene(drawn, plan.rooms, t, floor_opacity, moving)
     labels = {index: (x, y) for index, x, y in drawn.labels}
 
     taken: list[tuple[float, float, float]] = []
@@ -279,24 +281,51 @@ def _viewer(app, plan: Plan, state: PlanState) -> ft.Control:
             app.render()
             edit_room(app, None, rect)
 
-    def turn(amount):
-        if not state.three_d or state.t != 1:
-            return
-        state.yaw = 0.0 if amount is None else math.remainder(state.yaw + amount, math.tau)
-        draw()
+    def redraw(moving: bool = False) -> None:
+        draw(moving)
         try:
             canvas.update()
         except RuntimeError:  # not on a page
             pass
 
-    turning = turn_buttons(turn)
+    def turn(amount):
+        """A drag: drawn lightly until the mouse is released."""
+        if not state.three_d or state.t != 1:
+            return
+        state.yaw = math.remainder(state.yaw + amount, math.tau)
+        redraw(moving=True)
+
+    async def glide(change: float, run: int) -> None:
+        start = state.yaw
+        for step in range(1, TURN_FRAMES + 1):
+            if run != state.run:
+                return
+            state.yaw = math.remainder(start + change * ease(step / TURN_FRAMES), math.tau)
+            redraw(moving=step < TURN_FRAMES)
+            await asyncio.sleep(FRAME_SECONDS)
+
+    def step_turn(amount):
+        """A turn button: the model glides there instead of jumping."""
+        if not state.three_d or state.t != 1:
+            return
+        change = -state.yaw if amount is None else amount
+        state.run += 1
+        run_task = getattr(app.page, "run_task", None)
+        if run_task:
+            run_task(glide, change, state.run)
+        else:
+            state.yaw = math.remainder(state.yaw + change, math.tau)
+            redraw()
+
+    turning = turn_buttons(step_turn)
     turning.visible = state.three_d
     turn_hint = muted(tr("Drag the house to turn it. Tap a room to go in."))
     turn_hint.visible = state.three_d
 
     touch = ft.GestureDetector(
-        drag_interval=30, on_tap_up=tapped,
+        drag_interval=20, on_tap_up=tapped,
         on_horizontal_drag_update=lambda e: turn(drag_turn(e)),
+        on_horizontal_drag_end=lambda e: redraw(),
         content=ft.Container(width=width, height=height, bgcolor=ft.Colors.TRANSPARENT),
     )
     frame = ft.Container(
@@ -308,9 +337,9 @@ def _viewer(app, plan: Plan, state: PlanState) -> ft.Control:
         ),
     )
 
-    def draw() -> None:
+    def draw(moving: bool = False) -> None:
         canvas.shapes = shapes(plan, width, height, state.t, data is not None, marks=marks,
-                               pieces=pieces, yaw=state.yaw)
+                               pieces=pieces, yaw=state.yaw, moving=moving)
         if image:
             image.opacity = round(1 - state.t, 3)
 

@@ -524,4 +524,25 @@
     <string name="finance_growth_net">Cerca de %1$s depois de 28%% sobre o ganho.</string>
     <string name="finance_invest_type">Tipo</string>
     <string name="finance_worth_now">Vale hoje</string>
+    <string name="finance_group_available">Dinheiro à mão</string>
+    <string name="finance_group_retirement">Reforma</string>
+    <string name="finance_group_markets">Mercados</string>
+    <string name="finance_sub_supermarket">Supermercado</string>
+    <string name="finance_sub_butcher">Talho e padaria</string>
+    <string name="finance_sub_energy">Luz e gás</string>
+    <string name="finance_sub_water">Água</string>
+    <string name="finance_sub_telecom">Telefone e internet</string>
+    <string name="finance_sub_rides">Viagens (TVDE)</string>
+    <string name="finance_sub_fuel">Combustível</string>
+    <string name="finance_sub_tolls">Portagens</string>
+    <string name="finance_sub_public">Transportes públicos</string>
+    <string name="finance_sub_eating">Comer fora</string>
+    <string name="finance_sub_subscriptions">Subscrições</string>
+    <string name="finance_sub_travel">Viagens</string>
+    <string name="finance_limits">Limites por mês</string>
+    <string name="finance_limits_note">Deixa uma categoria vazia para não ter limite.</string>
+    <string name="finance_over_limit">%1$s acima do limite de %2$s.</string>
+    <string name="finance_under_limit">Sobram %1$s do limite de %2$s.</string>
+    <string name="finance_repeating">Pagamentos que se repetem</string>
+    <string name="finance_repeating_note">Vistos em dois ou mais meses. Cerca de %1$s por ano.</string>
 </resources>

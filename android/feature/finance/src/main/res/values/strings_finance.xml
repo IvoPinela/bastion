@@ -524,4 +524,25 @@
     <string name="finance_growth_net">About %1$s after 28%% tax on the gain.</string>
     <string name="finance_invest_type">Type</string>
     <string name="finance_worth_now">Worth today</string>
+    <string name="finance_group_available">Money you can reach</string>
+    <string name="finance_group_retirement">Retirement</string>
+    <string name="finance_group_markets">Markets</string>
+    <string name="finance_sub_supermarket">Supermarket</string>
+    <string name="finance_sub_butcher">Butcher and bakery</string>
+    <string name="finance_sub_energy">Electricity and gas</string>
+    <string name="finance_sub_water">Water</string>
+    <string name="finance_sub_telecom">Phone and internet</string>
+    <string name="finance_sub_rides">Rides</string>
+    <string name="finance_sub_fuel">Fuel</string>
+    <string name="finance_sub_tolls">Tolls</string>
+    <string name="finance_sub_public">Public transport</string>
+    <string name="finance_sub_eating">Eating out</string>
+    <string name="finance_sub_subscriptions">Subscriptions</string>
+    <string name="finance_sub_travel">Travel</string>
+    <string name="finance_limits">Monthly limits</string>
+    <string name="finance_limits_note">Leave a category empty to set no limit.</string>
+    <string name="finance_over_limit">%1$s over the limit of %2$s.</string>
+    <string name="finance_under_limit">%1$s left of the limit of %2$s.</string>
+    <string name="finance_repeating">Payments that repeat</string>
+    <string name="finance_repeating_note">Seen in two or more months. About %1$s a year.</string>
 </resources>

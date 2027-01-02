@@ -11,4 +11,9 @@
         <item quantity="one">%1$d casa nova · %2$s</item>
         <item quantity="other">%1$d casas novas · %2$s</item>
     </plurals>
+    <string name="notify_network">Alertas na rede</string>
+    <plurals name="notify_network_text">
+        <item quantity="one">%1$d alerta novo · %2$s</item>
+        <item quantity="other">%1$d alertas novos · %2$s</item>
+    </plurals>
 </resources>

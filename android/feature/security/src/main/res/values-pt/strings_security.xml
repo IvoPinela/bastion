@@ -251,4 +251,17 @@
     <string name="security_smart_confirm_text">O aparelho em tua casa muda de imediato.</string>
     <string name="security_smart_confirm_on">Ligar</string>
     <string name="security_smart_confirm_off">Desligar</string>
+    <string name="security_score_title">Nota de cada aparelho</string>
+    <string name="security_score_good">Bom</string>
+    <string name="security_score_attention">Precisa de atenção</string>
+    <string name="security_score_danger">Age já</string>
+    <string name="security_score_note">Só a partir de portas abertas e aparelhos desconhecidos. Não é uma auditoria completa.</string>
+    <string name="security_open_title">O que está aberto, por tipo</string>
+    <string name="security_open_remote">Controlo remoto</string>
+    <string name="security_open_files">Partilha de ficheiros</string>
+    <string name="security_open_web">Páginas web</string>
+    <string name="security_open_data">Bases de dados</string>
+    <string name="security_open_smart">Aparelhos inteligentes</string>
+    <string name="security_open_other">Outros</string>
+    <string name="security_open_count">Portas: %1$d · aparelhos: %2$d</string>
 </resources>
