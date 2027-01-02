@@ -48,6 +48,28 @@ class Due(RequestModel):
     month: int = Field(0, ge=0, le=12)
 
 
+class Investment(RequestModel):
+    kind: Literal["deposit", "ppr", "funds", "shares", "crypto", "other"]
+    name: Label
+    invested: Money
+    value: Money
+    updated: date
+
+
+class Movement(RequestModel):
+    on: date
+    amount: Money
+    category: Literal["food", "house", "bills", "transport", "health", "leisure",
+                      "shopping", "other"]
+    description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=60),
+                           AfterValidator(_no_numbers)] = ""
+
+
+class Snapshot(RequestModel):
+    month: str = Field(pattern=r"^\d{4}-\d{2}$")
+    total: Balance
+
+
 class BudgetData(RequestModel):
     salary: Money = Decimal(0)
     holiday: Money = Decimal(0)
@@ -66,3 +88,6 @@ class BudgetData(RequestModel):
     accounts: list[Account] = Field(default_factory=list, max_length=100)
     certificates: list[Certificate] = Field(default_factory=list, max_length=100)
     payments: list[Due] = Field(default_factory=list, max_length=100)
+    investments: list[Investment] = Field(default_factory=list, max_length=100)
+    movements: list[Movement] = Field(default_factory=list, max_length=500)
+    history: list[Snapshot] = Field(default_factory=list, max_length=120)

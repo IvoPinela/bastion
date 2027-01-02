@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notify_channel">Deadlines and similar homes</string>
+    <string name="notify_rent">Rent to check</string>
+    <string name="notify_contract">A contract is ending</string>
+    <string name="notify_certificate">Certificate date</string>
+    <string name="notify_imi">Property tax (IMI)</string>
+    <string name="notify_deadline">Deadline</string>
+    <string name="notify_homes">New homes like yours</string>
+    <plurals name="notify_homes_text">
+        <item quantity="one">%1$d new home · %2$s</item>
+        <item quantity="other">%1$d new homes · %2$s</item>
+    </plurals>
+</resources>

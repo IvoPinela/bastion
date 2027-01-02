@@ -1,6 +1,12 @@
 package dev.bastion.app.usecase.finance
 
 import javax.inject.Inject
+import dev.bastion.app.domain.finance.Investment
+import dev.bastion.app.domain.finance.Movement
+import dev.bastion.app.domain.finance.NIL
+import dev.bastion.app.domain.finance.addMovements
+import dev.bastion.app.domain.finance.readStatement
+import dev.bastion.app.domain.finance.valuate
 import dev.bastion.app.data.finance.BudgetRepository
 import dev.bastion.app.data.finance.HouseFinanceRepository
 import dev.bastion.app.domain.finance.ACCOUNT_KINDS
@@ -30,14 +36,24 @@ private suspend fun BudgetRepository.save(change: (Budget) -> Budget): Budget = 
     change(it).also { new -> if (new != it && !isValid(new)) throw InvalidFiguresException() }
 }
 
-data class MoneyOverview(val budget: Budget, val housing: Housing, val loan: Loan?)
+data class MoneyOverview(
+    val budget: Budget,
+    val housing: Housing,
+    val loan: Loan?,
+    /** The estimate of the house less what is owed on it; null without an estimate. */
+    val equity: BigDecimal? = null,
+)
 
 class LoadMoneyUseCase @Inject constructor(private val budgets: BudgetRepository,
                        private val houses: HouseFinanceRepository) {
     suspend operator fun invoke(houseId: String): MoneyOverview {
         val loan = houses.loan(houseId)
-        return MoneyOverview(budgets.budget(),
-            housingOf(houses.property(houseId).costs, loan), loan?.takeIf { it.owes })
+        val property = houses.property(houseId)
+        val works = houses.expenses(houseId).fold(NIL) { sum, e -> sum + e.total }
+        val equity = valuate(property, works).value?.takeIf { it.signum() != 0 }
+            ?.let { it - (loan?.capital ?: NIL) }
+        return MoneyOverview(budgets.budget(), housingOf(property.costs, loan),
+            loan?.takeIf { it.owes }, equity)
     }
 }
 
@@ -45,7 +61,8 @@ class EditMonthUseCase @Inject constructor(private val budgets: BudgetRepository
     /** Only the figures of the month change; accounts, certificates and dates stay. */
     suspend operator fun invoke(new: Budget) = budgets.save {
         new.copy(saveRate = it.saveRate, confirmed = it.confirmed, accounts = it.accounts,
-            certificates = it.certificates, payments = it.payments)
+            certificates = it.certificates, payments = it.payments,
+            investments = it.investments, movements = it.movements, history = it.history)
     }
 }
 
@@ -106,4 +123,42 @@ class SimulateAmortiseUseCase @Inject constructor() {
                         on: LocalDate): AmortiseChoice =
         amortiseOrSave(loan.capital, loan.annualRate, loan.months, loan.rateType, amount,
             savingsRate, on)
+}
+
+class SaveInvestmentUseCase @Inject constructor(private val budgets: BudgetRepository) {
+    /** [old] is the one being changed, null for a new one. */
+    suspend operator fun invoke(old: Investment?, new: Investment) = budgets.save {
+        val rows = it.investments.toMutableList()
+        val at = rows.indexOf(old)
+        if (at >= 0) rows[at] = new else rows.add(new)
+        it.copy(investments = rows)
+    }
+}
+
+class DeleteInvestmentUseCase @Inject constructor(private val budgets: BudgetRepository) {
+    suspend operator fun invoke(item: Investment) = budgets.save {
+        it.copy(investments = it.investments - item)
+    }
+}
+
+class ImportStatementUseCase @Inject constructor(private val budgets: BudgetRepository) {
+    /** How many payments were added; null when the text holds none. */
+    suspend operator fun invoke(text: String): Int? {
+        val found = readStatement(text)
+        if (found.isEmpty()) return null
+        var added = 0
+        budgets.save { budget -> addMovements(budget, found).also { added = it.second }.first }
+        return added
+    }
+}
+
+class ChangeMovementUseCase @Inject constructor(private val budgets: BudgetRepository) {
+    suspend fun category(item: Movement, category: String) = budgets.save {
+        val rows = it.movements.toMutableList()
+        val at = rows.indexOf(item)
+        if (at >= 0) rows[at] = item.copy(category = category)
+        it.copy(movements = rows)
+    }
+
+    suspend fun delete(item: Movement) = budgets.save { it.copy(movements = it.movements - item) }
 }

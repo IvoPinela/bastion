@@ -1,6 +1,7 @@
 # Opens everything: Google Drive and the local AI if they are not running, the API and
 # the web app (in a minimised window; closing it stops them), then the browser.
-param([int]$Port = 8610)
+# -NoBrowser starts everything quietly, as when Windows starts.
+param([int]$Port = 8610, [switch]$NoBrowser)
 
 $url = "http://127.0.0.1:$Port"
 
@@ -34,7 +35,7 @@ if (-not (Test-App)) {
 }
 
 if (Test-App) {
-    Start-Process $url
+    if (-not $NoBrowser) { Start-Process $url }
 } else {
     Add-Type -AssemblyName System.Windows.Forms
     [System.Windows.Forms.MessageBox]::Show(

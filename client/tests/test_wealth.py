@@ -1,0 +1,52 @@
+"""Investments, spending read from a pasted statement, and compound growth."""
+
+from dataclasses import replace
+from datetime import date
+from decimal import Decimal as D
+
+from data.budget import from_json, to_json
+from logic import budget as b
+from logic import wealth as w
+
+CGD = """Data mov.;Data valor;Descrição;Débito;Crédito;Saldo
+02-01-2027;02-01-2027;COMPRA CONTINENTE 123456789012;84,30;;1.200,00
+03-01-2027;03-01-2027;ORDENADO;;1.450,00;2.650,00
+"""
+
+
+def test_statement_with_a_debit_column():
+    found = w.read_statement(CGD)
+    assert [(m.on, m.amount, m.category) for m in found] == [
+        (date(2027, 1, 2), D("84.30"), "food")]
+    assert "123456789012" not in found[0].description
+
+
+def test_statement_with_signs_and_copied_text():
+    found = w.read_statement("01/01/2027  Uber Eats  -12,50 €\n02/01/2027  Salario  900,00 €")
+    assert [(m.amount, m.category) for m in found] == [(D("12.50"), "leisure")]
+    assert w.read_statement("2027-01-01;GALP;40,00")[0].category == "transport"
+
+
+def test_pasting_twice_adds_nothing():
+    rows = w.read_statement("2027-01-01;Cafe;1,00\n2027-01-01;Cafe;1,00")
+    first, count = w.add_movements(b.Budget(), rows)
+    assert count == 2 and w.add_movements(first, rows)[1] == 0
+    assert w.spending(first, "2027-01") == [("leisure", D("2.00"))]
+
+
+def test_worth_history_and_round_trip():
+    budget = b.Budget(
+        accounts=(b.Account("main", D("100")),),
+        investments=(b.Investment("ppr", "PPR", D("200"), D("220"), date(2027, 1, 1)),))
+    assert w.worth(budget) == D("320") and w.gain(budget)[2] == D("10.0")
+    kept = w.snapshot(w.snapshot(budget, date(2027, 1, 1)), date(2027, 1, 20))
+    assert kept.history == (b.Snapshot("2027-01", D("320")),)
+    assert from_json(to_json(kept)) == kept and b.check(kept)
+    assert not b.check(replace(kept, movements=(
+        b.Movement(date(2027, 1, 1), D("1"), "other", "1234 5678 9012"),)))
+
+
+def test_growth():
+    found = w.grow(D("1000"), D("0"), D("12"), 1)
+    assert found.final == D("1126.83") and found.net == D("1091.32")
+    assert w.grow(D("0"), D("100"), D("0"), 2).final == D("2400.00")

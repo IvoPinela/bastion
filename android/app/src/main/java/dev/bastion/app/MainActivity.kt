@@ -5,7 +5,13 @@ import javax.inject.Inject
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import dev.bastion.app.data.SessionManager
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -53,6 +59,17 @@ class SessionViewModel @Inject constructor(private val manager: SessionManager) 
     }
 }
 
+/** Asks once signed in, when the owner can tell what the notifications are for. */
+@Composable
+private fun AskToNotify() {
+    val context = LocalContext.current
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(Unit) {
+        CheckJob.schedule(context.applicationContext)
+        if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+}
+
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,6 +86,7 @@ private fun BastionApp(session: SessionViewModel = hiltViewModel()) {
         LoginScreen(onSignedIn = session::open)
         return
     }
+    AskToNotify()
     val nav = rememberNavController()
     val back: () -> Unit = { nav.popBackStack() }
     val signOut = session::close

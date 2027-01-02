@@ -24,6 +24,15 @@ import dev.bastion.app.usecase.finance.UpdateBalancesUseCase
 import dev.bastion.feature.finance.R
 import java.math.BigDecimal
 import java.time.LocalDate
+import dev.bastion.app.domain.finance.Investment
+import dev.bastion.app.domain.finance.Movement
+import dev.bastion.app.usecase.finance.ChangeMovementUseCase
+import dev.bastion.app.usecase.finance.DeleteInvestmentUseCase
+import dev.bastion.app.usecase.finance.ImportStatementUseCase
+import dev.bastion.app.usecase.finance.SaveInvestmentUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 @HiltViewModel(assistedFactory = MoneyViewModel.Factory::class)
 internal class MoneyViewModel @AssistedInject constructor(
@@ -40,6 +49,10 @@ internal class MoneyViewModel @AssistedInject constructor(
     val simulateEuribor: SimulateEuriborRiseUseCase,
     val simulateRoomRent: SimulateRoomRentUseCase,
     val simulateAmortise: SimulateAmortiseUseCase,
+    private val saveInvestment: SaveInvestmentUseCase,
+    private val deleteInvestment: DeleteInvestmentUseCase,
+    private val importStatement: ImportStatementUseCase,
+    private val changeMovement: ChangeMovementUseCase,
     @Assisted houseId: String,
 ) : LoadViewModel<MoneyOverview>(
     { loadMoney(houseId) },
@@ -50,6 +63,16 @@ internal class MoneyViewModel @AssistedInject constructor(
     }
 
 
+
+    private val mutableImported = MutableStateFlow<Int?>(null)
+    /** Payments added by the last statement; -1 when it held none. */
+    val imported: StateFlow<Int?> = mutableImported.asStateFlow()
+
+    fun import(text: String) = act { mutableImported.value = importStatement(text) ?: -1 }
+    fun invest(old: Investment?, new: Investment) = act { saveInvestment(old, new) }
+    fun delete(item: Investment) = act(R.string.finance_deleted) { deleteInvestment(item) }
+    fun category(item: Movement, category: String) = act { changeMovement.category(item, category) }
+    fun delete(item: Movement) = act(R.string.finance_deleted) { changeMovement.delete(item) }
 
     fun month(budget: Budget) = act { editMonth(budget) }
     fun balances(values: Map<String, BigDecimal>) = act { updateBalances(values) }

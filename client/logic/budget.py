@@ -61,6 +61,32 @@ class Due:
 
 
 @dataclass(frozen=True)
+class Investment:
+    kind: str
+    name: str
+    invested: Decimal
+    value: Decimal
+    """What it is worth now, as the owner last saw it."""
+    updated: date
+
+
+@dataclass(frozen=True)
+class Movement:
+    """Money that went out."""
+
+    on: date
+    amount: Decimal
+    category: str
+    description: str = ""
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    month: str
+    total: Decimal
+
+
+@dataclass(frozen=True)
 class Budget:
     salary: Decimal = ZERO
     """Net, a month."""
@@ -84,6 +110,9 @@ class Budget:
     accounts: tuple[Account, ...] = ()
     certificates: tuple[Certificate, ...] = ()
     payments: tuple[Due, ...] = ()
+    investments: tuple[Investment, ...] = ()
+    movements: tuple[Movement, ...] = ()
+    history: tuple[Snapshot, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -288,7 +317,12 @@ def check(budget: Budget) -> bool:
         and 0 <= budget.meal_days <= 31 and budget.meal_mode in MEAL_MODES
         and 0 <= budget.save_rate <= 100
         and max(len(budget.accounts), len(budget.certificates),
-                len(budget.payments)) <= MAX_ITEMS
+                len(budget.payments), len(budget.investments)) <= MAX_ITEMS
+        and len(budget.movements) <= 500 and len(budget.history) <= 120
+        and all(0 < len(i.name) <= 60 and not looks_like_number(i.name)
+                and 0 <= i.invested < top and 0 <= i.value < top for i in budget.investments)
+        and all(0 < m.amount < top and len(m.description) <= 60
+                and not looks_like_number(m.description) for m in budget.movements)
         and all(a.kind in ACCOUNT_KINDS and -top < a.balance < top for a in budget.accounts)
         and all(c.kind in CERTIFICATE_KINDS and len(c.series) <= 20
                 and not looks_like_number(c.series)

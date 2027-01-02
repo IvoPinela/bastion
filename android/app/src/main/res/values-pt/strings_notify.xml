@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notify_channel">Prazos e casas semelhantes</string>
+    <string name="notify_rent">Renda por confirmar</string>
+    <string name="notify_contract">Um contrato está a acabar</string>
+    <string name="notify_certificate">Data de um certificado</string>
+    <string name="notify_imi">IMI</string>
+    <string name="notify_deadline">Prazo</string>
+    <string name="notify_homes">Casas novas como a tua</string>
+    <plurals name="notify_homes_text">
+        <item quantity="one">%1$d casa nova · %2$s</item>
+        <item quantity="other">%1$d casas novas · %2$s</item>
+    </plurals>
+</resources>

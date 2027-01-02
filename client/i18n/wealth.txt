@@ -1,0 +1,53 @@
+Investments|Investimentos|Inversiones|Placements|Anlagen
+Spending|Gastos|Gastos|Dépenses|Ausgaben
+Term deposit|Depósito a prazo|Depósito a plazo|Dépôt à terme|Festgeld
+Retirement plan (PPR)|PPR|Plan de pensiones (PPR)|Épargne retraite (PPR)|Altersvorsorge (PPR)
+Funds and ETFs|Fundos e ETF|Fondos y ETF|Fonds et ETF|Fonds und ETFs
+Shares|Ações|Acciones|Actions|Aktien
+Crypto|Criptomoedas|Criptomonedas|Cryptomonnaies|Kryptowährungen
+Food|Alimentação|Alimentación|Alimentation|Lebensmittel
+Bills|Contas da casa|Recibos|Factures|Rechnungen
+Transport|Transportes|Transporte|Transport|Verkehr
+Health|Saúde|Salud|Santé|Gesundheit
+Leisure|Lazer|Ocio|Loisirs|Freizeit
+Shopping|Compras|Compras|Achats|Einkäufe
+Name, for example world fund|Nome, por exemplo fundo mundial|Nombre, por ejemplo fondo mundial|Nom, par exemple fonds monde|Name, z. B. Weltfonds
+Money you put in, €|Dinheiro que puseste, €|Dinero invertido, €|Argent placé, €|Eingezahlt, €
+Worth today, €|Vale hoje, €|Vale hoy, €|Vaut aujourd'hui, €|Wert heute, €
+Copy it from your statement.|Copia do teu extrato.|Cópialo de tu extracto.|Recopiez votre relevé.|Aus dem Kontoauszug übernehmen.
+Investment|Investimento|Inversión|Placement|Anlage
+What you have|O que tens|Lo que tienes|Ce que vous avez|Dein Vermögen
+Accounts, certificates and investments.|Contas, certificados e investimentos.|Cuentas, certificados e inversiones.|Comptes, certificats et placements.|Konten, Zertifikate und Anlagen.
+House, less the loan|Casa, menos o empréstimo|Casa, menos el préstamo|Logement, moins le prêt|Haus abzüglich Kredit
+With the house|Com a casa|Con la casa|Avec le logement|Mit dem Haus
+Where it is|Onde está|Dónde está|Où il est|Wo es liegt
+Nothing written down yet.|Ainda nada escrito.|Aún no hay nada.|Rien pour l'instant.|Noch nichts erfasst.
+Add deposits, retirement plans, funds or shares.|Junta depósitos, PPR, fundos ou ações.|Añade depósitos, planes, fondos o acciones.|Ajoutez dépôts, retraite, fonds ou actions.|Füge Festgeld, Vorsorge, Fonds oder Aktien hinzu.
+Put in|Investido|Invertido|Placé|Eingezahlt
+Worth today|Vale hoje|Vale hoy|Vaut aujourd'hui|Wert heute
+{0} ({1}%)|{0} ({1}%)|{0} ({1}%)|{0} ({1}%)|{0} ({1}%)
+{0} put in, worth {1} · {2}|{0} investidos, vale {1} · {2}|{0} invertidos, vale {1} · {2}|{0} placés, vaut {1} · {2}|{0} eingezahlt, {1} wert · {2}
+Add investment|Juntar investimento|Añadir inversión|Ajouter un placement|Anlage hinzufügen
+Values are the ones you type. This is a record, not advice.|Os valores são os que escreves. É um registo, não é aconselhamento.|Los valores son los que escribes. Es un registro, no un consejo.|Les valeurs sont celles que vous saisissez. Ce n'est pas un conseil.|Die Werte gibst du ein. Eine Übersicht, keine Beratung.
+The evolution appears after the second month.|A evolução aparece a partir do segundo mês.|La evolución aparece a partir del segundo mes.|L'évolution apparaît dès le deuxième mois.|Der Verlauf erscheint ab dem zweiten Monat.
+Paste the lines of your bank statement|Cola as linhas do teu extrato|Pega las líneas de tu extracto|Collez les lignes de votre relevé|Zeilen des Kontoauszugs einfügen
+No payment found. Each line needs a date and an amount.|Não encontrei pagamentos. Cada linha precisa de data e valor.|No hay pagos. Cada línea necesita fecha e importe.|Aucun paiement. Chaque ligne doit avoir date et montant.|Keine Zahlung gefunden. Jede Zeile braucht Datum und Betrag.
+{0} payments added.|{0} pagamentos juntos.|{0} pagos añadidos.|{0} paiements ajoutés.|{0} Zahlungen hinzugefügt.
+From your bank|Do teu banco|De tu banco|De votre banque|Von deiner Bank
+On the bank's site, export or copy the statement and paste it here. Nothing connects to the bank, and long numbers are removed.|No site do banco, exporta ou copia o extrato e cola aqui. Nada se liga ao banco e os números longos são apagados.|En la web del banco, exporta o copia el extracto y pégalo aquí. Nada se conecta al banco y los números largos se borran.|Sur le site de la banque, exportez ou copiez le relevé et collez-le ici. Rien ne se connecte à la banque et les longs numéros sont retirés.|Exportiere oder kopiere den Auszug auf der Bankseite und füge ihn hier ein. Nichts verbindet sich mit der Bank, lange Nummern werden entfernt.
+Read the statement|Ler o extrato|Leer el extracto|Lire le relevé|Auszug lesen
+In {0} it was {1}.|Em {0} foram {1}.|En {0} fueron {1}.|En {0} c'était {1}.|Im {0} waren es {1}.
+Payments|Pagamentos|Pagos|Paiements|Zahlungen
+Change category|Mudar categoria|Cambiar categoría|Changer de catégorie|Kategorie ändern
+Showing the latest {0}.|A mostrar os últimos {0}.|Mostrando los últimos {0}.|Les {0} derniers.|Die letzten {0}.
+Where it went|Para onde foi|En qué se fue|Où il est passé|Wohin es ging
+Starting with, €|A começar com, €|Empezando con, €|Au départ, €|Startbetrag, €
+Added each month, €|Junta por mês, €|Añadido cada mes, €|Ajouté chaque mois, €|Monatlich dazu, €
+Yearly rate you assume, %|Taxa anual que assumes, %|Tasa anual que supones, %|Taux annuel supposé, %|Angenommener Jahreszins, %
+Your own guess. Nobody can promise it.|É um palpite teu. Ninguém o garante.|Es tu suposición. Nadie la garantiza.|Votre hypothèse. Personne ne la garantit.|Deine Annahme. Niemand garantiert sie.
+Years, 1 to 50|Anos, 1 a 50|Años, 1 a 50|Années, 1 à 50|Jahre, 1 bis 50
+You put in {0}.|Pões {0}.|Pones {0}.|Vous placez {0}.|Du zahlst {0} ein.
+It becomes {0} before tax.|Passa a {0} antes de imposto.|Se convierte en {0} antes de impuestos.|Cela devient {0} avant impôt.|Daraus werden {0} vor Steuern.
+About {0} after 28% tax on the gain.|Cerca de {0} depois de 28% sobre o ganho.|Unos {0} tras el 28% sobre la ganancia.|Environ {0} après 28% sur le gain.|Etwa {0} nach 28% auf den Gewinn.
+Money growing over time|Dinheiro a crescer|Dinero creciendo|L'argent qui grandit|Geld wachsen lassen
+Compound interest: the gains also earn.|Juros compostos: os ganhos também rendem.|Interés compuesto: las ganancias también rinden.|Intérêts composés : les gains rapportent aussi.|Zinseszins: auch Gewinne bringen Ertrag.

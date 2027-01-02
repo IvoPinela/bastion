@@ -67,6 +67,9 @@ data class Budget(
     val accounts: List<Account> = emptyList(),
     val certificates: List<Certificate> = emptyList(),
     val payments: List<Due> = emptyList(),
+    val investments: List<Investment> = emptyList(),
+    val movements: List<Movement> = emptyList(),
+    val history: List<Snapshot> = emptyList(),
 )
 
 /** Monthly cost of the home, from the figures of the house. */
@@ -259,6 +262,15 @@ fun isValid(budget: Budget): Boolean {
             it.kind in CERTIFICATE_KINDS && it.series.length <= 20 &&
                 !looksLikeNumber(it.series) && it.amount.signum() > 0 && it.amount < TOP &&
                 it.rate.signum() >= 0 && it.rate <= HUNDRED
+        } &&
+        budget.investments.size <= MAX_ITEMS && budget.movements.size <= MAX_MOVEMENTS &&
+        budget.investments.all {
+            it.kind in INVESTMENT_KINDS && it.name.length in 1..60 && !looksLikeNumber(it.name) &&
+                money(it.invested) && money(it.value)
+        } &&
+        budget.movements.all {
+            it.category in CATEGORIES && it.amount.signum() > 0 && it.amount < TOP &&
+                it.description.length <= 60 && !looksLikeNumber(it.description)
         } &&
         budget.payments.all {
             it.name.length in 1..60 && !looksLikeNumber(it.name) && money(it.amount) &&

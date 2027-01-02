@@ -5,7 +5,10 @@ from datetime import date
 from decimal import Decimal
 
 from i18n import tr
-from logic.budget import Account, Budget, Certificate, Due, check
+from logic.budget import (
+    Account, Budget, Certificate, Due, Investment, Movement, Snapshot, check,
+)
+from logic.wealth import snapshot
 
 _MONEY = ("salary", "holiday", "christmas", "meal_day", "flex", "food",
           "flex_spending", "other")
@@ -40,6 +43,16 @@ def from_json(data: dict) -> Budget:
             for c in data.get("certificates", ())),
         payments=tuple(Due(p["name"], Decimal(str(p["amount"])), p["day"], p["month"])
                        for p in data.get("payments", ())),
+        investments=tuple(
+            Investment(i["kind"], i["name"], Decimal(str(i["invested"])),
+                       Decimal(str(i["value"])), date.fromisoformat(i["updated"]))
+            for i in data.get("investments", ())),
+        movements=tuple(
+            Movement(date.fromisoformat(m["on"]), Decimal(str(m["amount"])), m["category"],
+                     m.get("description", ""))
+            for m in data.get("movements", ())),
+        history=tuple(Snapshot(s["month"], Decimal(str(s["total"])))
+                      for s in data.get("history", ())),
     )
 
 
@@ -57,7 +70,7 @@ class BudgetMemory:
         return self.__dict__.get("_budget", Budget())
 
     def save_budget(self, budget: Budget) -> None:
-        self._budget = _checked(budget)
+        self._budget = _checked(snapshot(budget, date.today()))
 
 
 class BudgetHttp:
@@ -68,4 +81,5 @@ class BudgetHttp:
         return self._cache["/budget"]
 
     def save_budget(self, budget: Budget) -> None:
-        self._write("PUT", "/budget", json=to_json(_checked(budget)))
+        self._write("PUT", "/budget",
+                    json=to_json(_checked(snapshot(budget, date.today()))))

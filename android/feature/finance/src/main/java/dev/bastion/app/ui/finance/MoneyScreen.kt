@@ -32,6 +32,7 @@ import dev.bastion.app.domain.finance.VARIABLE
 import dev.bastion.app.domain.finance.averageLeft
 import dev.bastion.app.domain.finance.balanceOf
 import dev.bastion.app.domain.finance.emergencyMoney
+import dev.bastion.app.domain.finance.grow
 import dev.bastion.app.domain.finance.looksLikeNumber
 import dev.bastion.app.domain.finance.monthPlan
 import dev.bastion.app.domain.finance.monthlyNeeds
@@ -78,6 +79,8 @@ internal fun MoneyScreen(house: House) {
             listOf(
                 "month" to stringResource(R.string.finance_section_month),
                 "accounts" to stringResource(R.string.finance_section_accounts),
+                "invest" to stringResource(R.string.finance_section_invest),
+                "spending" to stringResource(R.string.finance_section_spending),
                 "split" to stringResource(R.string.finance_section_salary),
                 "sims" to stringResource(R.string.finance_section_simulate),
                 "dates" to stringResource(R.string.finance_section_dates),
@@ -88,6 +91,8 @@ internal fun MoneyScreen(house: House) {
         when (section) {
             "month" -> Month(overview, house, edit)
             "accounts" -> Accounts(model, overview, edit)
+            "invest" -> Investments(model, overview)
+            "spending" -> Spending(model, overview)
             "split" -> SalarySplit(model, overview)
             "sims" -> Simulations(model, overview)
             else -> Dates(model, overview, edit)
@@ -370,6 +375,31 @@ private fun Simulations(model: MoneyViewModel, overview: MoneyOverview) {
         listOf(
             said(R.string.finance_extra_money, money(gain)),
             said(R.string.finance_left_average, money(spare + gain)),
+        )
+    }
+
+    Simulation(
+        R.string.finance_sim_growth, R.string.finance_sim_growth_help,
+        listOf(
+            Field("start", R.string.finance_growth_start),
+            Field("each", R.string.finance_growth_each),
+            Field("rate", R.string.finance_growth_rate),
+            Field("years", R.string.finance_growth_years, "10"),
+        ),
+    ) { values ->
+        val start = if (values[0].isBlank()) BigDecimal.ZERO else parseAmount(values[0])
+        val each = if (values[1].isBlank()) BigDecimal.ZERO else parseAmount(values[1])
+        val yearly = rate(values[2])
+        val years = values[3].trim().toIntOrNull()
+        if (start == null || each == null || yearly == null || years == null ||
+            years !in 1..50 || start.signum() < 0 || each.signum() < 0 ||
+            yearly.signum() < 0 || yearly > BigDecimal(30)
+        ) return@Simulation null
+        val found = grow(start, each, yearly, years)
+        listOf(
+            said(R.string.finance_growth_put, money(found.put)),
+            said(R.string.finance_growth_final, money(found.final)),
+            said(R.string.finance_growth_net, money(found.net)),
         )
     }
 }

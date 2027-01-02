@@ -6,6 +6,12 @@ import dev.bastion.app.domain.finance.Account
 import dev.bastion.app.domain.finance.Budget
 import dev.bastion.app.domain.finance.Certificate
 import dev.bastion.app.domain.finance.Due
+import dev.bastion.app.domain.finance.Investment
+import dev.bastion.app.domain.finance.Movement
+import dev.bastion.app.domain.finance.Snapshot
+import dev.bastion.app.domain.finance.categoryOf
+import dev.bastion.app.domain.finance.snapshot
+import java.time.YearMonth
 import java.math.BigDecimal
 import java.time.LocalDate
 import kotlinx.coroutines.sync.Mutex
@@ -39,11 +45,25 @@ class DemoBudgetRepository(today: LocalDate = LocalDate.now()) : BudgetRepositor
             Due("Internet", BigDecimal("35.00"), 8),
             Due("Car insurance", BigDecimal("240.00"), 15, today.monthValue % 12 + 1),
         ),
+        investments = listOf(
+            Investment("ppr", "Example PPR", BigDecimal("1500.00"), BigDecimal("1610.00"), today),
+            Investment("funds", "Example world fund", BigDecimal("2000.00"),
+                BigDecimal("2240.00"), today),
+        ),
+        movements = listOf(
+            "Continente" to "84.30", "Galp" to "60.00", "EDP" to "47.15",
+            "Farmacia Central" to "18.90", "Netflix" to "11.99",
+        ).map { (name, amount) ->
+            Movement(today.withDayOfMonth(1), BigDecimal(amount), categoryOf(name), name)
+        },
+        history = listOf(
+            Snapshot(YearMonth.from(today).minusYears(1).toString(), BigDecimal("7400.00")),
+        ),
     )
 
     override suspend fun budget() = kept
     override suspend fun update(change: (Budget) -> Budget) = changing.withLock {
-        change(kept).also { kept = it }
+        change(kept).let { if (it == kept) it else snapshot(it, LocalDate.now()) }.also { kept = it }
     }
 }
 
@@ -55,7 +75,8 @@ class ApiBudgetRepository(private val client: ApiClient) : BudgetRepository {
 
     override suspend fun update(change: (Budget) -> Budget): Budget = changing.withLock {
         val old = budget()
-        val new = change(old)
+        var new = change(old)
+        if (new != old) new = snapshot(new, LocalDate.now())
         if (new != old) client.put(listOf("budget"), new.toJson())
         new
     }
@@ -91,6 +112,17 @@ private fun budgetOf(json: JSONObject): Budget {
         payments = json.optJSONArray("payments")?.rows {
             Due(it.getString("name"), it.money("amount"), it.getInt("day"), it.optInt("month"))
         }.orEmpty(),
+        investments = json.optJSONArray("investments")?.rows {
+            Investment(it.getString("kind"), it.getString("name"), it.money("invested"),
+                it.money("value"), LocalDate.parse(it.getString("updated")))
+        }.orEmpty(),
+        movements = json.optJSONArray("movements")?.rows {
+            Movement(LocalDate.parse(it.getString("on")), it.money("amount"),
+                it.getString("category"), it.optString("description"))
+        }.orEmpty(),
+        history = json.optJSONArray("history")?.rows {
+            Snapshot(it.getString("month"), it.money("total"))
+        }.orEmpty(),
     )
 }
 
@@ -120,4 +152,16 @@ private fun Budget.toJson(): JSONObject = JSONObject()
     .put("payments", JSONArray(payments.map {
         JSONObject().put("name", it.name).put("amount", it.amount.toPlainString())
             .put("day", it.day).put("month", it.month)
+    }))
+    .put("investments", JSONArray(investments.map {
+        JSONObject().put("kind", it.kind).put("name", it.name)
+            .put("invested", it.invested.toPlainString()).put("value", it.value.toPlainString())
+            .put("updated", it.updated.toString())
+    }))
+    .put("movements", JSONArray(movements.map {
+        JSONObject().put("on", it.on.toString()).put("amount", it.amount.toPlainString())
+            .put("category", it.category).put("description", it.description)
+    }))
+    .put("history", JSONArray(history.map {
+        JSONObject().put("month", it.month).put("total", it.total.toPlainString())
     }))

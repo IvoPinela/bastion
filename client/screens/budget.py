@@ -10,6 +10,7 @@ import flet as ft
 from data.repository import RepositoryError
 from i18n import tr
 from logic import budget as b
+from logic import wealth as w
 from logic.formatting import day, money, parse_amount
 from logic.loan import parse_rate, plan
 from screens.common import (
@@ -19,8 +20,14 @@ from screens.common import (
 
 ZERO = Decimal("0.00")
 IGCP_URL = "https://www.igcp.pt/pt/aforristas/produtos-de-aforro/certificados-de-aforro"
-SECTIONS = {"month": "My month", "accounts": "Accounts", "split": "Salary",
-            "sims": "Simulate", "dates": "Dates"}
+SECTIONS = {"month": "My month", "accounts": "Accounts", "invest": "Investments",
+            "spending": "Spending", "split": "Salary", "sims": "Simulate", "dates": "Dates"}
+KINDS = {"accounts": "Accounts", "certificates": "Certificates", "deposit": "Term deposit",
+         "ppr": "Retirement plan (PPR)", "funds": "Funds and ETFs", "shares": "Shares",
+         "crypto": "Crypto", "other": "Other"}
+CATEGORIES = {"food": "Food", "house": "House", "bills": "Bills", "transport": "Transport",
+              "health": "Health", "leisure": "Leisure", "shopping": "Shopping",
+              "other": "Other"}
 ACCOUNTS = {"main": "Main account", "savings": "Savings account",
             "meal": "Meal card", "flex": "Flex benefits"}
 CERTIFICATES = {"aforro": "Savings certificates (Aforro)",
@@ -447,6 +454,25 @@ def _sims(app, budget: b.Budget) -> list[ft.Control]:
             "Type your loan in Property to simulate the Euribor and early repayment."))))
     cards.append(_simulation(tr("Rent a room"), tr("What a lodger would add to your month."),
                              [rent, tax, extra], run_rent))
+
+    start, each = _field(tr("Starting with, €")), _field(tr("Added each month, €"))
+    yearly = _field(tr("Yearly rate you assume, %"), None,
+                    tr("Your own guess. Nobody can promise it."))
+    years = _field(tr("Years, 1 to 50"), 10)
+
+    def run_growth():
+        values = [_number(start), _number(each), _number(yearly, parse_rate)]
+        span = _whole(years, 1, 50)
+        if span is None or any(v is None or v < 0 for v in values) or values[2] > 30:
+            return None
+        found = w.grow(*values, span)
+        return [tr("You put in {0}.", money(found.put)),
+                tr("It becomes {0} before tax.", money(found.final)),
+                tr("About {0} after 28% tax on the gain.", money(found.net))]
+
+    cards.append(_simulation(tr("Money growing over time"),
+                             tr("Compound interest: the gains also earn."),
+                             [start, each, yearly, years], run_growth))
     return cards
 
 
@@ -508,8 +534,189 @@ def _dates(app, budget: b.Budget) -> list[ft.Control]:
     return [card(*rows), card(*mine)]
 
 
-_BODIES = {"month": _month, "accounts": _accounts, "split": _split, "sims": _sims,
-           "dates": _dates}
+def _bar(label: str, amount: Decimal, largest: Decimal, total: Decimal | None = None):
+    share = f" · {round(amount / total * 100)}%" if total else ""
+    return ft.Column(tight=True, spacing=2,
+                     horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[
+                         pair(label, money(amount) + share),
+                         ft.ProgressBar(value=float(amount / largest) if largest else 0),
+                     ])
+
+
+def _month_name(stamp: str) -> str:
+    return f"{stamp[5:]}/{stamp[:4]}"
+
+
+def edit_investment(app, item: b.Investment | None = None) -> None:
+    budget = app.repo.budget()
+    kind = _choice(tr("Type"), item.kind if item else "deposit",
+                   {k: KINDS[k] for k in w.INVESTMENT_KINDS})
+    name = ft.TextField(label=tr("Name, for example world fund"), max_length=60,
+                        value=item.name if item else "")
+    invested = _field(tr("Money you put in, €"), item.invested if item else None)
+    value = _field(tr("Worth today, €"), item.value if item else None,
+                   tr("Copy it from your statement."))
+
+    def submit():
+        put, now = _number(invested), _number(value)
+        text = (name.value or "").strip()
+        name.error = (tr("Enter a name.") if not text else
+                      tr("Never type account or card numbers.")
+                      if b.looks_like_number(text) else None)
+        if name.error or put is None or now is None or put < 0 or now < 0:
+            return False
+        new = b.Investment(kind.value, text, put, now, date.today())
+        rest = list(budget.investments)
+        if item:
+            rest[rest.index(item)] = new
+        else:
+            rest.append(new)
+        app.repo.save_budget(replace(budget, investments=tuple(rest)))
+        return True
+
+    _dialog(app, tr("Investment"), [kind, name, invested, value], submit)
+
+
+def _house_equity(app) -> Decimal | None:
+    """The estimate of the house less what is still owed on it."""
+    found = app.repo.property(app.house.id)
+    value = found.valuation(app.repo.summary(app.house.id).house.spent.total).value
+    if not value:
+        return None
+    loan = app.repo.loan(app.house.id)
+    return value - (loan.capital if loan and loan.capital else ZERO)
+
+
+def _invest(app, budget: b.Budget) -> list[ft.Control]:
+    total = w.worth(budget)
+    equity = _house_equity(app)
+    head = [heading(tr("What you have")),
+            ft.Text(money(total), size=28, weight=ft.FontWeight.W_700),
+            muted(tr("Accounts, certificates and investments."))]
+    if equity is not None:
+        head += [pair(tr("House, less the loan"), money(equity)),
+                 pair(tr("With the house"), money(total + equity))]
+    parts = w.allocation(budget)
+    where = [heading(tr("Where it is"))]
+    where += [_bar(tr(KINDS[k]), v, parts[0][1], total) for k, v in parts] or [
+        muted(tr("Nothing written down yet."))]
+
+    put, now, percent = w.gain(budget)
+    mine = [heading(tr("Investments"))]
+    if budget.investments:
+        mine += [pair(tr("Put in"), money(put)), pair(tr("Worth today"), money(now)),
+                 ft.Text(tr("{0} ({1}%)", money(now - put), f"{percent:+g}")
+                         if percent is not None else money(now - put),
+                         color=ft.Colors.ERROR if now < put else ft.Colors.PRIMARY,
+                         weight=ft.FontWeight.W_600)]
+    else:
+        mine.append(muted(tr("Add deposits, retirement plans, funds or shares.")))
+    for item in budget.investments:
+        mine.append(ft.Row(controls=[
+            ft.Column(expand=True, tight=True, spacing=0, controls=[
+                ft.Text(f"{item.name} · {tr(KINDS[item.kind])}"),
+                muted(tr("{0} put in, worth {1} · {2}", money(item.invested),
+                         money(item.value), day(item.updated))),
+            ]),
+            ft.IconButton(ft.Icons.EDIT_OUTLINED, tooltip=tr("Edit"), width=TOUCH,
+                          height=TOUCH, on_click=lambda e, i=item: edit_investment(app, i)),
+            _delete_button(app, budget, "investments", item),
+        ]))
+    mine.append(secondary_button(tr("Add investment"), lambda e: edit_investment(app),
+                                 ft.Icons.ADD))
+    mine.append(muted(tr("Values are the ones you type. This is a record, not advice.")))
+
+    history = budget.history[-12:]
+    past = [heading(tr("Month by month"))]
+    if len(history) < 2:
+        past.append(muted(tr("The evolution appears after the second month.")))
+    largest = max((s.total for s in history), default=ZERO)
+    past += [_bar(_month_name(s.month), s.total, largest) for s in reversed(history)]
+    return [card(*head), card(*where), card(*mine), card(*past)]
+
+
+def _spending(app, budget: b.Budget) -> list[ft.Control]:
+    text = ft.TextField(label=tr("Paste the lines of your bank statement"), multiline=True,
+                        min_lines=4, max_lines=8)
+
+    def read(e):
+        found = w.read_statement(text.value or "")
+        if not found:
+            text.error = tr("No payment found. Each line needs a date and an amount.")
+            app.page.update()
+            return
+
+        def action():
+            new, count = w.add_movements(budget, found)
+            app.repo.save_budget(new)
+            app.render()
+            app.notify(tr("{0} payments added.", count))
+
+        app.attempt(action)
+
+    paste = card(
+        heading(tr("From your bank")),
+        muted(tr("On the bank's site, export or copy the statement and paste it here. "
+                 "Nothing connects to the bank, and long numbers are removed.")),
+        text,
+        secondary_button(tr("Read the statement"), read, ft.Icons.CONTENT_PASTE),
+    )
+    months = w.months_with_spending(budget)
+    if not months:
+        return [paste]
+    month = getattr(app, "spending_month", months[0])
+    month = month if month in months else months[0]
+
+    def choose(e):
+        app.spending_month = e.control.value
+        app.render()
+
+    parts = w.spending(budget, month)
+    total = sum((v for _, v in parts), ZERO)
+    rows = [
+        ft.Dropdown(label=tr("Month"), value=month, on_select=choose, options=[
+            ft.DropdownOption(key=m, text=_month_name(m)) for m in months]),
+        pair(tr("Spent"), money(total)),
+    ]
+    earlier = [m for m in months if m < month]
+    if earlier:
+        before = sum((v for _, v in w.spending(budget, earlier[0])), ZERO)
+        rows.append(muted(tr("In {0} it was {1}.", _month_name(earlier[0]), money(before))))
+    rows += [_bar(tr(CATEGORIES[k]), v, parts[0][1], total) for k, v in parts]
+    shown = [m for m in budget.movements if f"{m.on:%Y-%m}" == month]
+    lines = [heading(tr("Payments"))]
+    for m in shown[:60]:
+        lines.append(ft.Row(controls=[
+            ft.Column(expand=True, tight=True, spacing=0, controls=[
+                ft.Text(m.description or tr(CATEGORIES[m.category])),
+                muted(f"{day(m.on)} · {tr(CATEGORIES[m.category])} · {money(m.amount)}"),
+            ]),
+            ft.PopupMenuButton(icon=ft.Icons.LABEL_OUTLINE, tooltip=tr("Change category"),
+                               items=[ft.PopupMenuItem(
+                                   content=tr(label),
+                                   on_click=_recategorise(app, budget, m, key))
+                                   for key, label in CATEGORIES.items()]),
+            _delete_button(app, budget, "movements", m),
+        ]))
+    if len(shown) > 60:
+        lines.append(muted(tr("Showing the latest {0}.", 60)))
+    return [card(heading(tr("Where it went")), *rows), card(*lines), paste]
+
+
+def _recategorise(app, budget: b.Budget, item: b.Movement, category: str):
+    def go(e):
+        def action():
+            rows = list(budget.movements)
+            rows[rows.index(item)] = replace(item, category=category)
+            app.repo.save_budget(replace(budget, movements=tuple(rows)))
+            app.render()
+
+        app.attempt(action)
+    return go
+
+
+_BODIES = {"month": _month, "accounts": _accounts, "invest": _invest, "spending": _spending,
+           "split": _split, "sims": _sims, "dates": _dates}
 
 
 def budget_view(app) -> list[ft.Control]:
@@ -541,6 +748,16 @@ def seed_budget(repo) -> None:
         certificates=(b.Certificate("aforro", "F", Decimal("3000.00"),
                                     today.replace(year=today.year - 1, day=1),
                                     Decimal("2.5")),),
+        investments=(
+            b.Investment("ppr", "Example PPR", Decimal("1500.00"), Decimal("1610.00"), today),
+            b.Investment("funds", "Example world fund", Decimal("2000.00"),
+                         Decimal("2240.00"), today)),
+        movements=tuple(
+            b.Movement(today.replace(day=1), Decimal(amount), w.category_of(name), name)
+            for name, amount in (("Continente", "84.30"), ("Galp", "60.00"),
+                                 ("EDP", "47.15"), ("Farmacia Central", "18.90"),
+                                 ("Netflix", "11.99"))),
+        history=(b.Snapshot(f"{today.year - 1}-{today.month:02d}", Decimal("7400.00")),),
         payments=(b.Due("Internet", Decimal("35.00"), 8),
                   b.Due("Car insurance", Decimal("240.00"), 15, today.month % 12 + 1)),
     ))
