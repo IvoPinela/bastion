@@ -135,4 +135,16 @@
     <string name="works_kind_equipment">Equipamento</string>
     <string name="works_kind_licence">Licença</string>
     <string name="works_kind_other">Outro</string>
+    <string name="works_house_name">Nome</string>
+    <string name="works_house_budget">Orçamento com IVA (opcional)</string>
+    <string name="works_house_postal">Código postal (1234-567)</string>
+    <string name="works_house_find_postal">Procurar pelo código postal</string>
+    <string name="works_house_street">Rua, número, andar</string>
+    <string name="works_house_city">Localidade ou cidade</string>
+    <string name="works_house_municipality">Concelho</string>
+    <string name="works_house_district">Distrito</string>
+    <string name="works_house_condominium">Condomínio por mês (opcional)</string>
+    <string name="works_house_save">Guardar</string>
+    <string name="works_house_cancel">Cancelar</string>
+    <string name="works_house_details_failed">Casa guardada, mas a morada ou o condomínio não: %1$s</string>
 </resources>

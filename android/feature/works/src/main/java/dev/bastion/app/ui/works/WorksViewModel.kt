@@ -1,5 +1,13 @@
 package dev.bastion.app.ui.works
 
+import dev.bastion.app.domain.property.CostKind
+import dev.bastion.app.domain.property.FixedCost
+import dev.bastion.app.domain.property.Frequency
+import dev.bastion.app.domain.property.PostalInfo
+import dev.bastion.app.domain.property.Profile
+import dev.bastion.app.usecase.property.AddCostUseCase
+import dev.bastion.app.usecase.property.LookupPostalCodeUseCase
+import dev.bastion.app.usecase.property.SaveProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -78,6 +86,10 @@ internal data class WorksState(
     val dialogError: Notice? = null,
     val notice: Notice? = null,
     val openUrl: String? = null,
+    /** What the postal code of a new house says about it. */
+    val postal: PostalInfo? = null,
+    val postalError: String? = null,
+    val searchingPostal: Boolean = false,
 )
 
 @HiltViewModel(assistedFactory = WorksViewModel.Factory::class)
@@ -85,6 +97,9 @@ internal class WorksViewModel @AssistedInject constructor(
     repository: WorksRepository,
     private val getWorks: GetWorksUseCase,
     private val createHouse: CreateHouseUseCase,
+    private val saveProfile: SaveProfileUseCase,
+    private val addCost: AddCostUseCase,
+    private val lookupPostalCode: LookupPostalCodeUseCase,
     private val updateHouse: UpdateHouseUseCase,
     private val addRoom: AddRoomUseCase,
     private val editRoom: EditRoomUseCase,
@@ -149,7 +164,9 @@ internal class WorksViewModel @AssistedInject constructor(
 
     fun open(expenseId: String?) = _state.update { it.copy(openExpense = expenseId) }
 
-    fun ask(dialog: Dialog) = _state.update { it.copy(dialog = dialog, dialogError = null) }
+    fun ask(dialog: Dialog) = _state.update {
+        it.copy(dialog = dialog, dialogError = null, postal = null, postalError = null)
+    }
 
     fun dismiss() {
         if (!_state.value.busy) _state.update { it.copy(dialog = null, dialogError = null) }
@@ -195,6 +212,44 @@ internal class WorksViewModel @AssistedInject constructor(
             write(Notice(R.string.works_house_created)) { createHouse(name, budget) }
         } else {
             write { updateHouse(id, name, budget) }
+        }
+    }
+
+    fun findPostalCode(code: String) {
+        if (_state.value.searchingPostal) return
+        _state.update { it.copy(searchingPostal = true, postalError = null) }
+        viewModelScope.launch {
+            try {
+                val found = lookupPostalCode(code)
+                _state.update { it.copy(postal = found, searchingPostal = false) }
+            } catch (e: RepositoryException) {
+                _state.update { it.copy(postalError = e.message, searchingPostal = false) }
+            }
+        }
+    }
+
+    /** A new house with where it is and what its condominium costs. */
+    fun saveNewHouse(name: String, budget: BigDecimal, place: Profile, condominium: BigDecimal) {
+        var detailsFailed: String? = null
+        write(
+            done = Notice(R.string.works_house_created),
+            after = {
+                detailsFailed?.let { reason ->
+                    notify(Notice(R.string.works_house_details_failed, reason))
+                }
+            },
+        ) {
+            val id = createHouse(name, budget)
+            if (id.isEmpty()) return@write
+            // The house exists from here on: a failure below must not create it twice.
+            try {
+                if (place != Profile()) saveProfile(id, place)
+                if (condominium.signum() > 0) {
+                    addCost(id, FixedCost(null, CostKind.CONDOMINIUM, condominium, Frequency.MONTHLY))
+                }
+            } catch (e: RepositoryException) {
+                detailsFailed = e.message.orEmpty()
+            }
         }
     }
 

@@ -93,7 +93,7 @@ class DemoWorksRepository(
         houses.getOrPut(house.id) { seed(house) }.house
 
     /** The demo has one list of houses, which belongs to another area: nothing to add to. */
-    override suspend fun createHouse(name: String, budget: BigDecimal) = Unit
+    override suspend fun createHouse(name: String, budget: BigDecimal): String = ""
 
     override suspend fun updateHouse(houseId: String, name: String, budget: BigDecimal) {
         data(houseId).house = WorksHouse(houseId, name, budget)

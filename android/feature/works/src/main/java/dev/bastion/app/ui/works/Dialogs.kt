@@ -29,14 +29,14 @@ internal fun WorksDialogs(model: WorksViewModel, state: WorksState) {
     val error = state.dialogError?.let { stringResource(it.text, it.arg ?: "") }
     when (val dialog = state.dialog) {
         null -> Unit
-        is Dialog.HouseEdit -> {
+        is Dialog.HouseEdit -> if (dialog.create) {
+            NewHouseDialog(model, state, error)
+        } else {
             val house = state.works?.house ?: return
             BudgetDialog(
-                title = stringResource(
-                    if (dialog.create) R.string.works_new_house else R.string.works_edit_house,
-                ),
-                name = if (dialog.create) "" else house.name,
-                budget = if (dialog.create) null else house.budget,
+                title = stringResource(R.string.works_edit_house),
+                name = house.name,
+                budget = house.budget,
                 busy = state.busy,
                 error = error,
                 onSave = { name, budget -> model.saveHouse(dialog.create, name, budget) },

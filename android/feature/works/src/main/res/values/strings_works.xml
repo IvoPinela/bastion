@@ -135,4 +135,16 @@
     <string name="works_kind_equipment">Equipment</string>
     <string name="works_kind_licence">Licence</string>
     <string name="works_kind_other">Other</string>
+    <string name="works_house_name">Name</string>
+    <string name="works_house_budget">Budget, VAT included (optional)</string>
+    <string name="works_house_postal">Postal code (1234-567)</string>
+    <string name="works_house_find_postal">Find by postal code</string>
+    <string name="works_house_street">Street, number, floor</string>
+    <string name="works_house_city">Town or city</string>
+    <string name="works_house_municipality">Municipality</string>
+    <string name="works_house_district">District</string>
+    <string name="works_house_condominium">Condominium a month (optional)</string>
+    <string name="works_house_save">Save</string>
+    <string name="works_house_cancel">Cancel</string>
+    <string name="works_house_details_failed">House saved, but not the address or condominium: %1$s</string>
 </resources>

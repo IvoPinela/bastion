@@ -42,7 +42,8 @@ interface WorksRepository : DraftStore {
     val isDemo: Boolean
 
     suspend fun house(house: House): WorksHouse
-    suspend fun createHouse(name: String, budget: BigDecimal)
+    /** Returns the id of the new house; empty in the demo, which keeps none. */
+    suspend fun createHouse(name: String, budget: BigDecimal): String
     suspend fun updateHouse(houseId: String, name: String, budget: BigDecimal)
 
     suspend fun rooms(houseId: String): List<Room>

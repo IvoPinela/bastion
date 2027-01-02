@@ -6,6 +6,7 @@ from data.repository import RepositoryError
 from i18n import tr
 from logic.formatting import parse_amount
 from screens.common import DECIMAL_KEYBOARD, M, TOUCH
+from screens.new_house import open_new_house
 
 
 class HousesMixin:
@@ -58,11 +59,7 @@ class HousesMixin:
         )
 
     def new_house(self) -> None:
-        def save(name, budget):
-            self.house = self.repo.add_house(name, budget)
-            self.tab, self.room_filter = 0, None
-
-        self._budget_dialog(tr("New house"), "", 0, save)
+        open_new_house(self)
 
     def edit_house(self, house) -> None:
         def save(name, budget):

@@ -40,9 +40,8 @@ class ApiWorksRepository(
             WorksHouse(it.getString("id"), it.getString("name"), it.money("budget"))
         }.firstOrNull { it.id == house.id } ?: throw client.unexpected()
 
-    override suspend fun createHouse(name: String, budget: BigDecimal) {
-        client.post(listOf("houses"), named(name, budget))
-    }
+    override suspend fun createHouse(name: String, budget: BigDecimal): String =
+        JSONObject(client.post(listOf("houses"), named(name, budget))).getString("id")
 
     override suspend fun updateHouse(houseId: String, name: String, budget: BigDecimal) {
         client.patch(path(houseId), named(name, budget))
