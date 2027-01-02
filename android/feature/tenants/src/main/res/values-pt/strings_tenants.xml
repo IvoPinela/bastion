@@ -75,4 +75,10 @@
         <item quantity="many">%d reparações por resolver</item>
         <item quantity="other">%d reparações por resolver</item>
     </plurals>
+    <string name="tenants_export_title">Pastas para a tua Drive</string>
+    <string name="tenants_export_hint">Uma pasta por inquilino, com Antes, Depois, Caução e Contrato, e resumos para o Excel. São dados de outras pessoas: não os partilhes com ninguém.</string>
+    <string name="tenants_export_button">Guardar as pastas (ZIP)</string>
+    <string name="tenants_export_done">Ficheiro criado.</string>
+    <string name="tenants_export_failed">Nada foi guardado.</string>
+    <string name="tenants_export_missing">Ficheiro criado, mas %1$d ficheiros ficaram de fora.</string>
 </resources>

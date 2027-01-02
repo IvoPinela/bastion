@@ -26,14 +26,16 @@ private const val FORMAT = 1
  * must be private to the app and left out of backups. Each owner (a person on a
  * server) has a folder of their own. No password or token is ever written here.
  */
-class OfflineStore(private val root: File, private val now: () -> Long = System::currentTimeMillis) :
-    ReadCache {
+class OfflineStore(
+    private val root: File,
+    private val answers: SavedAnswers = MemoryAnswers(),
+    private val now: () -> Long = System::currentTimeMillis,
+) : ReadCache {
 
     private fun hash(text: String) = MessageDigest.getInstance("SHA-256")
         .digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
     private fun folder(owner: String) = File(root, hash(owner))
-    private fun reads(owner: String) = File(folder(owner), "reads")
     private fun queue(owner: String) = File(folder(owner), "queue")
     private fun remembered(address: String) = File(root, "user-" + hash(address))
 
@@ -61,30 +63,18 @@ class OfflineStore(private val root: File, private val now: () -> Long = System:
         null // Damaged, or written by another version.
     }
 
-    // Saved answers.
+    // Saved answers, kept in the database; the files here are the queue.
 
-    @Synchronized
     override fun get(owner: String, key: String): CachedRead? =
-        read(File(reads(owner), hash(key))) {
-            val savedAt = it.readLong()
-            CachedRead(it.text(), savedAt)
-        }
+        runCatching { answers.get(owner, key) }.getOrNull()
 
-    @Synchronized
     override fun put(owner: String, key: String, text: String) {
-        try {
-            write(File(reads(owner), hash(key))) {
-                it.writeLong(now())
-                it.text(text)
-            }
-        } catch (e: IOException) {
-            // A full disk only means there is nothing to show offline.
-        }
+        // A full disk only means there is nothing to show offline.
+        runCatching { answers.put(owner, key, text, now()) }
     }
 
-    @Synchronized
     override fun remove(owner: String, key: String) {
-        File(reads(owner), hash(key)).delete()
+        runCatching { answers.remove(owner, key) }
     }
 
     @Synchronized
@@ -95,9 +85,7 @@ class OfflineStore(private val root: File, private val now: () -> Long = System:
             // Without it the app cannot be opened offline, nothing else.
         }
         // Unsent expenses of someone else stay for their next sign-in.
-        val mine = folder("$address|$user").name
-        root.listFiles { file -> file.isDirectory && file.name != mine }
-            ?.forEach { File(it, "reads").deleteRecursively() }
+        runCatching { answers.keepOnly("$address|$user") }
     }
 
     /** Who signed in last to [address] and did not sign out. */
@@ -107,6 +95,7 @@ class OfflineStore(private val root: File, private val now: () -> Long = System:
     /** Everything kept for [owner], including what was never sent. */
     @Synchronized
     fun clear(owner: String) {
+        runCatching { answers.forget(owner) }
         folder(owner).deleteRecursively()
         remembered(owner.substringBeforeLast('|')).delete()
     }

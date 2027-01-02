@@ -122,4 +122,7 @@ data class PostalInfo(
     val municipality: String,
     val district: String,
     val streets: List<String>,
+    /** The middle of the addresses of the code, when the service knows it. */
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 )

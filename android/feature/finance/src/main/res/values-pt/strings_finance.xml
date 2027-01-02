@@ -562,4 +562,5 @@
     <string name="finance_saved_only">São dados guardados. Pode editar quando o servidor responder.</string>
     <string name="finance_screenshot_leave">Podes sair deste ecrã: és avisado quando estiver pronto para confirmar.</string>
     <string name="finance_screenshot_discard">Esquecer este print</string>
+    <string name="finance_this_house">A minha casa</string>
 </resources>

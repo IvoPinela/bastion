@@ -153,7 +153,9 @@ class ApiPropertyRepository(private val client: ApiClient) : PropertyRepository 
             val body = JSONObject(text)
             val streets = body.getJSONArray("streets")
             PostalInfo(body.text("city"), body.text("municipality"), body.text("district"),
-                List(streets.length()) { streets.getString(it) })
+                List(streets.length()) { streets.getString(it) },
+                body.optDouble("latitude").takeUnless { it.isNaN() },
+                body.optDouble("longitude").takeUnless { it.isNaN() })
         }
     }
 

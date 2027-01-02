@@ -1,5 +1,7 @@
 package dev.bastion.app.ui.finance
 
+import dev.bastion.app.data.RepositoryException
+import dev.bastion.app.usecase.property.LookupPostalCodeUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -33,6 +35,7 @@ internal class SimilarViewModel @AssistedInject constructor(
     private val useMedian: UseMedianPriceUseCase,
     val readListing: ReadListingUseCase,
     private val priceReference: PriceReferenceUseCase,
+    private val lookupPostalCode: LookupPostalCodeUseCase,
     @Assisted private val houseId: String,
 ) : LoadViewModel<HomeFigures>({ loadFigures(houseId) }) {
     @AssistedFactory
@@ -40,6 +43,16 @@ internal class SimilarViewModel @AssistedInject constructor(
         fun create(houseId: String): SimilarViewModel
     }
 
+
+    /** Where a postal code is, for the map; null when it cannot be known now. */
+    suspend fun locate(code: String): Pair<Double, Double>? = try {
+        val found = lookupPostalCode(code)
+        val latitude = found.latitude
+        val longitude = found.longitude
+        if (latitude == null || longitude == null) null else latitude to longitude
+    } catch (e: RepositoryException) {
+        null
+    }
 
     private val mutableResults = MutableStateFlow<Map<String, Load<SimilarAnswer>>>(emptyMap())
     /** By operation, "sale" or "rent". Kept so that changing tabs spends no searches. */

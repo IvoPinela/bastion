@@ -321,4 +321,6 @@
     <string name="property_other_return_help">What the sale money could earn, for example a deposit.</string>
     <string name="property_years_ahead">Years to look ahead</string>
     <string name="property_ends_on">Insurance ends on (optional)</string>
+    <string name="property_this_house">My house</string>
+    <string name="property_saved_copy">This is a saved copy. Connect to the server to change it.</string>
 </resources>

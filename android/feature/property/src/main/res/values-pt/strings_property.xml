@@ -321,4 +321,6 @@
     <string name="property_other_return_help">O que o dinheiro da venda poderia render, por exemplo num depósito.</string>
     <string name="property_years_ahead">Anos a projetar</string>
     <string name="property_ends_on">O seguro termina em (opcional)</string>
+    <string name="property_this_house">A minha casa</string>
+    <string name="property_saved_copy">Isto é uma cópia guardada. Liga-te ao servidor para a alterar.</string>
 </resources>

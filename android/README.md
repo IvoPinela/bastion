@@ -8,10 +8,10 @@ unidirectional data flow, a domain layer of use cases, and one module per area.
 | `app` | Entry point and navigation between areas |
 | `core:model` | Entities and business rules, with their tests |
 | `core:network` | HTTP client, sign-in and the encrypted session |
-| `core:data` | Repositories: the real API and an in-memory demo |
+| `core:data` | Repositories (the real API or an in-memory demo), saved answers in Room and the offline queue |
 | `core:domain` | Use cases, one per action |
-| `core:ui` | Theme and shared formatting |
-| `feature:*` | Screens and view models: login, home, works, property, finance, design, security, tenants, tenant-detail, calendar, files |
+| `core:ui` | Theme and its choice, the map and shared formatting |
+| `feature:*` | Screens and view models: login, home, works, property, finance, design, security, tenants, tenant-detail, calendar, files, timeline |
 
 Dependencies are injected with Hilt. `SessionManager` holds who is signed in, and
 `RepositoryModule` hands each view model the real repository or the demo one.

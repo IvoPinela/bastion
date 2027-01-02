@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_title">Aspeto</string>
+    <string name="theme_system">Igual ao telemóvel</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+</resources>

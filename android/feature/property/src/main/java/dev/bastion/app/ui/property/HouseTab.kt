@@ -1,5 +1,8 @@
 package dev.bastion.app.ui.property
 
+import dev.bastion.app.ui.Wanted
+import dev.bastion.app.ui.HouseMap
+import androidx.compose.runtime.remember
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,8 +50,11 @@ internal fun CertificateNotice(profile: Profile) {
     )
 }
 
+private val POSTAL_CODE = Regex("""\b\d{4}-\d{3}\b""")
+
 @Composable
 internal fun HouseTab(overview: PropertyOverview, busy: Boolean, model: PropertyViewModel) {
+    val houseName = stringResource(R.string.property_this_house)
     val profile = overview.property.profile
     val documents = overview.property.documents
     val context = LocalContext.current
@@ -107,6 +113,17 @@ internal fun HouseTab(overview: PropertyOverview, busy: Boolean, model: Property
                     Text(stringResource(R.string.property_edit_details))
                 }
             }
+        }
+        item {
+            val wanted = remember(overview.property) {
+                listOfNotNull(profile.postalCode.takeIf { it.isNotEmpty() }
+                    ?.let { Wanted(houseName, it, true) }) +
+                    overview.property.comparables.mapNotNull { other ->
+                        POSTAL_CODE.find(other.location)
+                            ?.let { Wanted(other.description, it.value, false) }
+                    }
+            }
+            HouseMap(wanted, model::locate)
         }
         item {
             Section(stringResource(R.string.property_documents)) {

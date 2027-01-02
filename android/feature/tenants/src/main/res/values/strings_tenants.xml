@@ -73,4 +73,10 @@
         <item quantity="one">%d repair still to solve</item>
         <item quantity="other">%d repairs still to solve</item>
     </plurals>
+    <string name="tenants_export_title">Folders for your Drive</string>
+    <string name="tenants_export_hint">One folder per tenant, with Before, After, Deposit and Contract, and summaries for Excel. These are other people’s data: share them with nobody.</string>
+    <string name="tenants_export_button">Save the folders (ZIP)</string>
+    <string name="tenants_export_done">File created.</string>
+    <string name="tenants_export_failed">Nothing was saved.</string>
+    <string name="tenants_export_missing">File created, but %1$d files could not be included.</string>
 </resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_title">Mapa</string>
+    <string name="map_empty">Indica um código postal na casa ou numa casa comparável.</string>
+    <string name="map_zoom_in">Aproximar</string>
+    <string name="map_zoom_out">Afastar</string>
+    <string name="map_note">As posições vêm do código postal, por isso são aproximadas.</string>
+</resources>

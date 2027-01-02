@@ -98,7 +98,11 @@ class DemoPropertyRepository(today: LocalDate = LocalDate.now()) : PropertyRepos
         change(houseId) { it.copy(profile = profile) }
 
     override suspend fun lookupPostalCode(code: String): PostalInfo =
-        PostalInfo("Lisboa", "Lisboa", "Lisboa", listOf(demoText("Oak Street"), demoText("Example Avenue")))
+        // An invented place in Lisbon for each code, so that the demo map has something to show.
+        PostalInfo("Lisboa", "Lisboa", "Lisboa",
+            listOf(demoText("Oak Street"), demoText("Example Avenue")),
+            38.72 + (code.hashCode().mod(100) - 50) / 5000.0,
+            -9.14 + (code.reversed().hashCode().mod(100) - 50) / 5000.0)
 
     override suspend fun addCost(houseId: String, cost: FixedCost) =
         change(houseId) { it.copy(costs = it.costs + cost.copy(id = newId())) }

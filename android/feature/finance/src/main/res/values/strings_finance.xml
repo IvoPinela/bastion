@@ -562,4 +562,5 @@
     <string name="finance_saved_only">These are saved figures. Editing works once the server has answered.</string>
     <string name="finance_screenshot_leave">You can leave this screen: you are told when it is ready to check.</string>
     <string name="finance_screenshot_discard">Forget this screenshot</string>
+    <string name="finance_this_house">My house</string>
 </resources>

@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.home
 
+import dev.bastion.app.ui.ThemeButton
 import dev.bastion.app.ui.FloatCard
 import dev.bastion.app.ui.Skeleton
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -90,6 +91,7 @@ fun HomeScreen(
         TopAppBar(
             title = { Text(house?.name ?: "Bastion") },
             actions = {
+                ThemeButton()
                 IconButton(onClick = onSignOut) {
                     Icon(Icons.AutoMirrored.Filled.Logout, stringResource(R.string.home_sign_out))
                 }

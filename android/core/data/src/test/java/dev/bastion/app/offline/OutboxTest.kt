@@ -5,6 +5,7 @@ import dev.bastion.app.data.UnreachableException
 import dev.bastion.app.data.finance.BudgetRepository
 import dev.bastion.app.data.finance.DemoBudgetRepository
 import dev.bastion.app.data.offline.ExpenseSender
+import dev.bastion.app.data.offline.MemoryAnswers
 import dev.bastion.app.data.offline.OfflineStore
 import dev.bastion.app.data.offline.Outbox
 import dev.bastion.app.data.offline.SendScheduler
@@ -85,7 +86,9 @@ class OutboxTest {
     private val sender = ExpenseSender(works, budgets)
     private var scheduled = 0
 
-    private fun store() = OfflineStore(folder.root)
+    /** One database for all, as on a phone; the files are read again by each store. */
+    private val answers = MemoryAnswers()
+    private fun store() = OfflineStore(folder.root, answers)
     private fun outbox() = Outbox(store(), SendScheduler { scheduled++ })
 
     private fun spending(id: String = "a") = PendingSpending(

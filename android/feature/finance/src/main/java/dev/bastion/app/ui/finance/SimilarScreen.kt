@@ -1,5 +1,7 @@
 package dev.bastion.app.ui.finance
 
+import dev.bastion.app.ui.Wanted
+import dev.bastion.app.ui.HouseMap
 import dev.bastion.app.domain.localDecimals
 import dev.bastion.app.domain.dayTimeText
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -344,6 +346,16 @@ private fun Saved(model: SimilarViewModel, home: HomeFigures) {
     }
 
     val kept = home.property.comparables
+    val ownCode = home.property.profile.postalCode
+    val houseName = stringResource(R.string.finance_this_house)
+    val wanted = remember(home.property) {
+        listOfNotNull(ownCode.takeIf { it.isNotEmpty() }?.let { Wanted(houseName, it, true) }) +
+            kept.mapNotNull { item ->
+                Regex("""\b\d{4}-\d{3}\b""").find(item.location)
+                    ?.let { Wanted(item.description, it.value, false) }
+            }
+    }
+    HouseMap(wanted, model::locate)
     if (kept.isEmpty()) Note(stringResource(R.string.finance_nothing_kept))
     kept.forEach { item ->
         Section {

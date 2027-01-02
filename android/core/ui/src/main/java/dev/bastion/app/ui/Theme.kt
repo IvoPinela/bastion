@@ -1,5 +1,10 @@
 package dev.bastion.app.ui
 
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.SideEffect
+import android.app.Activity
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.Box
@@ -19,7 +24,23 @@ private val Light = lightColorScheme(primary = Color(0xFF006A63), onPrimary = Co
 
 @Composable
 fun BastionTheme(content: @Composable () -> Unit) {
-    val colors = if (isSystemInDarkTheme()) Dark else Light
+    val context = LocalContext.current
+    val dark = when (AppTheme.choice(context)) {
+        ThemeChoice.SYSTEM -> isSystemInDarkTheme()
+        ThemeChoice.LIGHT -> false
+        ThemeChoice.DARK -> true
+    }
+    val colors = if (dark) Dark else Light
+    // The clock and battery must stay readable when the choice differs from the phone's.
+    val view = LocalView.current
+    SideEffect {
+        (context as? Activity)?.window?.let { window ->
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !dark
+                isAppearanceLightNavigationBars = !dark
+            }
+        }
+    }
     // Screens are see-through over one soft wash of colour, so that the cards float on it.
     val wash = Brush.verticalGradient(
         0f to colors.surface, 0.55f to lerp(colors.surface, colors.primary, 0.14f),

@@ -227,7 +227,7 @@ private fun TenantList(content: TenantsState.Content, onHouse: (House) -> Unit,
     val shown = content.tenants.filter { filter.accepts(it, today) && wanted in plain(it.name) }
     val picker = content.houses.size > 1
     // Items that come before the first tenant card.
-    val header = (if (picker) 1 else 0) + 3
+    val header = (if (picker) 1 else 0) + 4
 
     LazyColumn(
         state = list,
@@ -272,6 +272,9 @@ private fun TenantList(content: TenantsState.Content, onHouse: (House) -> Unit,
                 val at = content.tenants.indexOfFirst { it.id == id }
                 if (at >= 0) scope.launch { list.animateScrollToItem(header + at) }
             }
+        }
+        content.house?.let { house ->
+            item(key = "export") { ExportCard(hiltViewModel(), house.id, house.name) }
         }
         item(key = "filters") {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

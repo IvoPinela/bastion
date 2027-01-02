@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.property
 
+import dev.bastion.app.data.savedThenFresh
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -93,8 +94,28 @@ class PropertyViewModel @AssistedInject constructor(
 
     private var loading: Job? = null
 
+    /** False while what is shown is a saved copy, which must not be edited. */
+    private var current = false
+
+    private fun blocked(): Boolean {
+        if (current) return false
+        _state.update { it.copy(dialog = null, message = Message(R.string.property_saved_copy)) }
+        load()
+        return true
+    }
+
     init {
         load()
+    }
+
+    /** Where a postal code is, for the map; null when it cannot be known now. */
+    suspend fun locate(code: String): Pair<Double, Double>? = try {
+        val found = useCases.lookupPostalCode(code)
+        val latitude = found.latitude
+        val longitude = found.longitude
+        if (latitude == null || longitude == null) null else latitude to longitude
+    } catch (e: RepositoryException) {
+        null
     }
 
     fun load() {
@@ -109,8 +130,12 @@ class PropertyViewModel @AssistedInject constructor(
     /** What is already on screen stays there when a refresh fails. */
     private suspend fun reload() {
         try {
-            val overview = useCases.get(houseId)
-            _state.update { it.copy(overview = overview, loadError = null, comparison = null) }
+            savedThenFresh(_state.value.overview == null, { useCases.get(houseId) }) { overview, fresh ->
+                current = fresh
+                _state.update {
+                    it.copy(overview = overview, loadError = null, comparison = null)
+                }
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -154,8 +179,11 @@ class PropertyViewModel @AssistedInject constructor(
         }
     }
 
-    fun show(dialog: Dialog) = _state.update {
-        it.copy(dialog = dialog, dialogError = null, postal = null, postalError = null)
+    fun show(dialog: Dialog) {
+        if (blocked()) return
+        _state.update {
+            it.copy(dialog = dialog, dialogError = null, postal = null, postalError = null)
+        }
     }
 
     fun dismiss() = _state.update { it.copy(dialog = null, dialogError = null) }
@@ -213,11 +241,13 @@ class PropertyViewModel @AssistedInject constructor(
     fun deleteChange(id: String, text: String) =
         confirmDelete(text) { useCases.deleteChange(houseId, id) }
 
-    fun upload(kind: DocumentKind, read: () -> PickedFile) =
+    fun upload(kind: DocumentKind, read: () -> PickedFile) {
+        if (blocked()) return
         act(R.string.property_uploaded) {
             val file = withContext(Dispatchers.IO) { read() }
             useCases.uploadDocument(houseId, kind, file.name, file.data)
         }
+    }
 
     fun openDocument(document: Document) {
         viewModelScope.launch {
