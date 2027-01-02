@@ -418,8 +418,8 @@ def test_explanations_are_translated(monkeypatch):
 
 def test_every_text_has_every_translation():
     keys = []
-    for name in ("data/security.py", "screens/security.py", "screens/security_charts.py"):
-        for node in ast.walk(ast.parse((CLIENT / name).read_text(encoding="utf-8"))):
+    for path in (CLIENT / "data" / "security.py", *(CLIENT / "screens").glob("security*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if (isinstance(node, ast.Call) and getattr(node.func, "id", "") == "tr"
                     and node.args and isinstance(node.args[0], ast.Constant)):
                 keys.append(node.args[0].value)

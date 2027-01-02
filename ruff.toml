@@ -1,0 +1,25 @@
+# Lint only (no formatter). The default rules: syntax errors and pyflakes.
+target-version = "py312"
+extend-exclude = ["build"]
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = ["E741"]  # `l` is used for expense lines
+
+[lint.per-file-ignores]
+# Fixtures imported from another test module look like redefinitions.
+"**/tests/**" = ["F811"]
+
+# Findings that predate CI. Delete a line once its file is fixed.
+"backend/app/services/agenda.py" = ["F401"]
+"backend/tests/test_gmail.py" = ["F401", "F811"]
+"client/logic/agenda.py" = ["F401"]
+"client/screens/charts.py" = ["F401"]
+"client/screens/home.py" = ["F841"]
+"client/screens/invest_form.py" = ["F841"]
+"client/screens/outlook_charts.py" = ["F401"]
+"client/screens/room_photos.py" = ["F841"]
+"client/screens/security_charts.py" = ["F401"]
+"client/screens/security_scanners.py" = ["F821", "F841"]  # lambda inside `except`
+"client/screens/tenants.py" = ["F401"]
+"client/tests/test_shell.py" = ["F401"]

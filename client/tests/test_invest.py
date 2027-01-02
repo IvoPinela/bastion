@@ -266,8 +266,8 @@ def test_every_new_text_is_translated():
         assert english not in own and english not in shared, english
         own.add(english)
     used = set()
-    for name in ("screens/invest.py", "data/invest.py"):
-        source = (CLIENT / name).read_text(encoding="utf-8")
+    for path in (CLIENT / "data" / "invest.py", *(CLIENT / "screens").glob("invest*.py")):
+        source = path.read_text(encoding="utf-8")
         for call in re.findall(r"""\btr\(\s*((?:(?:"[^"]*"|'[^']*')\s*)+)""", source):
             used.add("".join(a or b for a, b in re.findall(r""""([^"]*)"|'([^']*)'""", call)))
     assert not used - own - shared

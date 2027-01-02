@@ -20,6 +20,7 @@
     <string name="finance_file_created">File created.</string>
     <string name="finance_calculate">Calculate</string>
     <string name="finance_no_browser">No app can open this page.</string>
+    <string name="finance_error_changed">The budget was changed on another device. The latest one was loaded; check it and try again.</string>
     <string name="finance_error_figures">Check the figures. Never type account or card numbers.</string>
     <string name="finance_error_file">The file could not be written.</string>
     <string name="finance_error_unexpected">Something went wrong.</string>

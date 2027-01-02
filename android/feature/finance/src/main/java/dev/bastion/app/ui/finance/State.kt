@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.data.RepositoryException
+import dev.bastion.app.domain.finance.BudgetChangedException
 import dev.bastion.app.usecase.finance.InvalidFiguresException
 import dev.bastion.feature.finance.R
 import java.io.IOException
@@ -27,6 +28,7 @@ internal fun Message.text(): String = when (this) {
 }
 
 internal fun messageOf(error: Exception): Message = when (error) {
+    is BudgetChangedException -> Message.Res(R.string.finance_error_changed)
     is RepositoryException -> Message.Raw(error.message.orEmpty())
     is InvalidFiguresException -> Message.Res(R.string.finance_error_figures)
     is IOException, is SecurityException -> Message.Res(R.string.finance_error_file)
@@ -80,6 +82,8 @@ internal abstract class LoadViewModel<T>(private val load: suspend () -> T) : Vi
                 throw e
             } catch (e: Exception) {
                 mutableNotice.value = messageOf(e)
+                // Show what the other device saved.
+                if (e is BudgetChangedException) reload()
             } finally {
                 mutableBusy.value = false
             }

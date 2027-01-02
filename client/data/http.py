@@ -35,7 +35,7 @@ from data.listings import ListingsHttp
 from data.vision import VisionHttp
 from data.smart import SmartHttp
 from data.plan import PlanHttp
-from data.repository import RepositoryError, SignedOutError
+from data.repository import ConflictError, RepositoryError, SignedOutError
 from data.security import SecurityHttp
 from logic.forms import ExpenseForm
 from i18n import tr
@@ -195,7 +195,8 @@ class HttpRepository(PlanHttp, SecurityHttp, LoanHttp, SmartHttp, InvestHttp, Ou
         if response.status_code >= 500:
             message = _detail(response) or tr("The server had a problem.")
             raise RepositoryError(tr("{0} Try again.", tr(message)))
-        raise RepositoryError(
+        refused = ConflictError if response.status_code == 409 else RepositoryError
+        raise refused(
             tr(_detail(response)) if _detail(response)
             else tr("The server refused the request ({0}).", response.status_code)
         )

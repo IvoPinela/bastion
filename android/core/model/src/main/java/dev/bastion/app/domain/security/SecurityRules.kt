@@ -4,7 +4,7 @@ import java.time.Duration
 import java.time.Instant
 
 /*
- * The same rules as client/screens/security.py and client/logic/security_plan.py,
+ * The same rules as client/screens/security_rules.py and client/logic/security_plan.py,
  * which follow the backend's port rules (app/security_rules/rules.py): change them together.
  */
 

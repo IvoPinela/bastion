@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import flet as ft
 
-from data.repository import RepositoryError
+from data.repository import ConflictError, RepositoryError
 from i18n import tr
 from logic import budget as b
 from logic import wealth as w
@@ -64,8 +64,14 @@ def quick_expense(app) -> None:
         if not value:
             amount.error = tr("Enter a number.")
             return False
-        app.repo.save_budget(w.add_expense(
-            app.repo.budget(), date.today(), value, what.value or "", kind.value or ""))
+        def add():
+            app.repo.save_budget(w.add_expense(
+                app.repo.budget(), date.today(), value, what.value or "", kind.value or ""))
+
+        try:
+            add()
+        except ConflictError:
+            add()  # only adds a line, so it is safe over the newer budget
         return True
 
     _dialog(app, tr("Add expense"), [amount, what, kind], submit)

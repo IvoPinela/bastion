@@ -53,6 +53,8 @@ class Query:
         return self
 
     def eq(self, column, value):
+        if (self.table, column) == ("user_budgets", "version") and not self.db.budget_versions:
+            self.db.failures[(self.action, self.table)] = api_error("42703")
         self.filters.append(lambda row: str(row.get(column)) == str(value))
         return self
 
@@ -107,6 +109,10 @@ class Query:
             elif self.table == "user_budgets":
                 if row["user_id"] != self.db.user_id:
                     raise api_error("42501")
+                if any(r["user_id"] == row["user_id"] for r in self.db.tables[self.table]):
+                    raise api_error("23505")
+                if self.db.budget_versions:  # the trigger numbers it
+                    row["version"] = 1
             elif self.db.roles.get(row["house_id"]) not in ("owner", "editor"):
                 raise api_error("42501")
             self.db.check(self.table, row)
@@ -128,6 +134,8 @@ class Query:
         for row in rows:
             self.db.check(self.table, {**row, **self.payload})
             row.update(self.payload)
+            if self.table == "user_budgets" and self.db.budget_versions:
+                row["version"] += 1
         return deepcopy(rows)
 
     def _delete(self):
@@ -182,11 +190,12 @@ class Storage:
 class FakeSupabase:
     def __init__(self, user_id):
         self.user_id = str(user_id)
-        self.tables = {name: [] for name in ("houses", "house_members", *CHILDREN)}
+        self.tables = {name: [] for name in ("houses", "house_members", "user_budgets", *CHILDREN)}
         self.files = {}
         self.calls = []
         self.failures = {}  # (action, table) -> exception raised once
         self.storage = Storage(self)
+        self.budget_versions = True  # False: the version migration is not applied
 
     @property
     def roles(self):

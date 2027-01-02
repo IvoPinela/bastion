@@ -23,6 +23,10 @@ class RepositoryError(ValueError):
     """A refused operation. The message is safe to show to the user."""
 
 
+class ConflictError(RepositoryError):
+    """Refused because what is saved is newer than, or clashes with, what was sent."""
+
+
 class SignedOutError(RepositoryError):
     """The session is over; the user has to sign in again."""
 

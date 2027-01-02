@@ -97,16 +97,16 @@ internal class MoneyViewModel @AssistedInject constructor(
     fun category(item: Movement, category: String) = act { changeMovement.category(item, category) }
     fun delete(item: Movement) = act(R.string.finance_deleted) { changeMovement.delete(item) }
 
-    fun limits(values: List<Limit>) = act { saveLimits(values) }
+    fun limits(values: List<Limit>, base: Long) = act { saveLimits(values, base) }
 
     fun month(budget: Budget) = act { editMonth(budget) }
-    fun balances(values: Map<String, BigDecimal>) = act { updateBalances(values) }
+    fun balances(values: Map<String, BigDecimal>, base: Long) = act { updateBalances(values, base) }
     fun add(certificate: Certificate) = act { addCertificate(certificate) }
     fun delete(certificate: Certificate) =
         act(R.string.finance_deleted) { deleteCertificate(certificate) }
     fun saveRate(percent: Int) = act { setSaveRate(percent) }
     fun confirm(overview: MoneyOverview) = act(R.string.finance_balances_updated) {
-        confirmSalary(overview.housing, LocalDate.now())
+        confirmSalary(overview.housing, LocalDate.now(), overview.budget.version)
     }
     fun add(due: Due) = act { addPayment(due) }
     fun delete(due: Due) = act(R.string.finance_deleted) { deletePayment(due) }

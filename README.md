@@ -244,17 +244,21 @@ Fill in `.env` with your Supabase URL and public (anon) key, apply the migration
 
 To only look around, run `.venv\Scripts\python client\main.py` and choose **Try the demo**.
 
-### Tests
+### Checks
 
 With `.env` filled in:
 
 ```powershell
 .venv\Scripts\python -m pytest backend
+.venv\Scripts\python -m pytest client
+.venv\Scripts\python -m pytest agent    # needs agent\requirements.txt
+.venv\Scripts\python -m pip install ruff==0.17.8
+.venv\Scripts\python -m ruff check backend client agent
 ```
 
-```powershell
-.venv\Scripts\python -m pytest client
-```
+For the Android app, run `.\gradlew testDebugUnitTest :app:assembleDebug` in `android`.
+
+GitHub Actions runs the same checks on pull requests and on pushes to `main`, without `.env` or secrets.
 
 ### Invoice files in Gmail (optional)
 

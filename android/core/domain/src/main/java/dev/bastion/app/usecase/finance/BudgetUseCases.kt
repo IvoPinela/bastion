@@ -14,6 +14,7 @@ import dev.bastion.app.domain.finance.ACCOUNT_KINDS
 import dev.bastion.app.domain.finance.Account
 import dev.bastion.app.domain.finance.AmortiseChoice
 import dev.bastion.app.domain.finance.Budget
+import dev.bastion.app.domain.finance.BudgetChangedException
 import dev.bastion.app.domain.finance.Certificate
 import dev.bastion.app.domain.finance.Due
 import dev.bastion.app.domain.finance.Housing
@@ -33,9 +34,17 @@ import java.time.LocalDate
 /** The figures were out of bounds, or a text looked like an account number. */
 class InvalidFiguresException : Exception()
 
-private suspend fun BudgetRepository.save(change: (Budget) -> Budget): Budget = update {
+/** [base] as in [BudgetRepository.update]: given when figures are replaced. */
+private suspend fun BudgetRepository.save(
+    base: Long? = null,
+    change: (Budget) -> Budget,
+): Budget = update(base) {
     change(it).also { new -> if (new != it && !isValid(new)) throw InvalidFiguresException() }
 }
+
+/** For a change to one line: it must still be there as the person saw it. */
+private fun <T> List<T>.holding(item: T): List<T> =
+    also { if (item !in it) throw BudgetChangedException() }
 
 data class MoneyOverview(
     val budget: Budget,
@@ -60,7 +69,7 @@ class LoadMoneyUseCase @Inject constructor(private val budgets: BudgetRepository
 
 class EditMonthUseCase @Inject constructor(private val budgets: BudgetRepository) {
     /** Only the figures of the month change; accounts, certificates and dates stay. */
-    suspend operator fun invoke(new: Budget) = budgets.save {
+    suspend operator fun invoke(new: Budget) = budgets.save(new.version) {
         new.copy(saveRate = it.saveRate, confirmed = it.confirmed, accounts = it.accounts,
             certificates = it.certificates, payments = it.payments,
             investments = it.investments, movements = it.movements, history = it.history,
@@ -69,7 +78,7 @@ class EditMonthUseCase @Inject constructor(private val budgets: BudgetRepository
 }
 
 class UpdateBalancesUseCase @Inject constructor(private val budgets: BudgetRepository) {
-    suspend operator fun invoke(balances: Map<String, BigDecimal>) = budgets.save {
+    suspend operator fun invoke(balances: Map<String, BigDecimal>, base: Long) = budgets.save(base) {
         it.copy(accounts = ACCOUNT_KINDS.map { kind -> Account(kind, balances[kind] ?: BigDecimal.ZERO) })
     }
 }
@@ -82,7 +91,7 @@ class AddCertificateUseCase @Inject constructor(private val budgets: BudgetRepos
 
 class DeleteCertificateUseCase @Inject constructor(private val budgets: BudgetRepository) {
     suspend operator fun invoke(certificate: Certificate) = budgets.save {
-        it.copy(certificates = it.certificates - certificate)
+        it.copy(certificates = it.certificates.holding(certificate) - certificate)
     }
 }
 
@@ -91,7 +100,7 @@ class SetSaveRateUseCase @Inject constructor(private val budgets: BudgetReposito
 }
 
 class ConfirmSalaryUseCase @Inject constructor(private val budgets: BudgetRepository) {
-    suspend operator fun invoke(housing: Housing, today: LocalDate) = budgets.save {
+    suspend operator fun invoke(housing: Housing, today: LocalDate, base: Long) = budgets.save(base) {
         val plan = monthPlan(it, housing, today.monthValue)
         confirmSalary(it, plan, proposeSplit(plan, it.saveRate), today)
     }
@@ -102,7 +111,7 @@ class AddPaymentUseCase @Inject constructor(private val budgets: BudgetRepositor
 }
 
 class DeletePaymentUseCase @Inject constructor(private val budgets: BudgetRepository) {
-    suspend operator fun invoke(due: Due) = budgets.save { it.copy(payments = it.payments - due) }
+    suspend operator fun invoke(due: Due) = budgets.save { it.copy(payments = it.payments.holding(due) - due) }
 }
 
 class SimulateGoalUseCase @Inject constructor() {
@@ -131,15 +140,14 @@ class SaveInvestmentUseCase @Inject constructor(private val budgets: BudgetRepos
     /** [old] is the one being changed, null for a new one. */
     suspend operator fun invoke(old: Investment?, new: Investment) = budgets.save {
         val rows = it.investments.toMutableList()
-        val at = rows.indexOf(old)
-        if (at >= 0) rows[at] = new else rows.add(new)
+        if (old == null) rows.add(new) else rows[it.investments.holding(old).indexOf(old)] = new
         it.copy(investments = rows)
     }
 }
 
 class DeleteInvestmentUseCase @Inject constructor(private val budgets: BudgetRepository) {
     suspend operator fun invoke(item: Investment) = budgets.save {
-        it.copy(investments = it.investments - item)
+        it.copy(investments = it.investments.holding(item) - item)
     }
 }
 
@@ -156,17 +164,19 @@ class ImportStatementUseCase @Inject constructor(private val budgets: BudgetRepo
 
 class ChangeMovementUseCase @Inject constructor(private val budgets: BudgetRepository) {
     suspend fun category(item: Movement, category: String) = budgets.save {
-        val rows = it.movements.toMutableList()
-        val at = rows.indexOf(item)
-        if (at >= 0) rows[at] = item.copy(category = category)
+        val rows = it.movements.holding(item).toMutableList()
+        rows[rows.indexOf(item)] = item.copy(category = category)
         it.copy(movements = rows)
     }
 
-    suspend fun delete(item: Movement) = budgets.save { it.copy(movements = it.movements - item) }
+    suspend fun delete(item: Movement) = budgets.save {
+        it.copy(movements = it.movements.holding(item) - item)
+    }
 }
 
 class SaveLimitsUseCase @Inject constructor(private val budgets: BudgetRepository) {
-    suspend operator fun invoke(limits: List<Limit>) = budgets.save { it.copy(limits = limits) }
+    suspend operator fun invoke(limits: List<Limit>, base: Long) =
+        budgets.save(base) { it.copy(limits = limits) }
 }
 
 class ReadStatementImageUseCase @Inject constructor(private val budgets: BudgetRepository) {

@@ -20,6 +20,7 @@
     <string name="finance_file_created">Ficheiro criado.</string>
     <string name="finance_calculate">Calcular</string>
     <string name="finance_no_browser">Nenhuma aplicação consegue abrir esta página.</string>
+    <string name="finance_error_changed">O orçamento foi alterado noutro dispositivo. Foi carregado o mais recente; confirma e tenta de novo.</string>
     <string name="finance_error_figures">Verifica os valores. Nunca escrevas números de conta ou de cartão.</string>
     <string name="finance_error_file">Não foi possível escrever o ficheiro.</string>
     <string name="finance_error_unexpected">Ocorreu um erro.</string>

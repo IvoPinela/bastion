@@ -23,6 +23,7 @@ from logic.plan import (
     room_at, scene,
 )
 from screens import plan as screen
+from screens import plan_viewer
 from test_http import CONFIG, Server
 from test_shell import Page, texts
 
@@ -195,8 +196,8 @@ def test_every_plan_text_is_translated():
                 re.findall(r"\{\d\}", english)), english
         known.add(english)
     used = {*ALL_KINDS.values(), *STATUSES.values()}
-    for name in ("screens/plan.py", "data/plan.py"):
-        for node in ast.walk(ast.parse((CLIENT / name).read_text(encoding="utf-8"))):
+    for path in (CLIENT / "data" / "plan.py", *(CLIENT / "screens").glob("plan*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if (isinstance(node, ast.Call) and getattr(node.func, "id", "") == "tr"
                     and isinstance(node.args[0], ast.Constant)):
                 used.add(node.args[0].value)
@@ -288,7 +289,7 @@ def test_the_animation_ends_where_it_should(app, monkeypatch):
     async def no_wait(seconds):
         pass
 
-    monkeypatch.setattr(screen.asyncio, "sleep", no_wait)
+    monkeypatch.setattr(plan_viewer.asyncio, "sleep", no_wait)
     tasks = []
     app.page.run_task = lambda handler, *args: tasks.append(handler(*args))
     button(app.view, "Show in 3D").on_click(None)

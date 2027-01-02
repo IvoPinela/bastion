@@ -1,6 +1,6 @@
 """The budget of the signed-in person, not of a house, for both repositories."""
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import date
 from decimal import Decimal
 
@@ -13,7 +13,9 @@ from logic.wealth import snapshot
 _MONEY = ("salary", "holiday", "christmas", "meal_day", "flex", "food",
           "flex_spending", "other")
 _PLAIN = ("holiday_month", "christmas_month", "meal_days", "meal_mode", "save_rate",
-          "confirmed")
+          "confirmed", "version")
+CHANGED = ("The budget was changed on another device. "
+           "The latest one was loaded; check it and try again.")
 
 
 def to_json(budget: Budget) -> dict:
@@ -72,7 +74,12 @@ class BudgetMemory:
         return self.__dict__.get("_budget", Budget())
 
     def save_budget(self, budget: Budget) -> None:
-        self._budget = _checked(snapshot(budget, date.today()))
+        budget = _checked(snapshot(budget, date.today()))
+        if budget.version != self.budget().version:
+            from data.repository import ConflictError
+
+            raise ConflictError(tr(CHANGED))
+        self._budget = replace(budget, version=budget.version + 1)
 
 
 class BudgetHttp:

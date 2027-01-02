@@ -122,6 +122,9 @@ class Budget:
     movements: tuple[Movement, ...] = ()
     history: tuple[Snapshot, ...] = ()
     limits: tuple[Limit, ...] = ()
+    version: int = 0
+    """The saved version these figures came from; 0 when nothing was saved yet.
+    A save is refused when the saved one has moved on."""
 
 
 @dataclass(frozen=True)

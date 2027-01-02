@@ -1,5 +1,6 @@
 package dev.bastion.app.domain.finance
 
+import dev.bastion.app.data.RepositoryException
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -71,7 +72,13 @@ data class Budget(
     val movements: List<Movement> = emptyList(),
     val history: List<Snapshot> = emptyList(),
     val limits: List<Limit> = emptyList(),
+    /** The saved version these figures came from; 0 when nothing was saved yet. */
+    val version: Long = 0,
 )
+
+/** The change was made on figures that are no longer the saved ones. */
+class BudgetChangedException :
+    RepositoryException("The budget was changed on another device.")
 
 /** Monthly cost of the home, from the figures of the house. */
 data class Housing(

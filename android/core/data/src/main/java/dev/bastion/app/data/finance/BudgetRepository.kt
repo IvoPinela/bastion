@@ -1,6 +1,8 @@
 package dev.bastion.app.data.finance
 
 import dev.bastion.app.data.ApiClient
+import dev.bastion.app.data.ConflictException
+import dev.bastion.app.domain.finance.BudgetChangedException
 import dev.bastion.app.data.money
 import dev.bastion.app.domain.finance.Account
 import dev.bastion.app.domain.finance.Budget
@@ -20,12 +22,43 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 
+private const val ATTEMPTS = 3
+
+/** [write] saves over the version its argument carries, or throws [BudgetChangedException]. */
+internal suspend fun changeBudget(
+    read: suspend () -> Budget,
+    write: suspend (Budget) -> Budget,
+    base: Long?,
+    change: (Budget) -> Budget,
+): Budget {
+    var attempt = 1
+    while (true) {
+        val old = read()
+        if (base != null && old.version != base) throw BudgetChangedException()
+        var new = change(old)
+        if (new != old) new = snapshot(new, LocalDate.now())
+        if (new == old) return old
+        try {
+            return write(new)
+        } catch (e: BudgetChangedException) {
+            if (base != null || attempt++ == ATTEMPTS) throw e
+        }
+    }
+}
+
 /** The budget of the signed-in person, not of a house. */
 interface BudgetRepository {
     suspend fun budget(): Budget
 
-    /** Reads, changes and saves as one step. An unchanged budget is not sent. */
-    suspend fun update(change: (Budget) -> Budget): Budget
+    /**
+     * Reads, changes and saves as one step. An unchanged budget is not sent.
+     *
+     * [base] is the version the person was looking at, for a [change] that replaces
+     * figures: if the saved budget has moved on, [BudgetChangedException] is thrown
+     * and nothing is saved. Without it the [change] must be safe over any newer
+     * budget, such as adding one line; it is applied again if another save got in.
+     */
+    suspend fun update(base: Long? = null, change: (Budget) -> Budget): Budget
 
     /** Lines of text seen in a screenshot of a statement; null without a server. */
     suspend fun readImage(image: ByteArray): String? = null
@@ -74,8 +107,14 @@ class DemoBudgetRepository(today: LocalDate = LocalDate.now()) : BudgetRepositor
     )
 
     override suspend fun budget() = kept
-    override suspend fun update(change: (Budget) -> Budget) = changing.withLock {
-        change(kept).let { if (it == kept) it else snapshot(it, LocalDate.now()) }.also { kept = it }
+    override suspend fun update(base: Long?, change: (Budget) -> Budget) = changing.withLock {
+        changeBudget({ kept }, ::save, base, change)
+    }
+
+    private fun save(new: Budget): Budget {
+        if (new.version != kept.version) throw BudgetChangedException()
+        kept = new.copy(version = new.version + 1)
+        return kept
     }
 }
 
@@ -91,12 +130,16 @@ class ApiBudgetRepository(private val client: ApiClient) : BudgetRepository {
         return client.read { JSONObject(answer).getString("text") }
     }
 
-    override suspend fun update(change: (Budget) -> Budget): Budget = changing.withLock {
-        val old = budget()
-        var new = change(old)
-        if (new != old) new = snapshot(new, LocalDate.now())
-        if (new != old) client.put(listOf("budget"), new.toJson())
-        new
+    override suspend fun update(base: Long?, change: (Budget) -> Budget): Budget =
+        changing.withLock { changeBudget(::budget, ::save, base, change) }
+
+    private suspend fun save(new: Budget): Budget {
+        val answer = try {
+            client.put(listOf("budget"), new.toJson())
+        } catch (e: ConflictException) {
+            throw BudgetChangedException()
+        }
+        return client.read { budgetOf(JSONObject(answer)) }
     }
 }
 
@@ -144,10 +187,12 @@ private fun budgetOf(json: JSONObject): Budget {
         limits = json.optJSONArray("limits")?.rows {
             Limit(it.getString("category"), it.money("amount"))
         }.orEmpty(),
+        version = json.optLong("version"),
     )
 }
 
 private fun Budget.toJson(): JSONObject = JSONObject()
+    .put("version", version)
     .put("salary", salary.toPlainString())
     .put("holiday", holiday.toPlainString())
     .put("holiday_month", holidayMonth)

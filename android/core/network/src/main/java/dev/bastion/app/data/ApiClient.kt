@@ -176,6 +176,7 @@ class ApiClient(
             text = again.second
             if (status == 401) throw signedOut()
         }
+        if (status == 409) throw ConflictException(messages[errorText(status)])
         if (status !in 200..299) throw RepositoryException(messages[errorText(status)])
         text
     }

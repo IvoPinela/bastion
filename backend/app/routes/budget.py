@@ -4,31 +4,47 @@ from typing import Annotated
 
 from fastapi import APIRouter, Body, HTTPException
 
-from app.routes.common import User, UserDb, database, one
-from app.schemas.budget import BudgetData
+from app.routes.common import User, UserDb, database
+from app.schemas.budget import BudgetDocument
 from app.services import vision
 
 router = APIRouter(prefix="/budget", tags=["budget"])
 
 
-@router.get("", response_model=BudgetData | None)
+CHANGED = ("The budget was changed on another device. "
+           "The latest one was loaded; check it and try again.")
+OUTDATED = "The budget cannot be saved until the database is updated"
+
+
+def _document(row: dict) -> dict:
+    # Without the column (migration not applied) reading works and saving is refused.
+    return {**row["data"], "version": row.get("version", 1)}
+
+
+@router.get("", response_model=BudgetDocument | None)
 def read_budget(db: UserDb, user: User):
     with database():
         rows = db.table("user_budgets").select("*").eq("user_id", str(user.id)).execute().data
-        return rows[0]["data"] if rows else None
+        return _document(rows[0]) if rows else None
 
 
-@router.put("", response_model=BudgetData)
-def write_budget(body: BudgetData, db: UserDb, user: User):
-    data = body.model_dump(mode="json")
+@router.put("", response_model=BudgetDocument)
+def write_budget(body: BudgetDocument, db: UserDb, user: User):
+    """Saves only over the version the sender had read. The check is part of the
+    write itself (one UPDATE, or the primary key on the first save), so two devices
+    saving at once cannot both succeed."""
+    data = body.model_dump(mode="json", exclude={"version"})
     mine = str(user.id)
-    with database():
-        found = db.table("user_budgets").select("*").eq("user_id", mine).execute().data
-        if found:
-            query = db.table("user_budgets").update({"data": data}).eq("user_id", mine)
+    with database({"23505": (409, CHANGED), "42703": (503, OUTDATED)}):
+        if body.version:
+            query = (db.table("user_budgets").update({"data": data})
+                     .eq("user_id", mine).eq("version", body.version))
         else:
             query = db.table("user_budgets").insert({"user_id": mine, "data": data})
-        return one(query.execute().data, "Budget")["data"]
+        rows = query.execute().data
+    if not rows:
+        raise HTTPException(409, CHANGED)
+    return _document(rows[0])
 
 
 @router.post("/statement-image")

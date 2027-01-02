@@ -99,3 +99,10 @@ class BudgetData(RequestModel):
     movements: list[Movement] = Field(default_factory=list, max_length=500)
     history: list[Snapshot] = Field(default_factory=list, max_length=120)
     limits: list[Limit] = Field(default_factory=list, max_length=20)
+
+
+class BudgetDocument(BudgetData):
+    """The budget as it travels. ``version`` is the one a save is based on, 0 when
+    nothing was saved yet; it is kept in its own column, not in the document."""
+
+    version: int = Field(0, ge=0)
