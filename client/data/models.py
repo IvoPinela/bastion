@@ -150,6 +150,7 @@ class FixedCost:
     amount: Decimal
     frequency: str
     note: str = ""
+    ends_on: date | None = None
 
     @property
     def yearly(self) -> Decimal:

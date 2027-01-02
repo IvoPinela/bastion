@@ -10,7 +10,7 @@
     <string name="notify_on_deadlines">Contratos, certificados e outros lembretes</string>
     <string name="notify_on_network">Alertas na rede</string>
     <string name="notify_on_homes">Casas novas como a tua</string>
-    <string name="notify_note">Para os seguros, cria um lembrete com “seguro” no nome e a data em que termina.</string>
+    <string name="notify_note">Para os seguros, indica no Imóvel, no custo fixo, a data em que termina.</string>
     <string name="widget_show_amount">Mostrar o gasto deste mês no widget do ecrã principal</string>
     <string name="notify_on_statements">Extrato lido</string>
 </resources>

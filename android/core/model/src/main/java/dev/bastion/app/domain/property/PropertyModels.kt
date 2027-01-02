@@ -77,6 +77,7 @@ data class FixedCost(
     val amount: BigDecimal,
     val frequency: Frequency,
     val note: String = "",
+    val endsOn: LocalDate? = null,
 ) {
     val yearly: BigDecimal get() = amount * frequency.perYear.toBigDecimal()
 }

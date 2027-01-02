@@ -54,6 +54,7 @@ internal fun title(kind: String) = when (kind) {
     "contract_end" -> R.string.agenda_contract_end
     "anniversary" -> R.string.agenda_anniversary
     "certificate" -> R.string.agenda_certificate
+    "insurance" -> R.string.agenda_insurance
     else -> R.string.agenda_imi
 }
 

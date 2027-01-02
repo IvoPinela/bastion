@@ -71,3 +71,5 @@ Deposit|Caução|Fianza|Caution|Kaution
 Deposit returned|Caução devolvida|Fianza devuelta|Caution rendue|Zurückgezahlte Kaution
 Costs|Custos|Costes|Coûts|Kosten
 Profit|Lucro|Beneficio|Bénéfice|Gewinn
+Insurance ends on (optional)|O seguro termina em (opcional)|El seguro termina el (opcional)|L’assurance se termine le (facultatif)|Versicherung endet am (optional)
+Insurance ends|O seguro termina|El seguro termina|L’assurance se termine|Versicherung endet

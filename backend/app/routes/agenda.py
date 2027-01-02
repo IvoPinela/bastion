@@ -54,7 +54,8 @@ def _data(db, house_id: UUID) -> dict:
         amount=_money(r["amount"]), item=r["item"], detail=r["detail"], paid_by=r["paid_by"])
         for r in _rows(db, "tenant_events", house_id)]
     costs = [SimpleNamespace(kind=r["kind"], amount=_money(r["amount"]),
-                             frequency=r["frequency"])
+                             frequency=r["frequency"], note=r.get("note") or "",
+                             ends_on=date.fromisoformat(r["ends_on"]) if r.get("ends_on") else None)
              for r in _rows(db, "fixed_costs", house_id)]
     return {"tenants": tenants, "events": events, "costs": costs}
 

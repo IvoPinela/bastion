@@ -52,3 +52,17 @@ def test_the_year_of_rents_and_expenses():
     rows = tax_rows(2026, date(2026, 12, 31), [tenant()], events, costs,
                     [(date(2026, 5, 1), "Store", D("99")), (date(2025, 5, 1), "Old", D("1"))])
     assert totals(rows) == {"income": D("1600"), "expense": D("480.00"), "check": D("99")}
+
+
+def test_an_insurance_with_an_end_date_is_told_ahead():
+    from types import SimpleNamespace
+
+    def cost(ends_on, kind="home_insurance"):
+        return SimpleNamespace(kind=kind, amount=Decimal(10), frequency="yearly",
+                               note="Acme", ends_on=ends_on)
+
+    today = date(2027, 1, 2)
+    found = alerts(today, costs=[cost(date(2027, 2, 1)), cost(date(2027, 6, 1)),
+                                 cost(date(2027, 1, 20), "internet"), cost(None)])
+    assert [(a.kind, a.due, a.subject) for a in found] == [
+        ("insurance", date(2027, 2, 1), "Acme")]

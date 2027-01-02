@@ -22,10 +22,11 @@ private const val INSURANCE_DAYS = 30L
 private val NEARLY = BigDecimal("0.8")
 private val INSURANCE = Regex("""\b(insurance|seguro)""")
 
-/** Insurance has no date of its own: it is a reminder the owner named after it. */
+/** An insurance with an end date, or a reminder the owner named after one. */
 fun notifyKind(alert: DueAlert): NotifyKind = when (alert.kind) {
     "rent" -> NotifyKind.RENT
     "imi" -> NotifyKind.IMI
+    "insurance" -> NotifyKind.INSURANCE
     "reminder" -> {
         val words = Normalizer.normalize(alert.subject, Normalizer.Form.NFD).lowercase()
         if (INSURANCE.containsMatchIn(words)) NotifyKind.INSURANCE else NotifyKind.DEADLINES

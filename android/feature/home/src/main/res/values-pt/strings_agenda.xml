@@ -35,4 +35,5 @@
     <string name="agenda_save">Guardar</string>
     <string name="agenda_cancel">Cancelar</string>
     <string name="agenda_rents_note">As rendas são os pagamentos que registaste; sem nenhum registo, é uma estimativa.</string>
+    <string name="agenda_insurance">O seguro termina</string>
 </resources>

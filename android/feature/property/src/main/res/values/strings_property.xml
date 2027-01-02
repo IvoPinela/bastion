@@ -320,4 +320,5 @@
     <string name="property_other_return" formatted="false">Return on sale money elsewhere, % a year</string>
     <string name="property_other_return_help">What the sale money could earn, for example a deposit.</string>
     <string name="property_years_ahead">Years to look ahead</string>
+    <string name="property_ends_on">Insurance ends on (optional)</string>
 </resources>

@@ -35,4 +35,5 @@
     <string name="agenda_save">Save</string>
     <string name="agenda_cancel">Cancel</string>
     <string name="agenda_rents_note">Rents are the payments you wrote down; for a tenant with none, an estimate.</string>
+    <string name="agenda_insurance">Insurance ends</string>
 </resources>

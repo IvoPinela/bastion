@@ -16,6 +16,7 @@ TIMES_A_YEAR = {"monthly": 12, "quarterly": 4, "yearly": 1}
 # Fixed costs that usually count against rental income. Confirm with an accountant.
 DEDUCTIBLE = {"condominium": "Condominium", "property_tax": "Property tax (IMI)",
               "home_insurance": "Home insurance"}
+INSURANCES = ("home_insurance", "life_insurance")
 REPEATS = {0: "Once", 1: "Every month", 3: "Every 3 months", 6: "Every 6 months",
            12: "Every year"}
 
@@ -31,7 +32,7 @@ class Reminder:
 @dataclass(frozen=True)
 class Alert:
     kind: str
-    """rent, contract_end, anniversary, certificate, imi or reminder."""
+    """rent, contract_end, anniversary, certificate, imi, insurance or reminder."""
     due: date
     subject: str = ""
     amount: Decimal = ZERO
@@ -84,6 +85,11 @@ def alerts(today: date, tenants=(), events=(), energy_year: int = 0, costs=(),
         due, part = next((d, p) for d, p in parts if d >= today)
         if (due - today).days <= 45:
             found.append(Alert("imi", due, "", part))
+    for c in costs:
+        ends = getattr(c, "ends_on", None)
+        # Told ahead, and for a month after in case it was not renewed.
+        if c.kind in INSURANCES and ends and -30 <= (ends - today).days <= 60:
+            found.append(Alert("insurance", ends, c.note))
     found += [Alert("reminder", r.due, r.title, ZERO, r.id) for r in reminders
               if (r.due - today).days <= 60]
     return sorted(found, key=lambda a: (a.due, a.kind, a.subject))

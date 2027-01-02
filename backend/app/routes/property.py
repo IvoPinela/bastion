@@ -68,7 +68,9 @@ def _delete(db: Client, table: str, house_id: UUID, item_id: UUID, what: str) ->
 
 def _add(db: Client, table: str, house_id: UUID, body, what: str) -> dict:
     with database():
-        row = {"house_id": str(house_id), **body.model_dump(mode="json")}
+        # An empty end date is left out, so that it does not depend on the newer column.
+        skip = {"ends_on"} if getattr(body, "ends_on", 0) is None else None
+        row = {"house_id": str(house_id), **body.model_dump(mode="json", exclude=skip)}
         return one(db.table(table).insert(row).execute().data, what)
 
 

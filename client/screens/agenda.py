@@ -18,11 +18,13 @@ _TITLES = {
     "rent": "Rent of this month not written down", "contract_end": "Contract ends",
     "anniversary": "Contract anniversary: the rent may be updated",
     "certificate": "Energy certificate expires", "imi": "Property tax (IMI) to pay",
+    "insurance": "Insurance ends",
 }
 _ICONS = {
     "rent": ft.Icons.PAYMENTS_OUTLINED, "contract_end": ft.Icons.EVENT_BUSY_OUTLINED,
     "anniversary": ft.Icons.CAKE_OUTLINED, "certificate": ft.Icons.ENERGY_SAVINGS_LEAF_OUTLINED,
-    "imi": ft.Icons.ACCOUNT_BALANCE_OUTLINED, "reminder": ft.Icons.NOTIFICATIONS_OUTLINED,
+    "imi": ft.Icons.ACCOUNT_BALANCE_OUTLINED,
+    "insurance": ft.Icons.SHIELD_OUTLINED, "reminder": ft.Icons.NOTIFICATIONS_OUTLINED,
 }
 
 

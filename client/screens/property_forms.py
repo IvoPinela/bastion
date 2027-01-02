@@ -219,16 +219,18 @@ def add_cost(app) -> None:
     )
     note = ft.TextField(label=tr("Note (insurer, policy number...)"), max_length=200)
 
+    ends = ft.TextField(label=tr("Insurance ends on (optional)"))
+
     def submit():
         value = _number(amount, required=True)
-        if value is None:
+        ends_on = _date(ends) if ends.value.strip() else None
+        if value is None or (ends.value.strip() and not ends_on):
             return False
-        app.repo.add_cost(
-            house_id, FixedCost(None, kind.value, value, how_often.value, note.value.strip())
-        )
+        app.repo.add_cost(house_id, FixedCost(
+            None, kind.value, value, how_often.value, note.value.strip(), ends_on))
         return True
 
-    _form(app, tr("Add fixed cost"), [kind, amount, how_often, note], submit)
+    _form(app, tr("Add fixed cost"), [kind, amount, how_often, note, ends], submit)
 
 
 def add_payment(app) -> None:

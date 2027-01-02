@@ -320,4 +320,5 @@
     <string name="property_other_return" formatted="false">Rendimento do dinheiro da venda noutro sítio, % ao ano</string>
     <string name="property_other_return_help">O que o dinheiro da venda poderia render, por exemplo num depósito.</string>
     <string name="property_years_ahead">Anos a projetar</string>
+    <string name="property_ends_on">O seguro termina em (opcional)</string>
 </resources>

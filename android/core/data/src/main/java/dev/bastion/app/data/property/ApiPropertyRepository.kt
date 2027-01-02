@@ -85,6 +85,7 @@ class ApiPropertyRepository(private val client: ApiClient) : PropertyRepository 
                         Frequency.entries.firstOrNull { it.wire == row.getString("frequency") }
                             ?: throw client.unexpected(),
                         row.text("note"),
+                        row.text("ends_on").ifEmpty { null }?.let(LocalDate::parse),
                     )
                 },
                 payments = body.getJSONArray("payments").rows {
@@ -162,6 +163,7 @@ class ApiPropertyRepository(private val client: ApiClient) : PropertyRepository 
             .put("amount", cost.amount.toPlainString())
             .put("frequency", cost.frequency.wire)
             .put("note", cost.note)
+        cost.endsOn?.let { body.put("ends_on", it.toString()) }
         client.post(path(houseId, "property", "costs"), body)
     }
 

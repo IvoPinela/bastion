@@ -29,15 +29,18 @@ internal fun CostForm(state: PropertyState, model: PropertyViewModel) {
     var frequency by rememberSaveable { mutableStateOf(Frequency.MONTHLY) }
     val amount = input("")
     val note = input("")
+    val ends = input("")
     var pressed by rememberSaveable { mutableStateOf(false) }
     val value = parseMoney(amount.text)?.takeIf { it.signum() > 0 }
+    val endsOn = parseDate(ends.text)
+    val endsOk = ends.text.isBlank() || endsOn != null
 
     FormDialog(
         stringResource(R.string.property_add_cost), state.busy, state.dialogError, model::dismiss,
         onSave = {
             pressed = true
-            if (value != null) {
-                model.addCost(FixedCost(null, kind, value, frequency, note.text.trim()))
+            if (value != null && endsOk) {
+                model.addCost(FixedCost(null, kind, value, frequency, note.text.trim(), endsOn))
             }
         },
     ) {
@@ -48,6 +51,9 @@ internal fun CostForm(state: PropertyState, model: PropertyViewModel) {
         Choice(stringResource(R.string.property_how_often), frequency, Frequency.entries,
             { label(it) }) { frequency = it }
         Entry(R.string.property_note, note, max = 200)
+        Entry(R.string.property_ends_on, ends,
+            if (pressed && !endsOk) stringResource(R.string.property_error_date) else null,
+            max = 10)
     }
 }
 

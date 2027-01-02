@@ -88,6 +88,7 @@ class CostCreate(RequestModel):
     amount: PositiveMoney
     frequency: Literal["monthly", "quarterly", "yearly"]
     note: Text = ""
+    ends_on: date | None = None
 
 
 class CostRead(ResponseModel):
@@ -96,6 +97,7 @@ class CostRead(ResponseModel):
     amount: Decimal
     frequency: str
     note: str
+    ends_on: date | None = None
 
 
 class PaymentCreate(RequestModel):

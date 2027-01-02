@@ -3,7 +3,7 @@ package dev.bastion.app.domain
 import java.math.BigDecimal
 import java.time.LocalDate
 
-/** [kind] is rent, contract_end, anniversary, certificate, imi or reminder. */
+/** [kind] is rent, contract_end, anniversary, certificate, imi, insurance or reminder. */
 data class DueAlert(
     val kind: String,
     val due: LocalDate,

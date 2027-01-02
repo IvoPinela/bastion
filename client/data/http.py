@@ -396,6 +396,8 @@ class HttpRepository(PlanHttp, SecurityHttp, LoanHttp, SmartHttp, InvestHttp, Ou
             "frequency": cost.frequency,
             "note": cost.note,
         }
+        if cost.ends_on:
+            body["ends_on"] = cost.ends_on.isoformat()
         self._write("POST", f"/houses/{house_id}/property/costs", json=body)
 
     def delete_cost(self, house_id: UUID, cost_id: UUID) -> None:
