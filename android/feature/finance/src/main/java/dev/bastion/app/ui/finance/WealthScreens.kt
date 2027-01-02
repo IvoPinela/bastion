@@ -1,5 +1,28 @@
 package dev.bastion.app.ui.finance
 
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.filled.Bolt
+import dev.bastion.app.ui.Red
+import dev.bastion.app.ui.Blue
+import dev.bastion.app.domain.finance.billSpent
+import dev.bastion.app.domain.finance.BILLS
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.AnimatedContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Favorite
@@ -258,6 +281,7 @@ internal fun Spending(model: MoneyViewModel, overview: MoneyOverview) {
     var text by rememberSaveable { mutableStateOf("") }
     var chosen by rememberSaveable { mutableStateOf("") }
     var limiting by rememberSaveable { mutableStateOf(false) }
+    var allowing by rememberSaveable { mutableStateOf(false) }
     val months = monthsWithSpending(budget)
     if (months.isNotEmpty()) {
         val month = chosen.takeIf { it in months } ?: months.first()
@@ -302,6 +326,31 @@ internal fun Spending(model: MoneyViewModel, overview: MoneyOverview) {
             }
         }
         if (limiting) LimitsDialog(overview, { limiting = false }, model::limits)
+        Section(stringResource(R.string.finance_bills)) {
+            var any = false
+            BILLS.forEach { (key, _) ->
+                val spent = billSpent(budget, month, key)
+                val limit = limitOf(budget, key)
+                if (spent.signum() != 0 || limit != null) {
+                    any = true
+                    val over = limit != null && spent > limit
+                    Bar(stringResource(billName(key)), spent, limit ?: spent,
+                        if (over) Red else Blue, billIcon(key))
+                    if (limit != null) {
+                        if (over) {
+                            Text(stringResource(R.string.finance_over_limit, money(spent - limit),
+                                money(limit)), color = MaterialTheme.colorScheme.error)
+                        } else {
+                            Note(stringResource(R.string.finance_under_limit,
+                                money(limit - spent), money(limit)))
+                        }
+                    }
+                }
+            }
+            if (!any) Note(stringResource(R.string.finance_bills_empty))
+            Action(R.string.finance_allowances) { allowing = true }
+        }
+        if (allowing) AllowancesDialog(overview, { allowing = false }, model::limits)
         val shown = budget.movements.filter { YearMonth.from(it.on).toString() == month }
         Section(stringResource(R.string.finance_payments)) {
             shown.take(SHOWN).forEach { item ->
@@ -335,6 +384,27 @@ internal fun Spending(model: MoneyViewModel, overview: MoneyOverview) {
             minLines = 4, maxLines = 8, modifier = Modifier.fillMaxWidth(),
         )
         Action(R.string.finance_read_statement) { model.import(text) }
+        val reading by model.image.collectAsStateWithLifecycle()
+        LaunchedEffect(reading.text) { reading.text?.let { text = it } }
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) {
+            uri -> uri ?: return@rememberLauncherForActivityResult
+            scope.launch {
+                val data = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                }
+                data?.let(model::screenshot)
+            }
+        }
+        // The button gives way to a bar while the local AI works.
+        AnimatedContent(reading.busy, label = "screenshot") { busy ->
+            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().height(40.dp).padding(vertical = 16.dp))
+            else Action(R.string.finance_screenshot) { picker.launch("image/*") }
+        }
+        Note(stringResource(if (reading.demo) R.string.finance_screenshot_demo
+            else R.string.finance_screenshot_note))
+        reading.problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         added?.let {
             if (it < 0) {
                 Text(stringResource(R.string.finance_statement_none),
@@ -363,7 +433,55 @@ private fun LimitsDialog(overview: MoneyOverview, onDismiss: () -> Unit,
                 null
             } else if (amount.signum() == 0) null else Limit(category, amount)
         }
-        if (errors.isEmpty()) onSave(limits)
+        // The allowances of the bills are kept.
+        if (errors.isEmpty()) {
+            onSave(overview.budget.limits.filter { it.category !in CATEGORIES } + limits)
+        }
+        errors
+    }
+}
+
+private fun billName(key: String) = when (key) {
+    "electricity" -> R.string.finance_bill_electricity
+    "water" -> R.string.finance_sub_water
+    "gas" -> R.string.finance_bill_gas
+    "internet" -> R.string.finance_sub_telecom
+    "gym" -> R.string.finance_bill_gym
+    "netflix" -> R.string.finance_bill_netflix
+    "spotify" -> R.string.finance_bill_spotify
+    else -> R.string.finance_bill_ai
+}
+
+private fun billIcon(key: String) = when (key) {
+    "electricity" -> Icons.Filled.Bolt
+    "water" -> Icons.Filled.WaterDrop
+    "gas" -> Icons.Filled.LocalFireDepartment
+    "internet" -> Icons.Filled.Wifi
+    "gym" -> Icons.Filled.FitnessCenter
+    "netflix" -> Icons.Filled.Movie
+    "spotify" -> Icons.Filled.MusicNote
+    else -> Icons.Filled.AutoAwesome
+}
+
+@Composable
+private fun AllowancesDialog(overview: MoneyOverview, onDismiss: () -> Unit,
+                             onSave: (List<Limit>) -> Unit) {
+    val keys = BILLS.map { it.first }
+    val fields = keys.map { Field(it, billName(it), typed(limitOf(overview.budget, it))) }
+    FormDialog(R.string.finance_allowances, fields, onDismiss, R.string.finance_limits_note) { values ->
+        val errors = mutableMapOf<String, Int>()
+        val limits = keys.mapNotNull { key ->
+            val value = values[key].orEmpty()
+            if (value.isBlank()) return@mapNotNull null
+            val amount = parseAmount(value)
+            if (amount == null || amount.signum() < 0) {
+                errors[key] = R.string.finance_error_number
+                null
+            } else if (amount.signum() == 0) null else Limit(key, amount)
+        }
+        if (errors.isEmpty()) {
+            onSave(overview.budget.limits.filter { it.category !in keys } + limits)
+        }
         errors
     }
 }

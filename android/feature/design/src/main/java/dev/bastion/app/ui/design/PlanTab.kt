@@ -1,5 +1,7 @@
 package dev.bastion.app.ui.design
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
 import androidx.compose.animation.core.animate
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Job
@@ -140,9 +142,11 @@ internal fun PlanTab(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val controlsHeight = maxHeight * 0.4f
-        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // A phone on its side is short: the buttons go beside the house, not under it.
+        val sideways = maxWidth > maxHeight
+        val house: @Composable (Modifier) -> Unit = { place ->
             BoxWithConstraints(
-                Modifier.weight(1f).fillMaxWidth().padding(8.dp),
+                place.padding(8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 val picture = state.picture
@@ -203,9 +207,10 @@ internal fun PlanTab(
                     )
                 }
             }
+        }
+        val controls: @Composable (Modifier) -> Unit = { place ->
             Column(
-                Modifier.fillMaxWidth().heightIn(max = controlsHeight)
-                    .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                place.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (threeD) {
@@ -299,6 +304,17 @@ internal fun PlanTab(
                         )
                     }
                 }
+            }
+        }
+        if (sideways) {
+            Row(Modifier.fillMaxSize()) {
+                house(Modifier.weight(1.5f).fillMaxHeight())
+                controls(Modifier.weight(1f).fillMaxHeight())
+            }
+        } else {
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                house(Modifier.weight(1f).fillMaxWidth())
+                controls(Modifier.fillMaxWidth().heightIn(max = controlsHeight))
             }
         }
     }

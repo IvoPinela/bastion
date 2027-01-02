@@ -26,6 +26,9 @@ interface BudgetRepository {
 
     /** Reads, changes and saves as one step. An unchanged budget is not sent. */
     suspend fun update(change: (Budget) -> Budget): Budget
+
+    /** Lines of text seen in a screenshot of a statement; null without a server. */
+    suspend fun readImage(image: ByteArray): String? = null
 }
 
 class DemoBudgetRepository(today: LocalDate = LocalDate.now()) : BudgetRepository {
@@ -62,6 +65,8 @@ class DemoBudgetRepository(today: LocalDate = LocalDate.now()) : BudgetRepositor
         },
         limits = listOf(
             Limit("food", BigDecimal("250.00")), Limit("transport", BigDecimal("50.00")),
+            Limit("electricity", BigDecimal("60.00")), Limit("gym", BigDecimal("35.00")),
+            Limit("netflix", BigDecimal("12.00")),
         ),
         history = listOf(
             Snapshot(YearMonth.from(today).minusYears(1).toString(), BigDecimal("7400.00")),
@@ -79,6 +84,12 @@ class ApiBudgetRepository(private val client: ApiClient) : BudgetRepository {
 
     override suspend fun budget(): Budget =
         client.optional(client.get(listOf("budget")), ::budgetOf) ?: Budget()
+
+    override suspend fun readImage(image: ByteArray): String {
+        val answer = client.upload(listOf("budget", "statement-image"), image, emptyMap(),
+            patient = true)
+        return client.read { JSONObject(answer).getString("text") }
+    }
 
     override suspend fun update(change: (Budget) -> Budget): Budget = changing.withLock {
         val old = budget()

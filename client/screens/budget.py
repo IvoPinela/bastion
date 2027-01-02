@@ -667,6 +667,30 @@ def _invest(app, budget: b.Budget) -> list[ft.Control]:
     return [card(*head), card(*where), card(*mine), card(*past)]
 
 
+def _screenshot(app, text: ft.TextField) -> list[ft.Control]:
+    """A picture of the statement becomes lines in the box, to be checked before reading."""
+    picker = getattr(app, "statement_picker", None)
+    if picker is None:
+        return []
+    progress = ft.ProgressBar(visible=False, bar_height=8, border_radius=4)
+    button = ft.OutlinedButton(
+        tr("Read a screenshot"), icon=ft.Icons.IMAGE_SEARCH, height=TOUCH,
+        action=ft.PickFiles(picker, file_type=ft.FilePickerFileType.IMAGE, with_data=True))
+
+    def reading(busy: bool) -> None:
+        # The button gives way to a bar while the local AI works.
+        button.visible, progress.visible = not busy, busy
+        app.page.update()
+
+    def done(found: str) -> None:
+        text.value, text.error = found, None
+        reading(False)
+
+    app.statement_reading = (reading, done)
+    return [button, progress, muted(tr(
+        "The picture is read by the AI on your computer. Check the lines, then read them."))]
+
+
 def _spending(app, budget: b.Budget) -> list[ft.Control]:
     text = ft.TextField(label=tr("Paste the lines of your bank statement"), multiline=True,
                         min_lines=4, max_lines=8)
@@ -692,6 +716,7 @@ def _spending(app, budget: b.Budget) -> list[ft.Control]:
                  "Nothing connects to the bank, and long numbers are removed.")),
         text,
         secondary_button(tr("Read the statement"), read, ft.Icons.CONTENT_PASTE),
+        *_screenshot(app, text),
     )
     months = w.months_with_spending(budget)
     if not months:
@@ -758,7 +783,56 @@ def _spending(app, budget: b.Budget) -> list[ft.Control]:
             heading(tr("Payments that repeat")),
             muted(tr("Seen in two or more months. About {0} a year.", money(yearly))),
             *[pair(name, money(v)) for name, v in fixed[:15]]))
-    return [card(heading(tr("Where it went")), *rows), *extra, card(*lines), paste]
+    return [card(heading(tr("Where it went")), *rows), _bills(app, budget, month), *extra,
+            card(*lines), paste]
+
+
+BILL_NAMES = {"electricity": ("Electricity", ft.Icons.BOLT),
+              "water": ("Water", ft.Icons.WATER_DROP),
+              "gas": ("Gas", ft.Icons.LOCAL_FIRE_DEPARTMENT),
+              "internet": ("Phone and internet", ft.Icons.WIFI),
+              "gym": ("Gym", ft.Icons.FITNESS_CENTER),
+              "netflix": ("Netflix", ft.Icons.MOVIE), "spotify": ("Spotify", ft.Icons.MUSIC_NOTE),
+              "ai": ("AI plan", ft.Icons.AUTO_AWESOME)}
+
+
+def _bills(app, budget: b.Budget, month: str) -> ft.Control:
+    rows: list[ft.Control] = [heading(tr("Bills and subscriptions"))]
+    for key, (name, icon) in BILL_NAMES.items():
+        spent, limit = w.bill_spent(budget, month, key), w.limit_of(budget, key)
+        if not spent and not limit:
+            continue
+        over = bool(limit) and spent > limit
+        rows.append(_bar(tr(name), spent, limit or spent, None,
+                         palette.DANGER if over else palette.BLUE, icon))
+        if limit:
+            rows.append(status_line(
+                ft.Icons.WARNING_AMBER if over else ft.Icons.CHECK_CIRCLE_OUTLINE,
+                tr("{0} over the limit of {1}.", money(spent - limit), money(limit)) if over
+                else tr("{0} left of the limit of {1}.", money(limit - spent), money(limit)),
+                palette.DANGER if over else None))
+    if len(rows) == 1:
+        rows.append(muted(tr("Set an allowance for the gym, water, Netflix and others.")))
+    rows.append(secondary_button(tr("Allowances"), lambda e: edit_allowances(app),
+                                 ft.Icons.TUNE))
+    return card(*rows)
+
+
+def edit_allowances(app) -> None:
+    budget = app.repo.budget()
+    fields = {k: _field(tr(n) + ", €", w.limit_of(budget, k)) for k, (n, _) in BILL_NAMES.items()}
+
+    def submit():
+        values = {k: _number(f) for k, f in fields.items()}
+        if any(v is None or v < 0 for v in values.values()):
+            return False
+        limits = tuple(x for x in budget.limits if x.category not in BILL_NAMES)
+        limits += tuple(b.Limit(k, v) for k, v in values.items() if v)
+        app.repo.save_budget(replace(budget, limits=limits))
+        return True
+
+    _dialog(app, tr("Allowances"), [
+        muted(tr("Leave a category empty to set no limit.")), *fields.values()], submit)
 
 
 def edit_limits(app) -> None:
@@ -769,7 +843,8 @@ def edit_limits(app) -> None:
         values = {k: _number(f) for k, f in fields.items()}
         if any(v is None or v < 0 for v in values.values()):
             return False
-        limits = tuple(b.Limit(k, v) for k, v in values.items() if v)
+        limits = tuple(x for x in budget.limits if x.category not in CATEGORIES)
+        limits += tuple(b.Limit(k, v) for k, v in values.items() if v)
         app.repo.save_budget(replace(budget, limits=limits))
         return True
 
@@ -835,7 +910,9 @@ def seed_budget(repo) -> None:
         + tuple(b.Movement((today.replace(day=1) - timedelta(days=1)).replace(day=1),
                            Decimal(amount), w.category_of(name), name)
                 for name, amount in (("EDP", "44.80"), ("Netflix", "11.99"))),
-        limits=(b.Limit("food", Decimal("250.00")), b.Limit("transport", Decimal("50.00"))),
+        limits=(b.Limit("food", Decimal("250.00")), b.Limit("transport", Decimal("50.00")),
+                b.Limit("electricity", Decimal("60.00")), b.Limit("gym", Decimal("35.00")),
+                b.Limit("netflix", Decimal("12.00"))),
         history=(b.Snapshot(f"{today.year - 1}-{today.month:02d}", Decimal("7400.00")),),
         payments=(b.Due("Internet", Decimal("35.00"), 8),
                   b.Due("Car insurance", Decimal("240.00"), 15, today.month % 12 + 1)),

@@ -72,7 +72,8 @@ class Snapshot(RequestModel):
 
 class Limit(RequestModel):
     category: Literal["food", "house", "bills", "transport", "health", "leisure",
-                      "shopping", "other"]
+                      "shopping", "other", "electricity", "water", "gas", "internet",
+                      "gym", "netflix", "spotify", "ai"]
     amount: Money
 
 

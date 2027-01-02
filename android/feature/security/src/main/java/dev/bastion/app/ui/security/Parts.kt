@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.security
 
+import dev.bastion.app.ui.FloatCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -155,7 +156,7 @@ internal fun TabList(content: LazyListScope.() -> Unit) {
 
 @Composable
 internal fun Section(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    FloatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (title != null) Heading(title)
             content()

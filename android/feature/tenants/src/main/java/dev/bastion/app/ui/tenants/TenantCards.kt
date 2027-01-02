@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.tenants
 
+import dev.bastion.app.ui.FloatCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -111,7 +112,7 @@ internal fun TimelineCard(tenants: List<Tenant>, tint: Map<String, Long>, today:
     LaunchedEffect(Unit) { grow.animateTo(1f, tween(durationMillis = 900)) }
     val track = MaterialTheme.colorScheme.surfaceVariant
 
-    Card(Modifier.fillMaxWidth()) {
+    FloatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(stringResource(R.string.tenants_timeline),
                 style = MaterialTheme.typography.titleMedium)
@@ -167,7 +168,7 @@ internal fun TenantCard(
     val turn by animateFloatAsState(if (expanded) 180f else 0f, label = "expand")
     val dot = colour?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
 
-    Card(onClick = onToggle, modifier = modifier.fillMaxWidth()) {
+    FloatCard(onClick = onToggle, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(14.dp).background(dot, CircleShape))

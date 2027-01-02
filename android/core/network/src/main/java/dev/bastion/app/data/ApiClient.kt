@@ -145,7 +145,12 @@ class ApiClient(
         path: List<String>,
         body: RequestBody? = null,
         query: Map<String, String> = emptyMap(),
+        patient: Boolean = false,
     ): String = withContext(Dispatchers.IO) {
+        // The local AI takes minutes; everything else should answer quickly.
+        val client = if (patient) {
+            http.newBuilder().readTimeout(12, TimeUnit.MINUTES).build()
+        } else http
         val url = base.newBuilder().apply {
             path.forEach { addPathSegment(it) }
             query.forEach { (name, value) -> addQueryParameter(name, value) }
@@ -157,7 +162,7 @@ class ApiClient(
                 .method(method, body)
                 .build()
             return try {
-                http.newCall(request).execute().use { it.code to it.body?.string().orEmpty() }
+                client.newCall(request).execute().use { it.code to it.body?.string().orEmpty() }
             } catch (e: IOException) {
                 throw RepositoryException(messages[R.string.api_error_unreachable])
             }
@@ -195,8 +200,12 @@ class ApiClient(
     }
 
     /** Sends the raw bytes of a file; its name and kind travel in the query. */
-    suspend fun upload(path: List<String>, data: ByteArray, query: Map<String, String>): String =
-        request("POST", path, data.toRequestBody(BYTES_BODY), query)
+    suspend fun upload(
+        path: List<String>,
+        data: ByteArray,
+        query: Map<String, String>,
+        patient: Boolean = false,
+    ): String = request("POST", path, data.toRequestBody(BYTES_BODY), query, patient)
 
     /** The server's own file store answers with a path below its address. */
     fun resolve(url: String): String = if (url.startsWith("/")) address + url else url

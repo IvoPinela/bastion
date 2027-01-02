@@ -41,11 +41,11 @@ private val WORDS = mapOf(
         "intermarche", "minipreco", "mini preco", "supermercado", "talho", "padaria", "froiz"),
     "house" to listOf("renda", "prestacao", "condominio", "credito habitacao", "imi",
         "seguro casa", "leroy", "ikea"),
-    "bills" to listOf("edp", "galp power", "endesa", "iberdrola", "goldenergy", "meo",
+    "bills" to listOf("chatgpt", "openai", "claude", "anthropic", "gemini", "edp", "galp power", "endesa", "iberdrola", "goldenergy", "meo",
         "nos comun", "vodafone", "nowo", "digi", "agua", "epal", "simas"),
     "transport" to listOf("galp", "repsol", "prio", "bp ", "cepsa", "via verde", "uber", "bolt",
         "cp comboios", "metro", "carris", "portagem", "combustivel"),
-    "health" to listOf("farmacia", "clinica", "hospital", "dentista", "wells", "medis"),
+    "health" to listOf("ginasio", "fitness", "solinca", "farmacia", "clinica", "hospital", "dentista", "wells", "medis"),
     "leisure" to listOf("restaurante", "cafe", "netflix", "spotify", "cinema", "glovo",
         "uber eats", "mcdonald", "hotel", "booking", "steam"),
     "shopping" to listOf("worten", "fnac", "zara", "primark", "decathlon", "amazon", "temu",
@@ -287,3 +287,26 @@ fun addExpense(budget: Budget, on: LocalDate, amount: BigDecimal, description: S
     val rows = (listOf(new) + budget.movements).sortedByDescending { it.on }
     return budget.copy(movements = rows.take(MAX_MOVEMENTS))
 }
+
+/** Bills and subscriptions the owner can give a monthly allowance, found by name. */
+val BILLS = listOf(
+    "electricity" to listOf("edp", "endesa", "iberdrola", "goldenergy", "eletricidade", "luz "),
+    "water" to listOf("agua", "epal", "simas"),
+    "gas" to listOf("galp gas", "gas natural", "lisboagas"),
+    "internet" to listOf("meo", "nos comun", "vodafone", "nowo", "digi", "internet"),
+    "gym" to listOf("ginasio", "fitness", "gym", "holmes place", "solinca"),
+    "netflix" to listOf("netflix"),
+    "spotify" to listOf("spotify"),
+    "ai" to listOf("chatgpt", "openai", "claude", "anthropic", "gemini", "copilot", "plano ai"),
+)
+
+fun billOf(description: String): String {
+    val words = plain(description) + " "
+    return BILLS.firstOrNull { (_, names) ->
+        names.any { Regex("(?<![a-z])" + Regex.escape(it)).containsMatchIn(words) }
+    }?.first.orEmpty()
+}
+
+fun billSpent(budget: Budget, month: String, key: String): BigDecimal = budget.movements
+    .filter { YearMonth.from(it.on).toString() == month && billOf(it.description) == key }
+    .map { it.amount }.total()

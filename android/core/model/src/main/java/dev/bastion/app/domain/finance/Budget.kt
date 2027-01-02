@@ -266,7 +266,8 @@ fun isValid(budget: Budget): Boolean {
         } &&
         budget.investments.size <= MAX_ITEMS && budget.movements.size <= MAX_MOVEMENTS &&
         budget.limits.size <= 20 &&
-        budget.limits.all { it.category in CATEGORIES && it.amount.signum() > 0 && it.amount < TOP } &&
+        budget.limits.all { (it.category in CATEGORIES || BILLS.any { bill -> bill.first == it.category }) &&
+            it.amount.signum() > 0 && it.amount < TOP } &&
         budget.investments.all {
             it.kind in INVESTMENT_KINDS && it.name.length in 1..60 && !looksLikeNumber(it.name) &&
                 money(it.invested) && money(it.value)

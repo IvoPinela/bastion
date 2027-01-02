@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.detail
 
+import dev.bastion.app.ui.FloatCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,7 +54,7 @@ internal fun HistoryTab(state: DetailState.Content, onDelete: (TenantEvent, Stri
         items(history(state.tenant, state.events)) { line ->
             val label = stringResource(line.label)
             val event = line.event
-            Card(Modifier.fillMaxWidth()) {
+            FloatCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     CardHeader(

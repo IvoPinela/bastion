@@ -1,5 +1,7 @@
 package dev.bastion.app.ui.home
 
+import dev.bastion.app.ui.FloatCard
+import dev.bastion.app.ui.Skeleton
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -88,7 +90,7 @@ fun HomeScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (state.loading) item { CircularProgressIndicator() }
+            if (state.loading) item { Skeleton() }
             state.error?.let { error ->
                 item {
                     Column {
@@ -106,15 +108,17 @@ fun HomeScreen(
                 }
             }
             if (house != null) {
-                summary?.let { today ->
-                    item {
+                // The place is kept from the start, so that the list does not open
+                // scrolled past the summary when it arrives.
+                item(key = "summary") {
+                    summary?.let { today ->
                         SummaryCard(today) { amount, what, category ->
                             model.spend(house.id, amount, what, category)
                         }
                     }
                 }
                 items(Area.entries, key = { it.route }) { area ->
-                    Card(onClick = { onOpen(area) }, modifier = Modifier.fillMaxWidth()) {
+                    FloatCard(onClick = { onOpen(area) }, modifier = Modifier.fillMaxWidth()) {
                         ListItem(
                             headlineContent = { Text(stringResource(area.title)) },
                             supportingContent = { Text(stringResource(area.hint)) },

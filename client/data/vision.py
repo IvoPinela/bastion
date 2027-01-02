@@ -9,6 +9,12 @@ from logic.furniture import KINDS
 
 
 class VisionMemory:
+    def read_statement_image(self, image: bytes) -> str:
+        try:
+            return vision.lines_in(image)
+        except vision.VisionError as error:
+            raise RepositoryError(tr(str(error))) from None
+
     def see_furniture(self, house_id: UUID, room_id: UUID) -> list[tuple[str, dict]]:
         """(wall, what was seen) for the newest photo of each wall."""
         newest = {p.wall: p for p in self.photos(house_id) if p.room_id == room_id}
@@ -27,6 +33,11 @@ class VisionMemory:
 
 
 class VisionHttp:
+    def read_statement_image(self, image: bytes) -> str:
+        return self._send("POST", "/budget/statement-image", content=image,
+                          headers={"Content-Type": "application/octet-stream"},
+                          timeout=vision.TIMEOUT).json()["text"]
+
     def see_furniture(self, house_id: UUID, room_id: UUID) -> list[tuple[str, dict]]:
         rows = self._send("POST", f"/houses/{house_id}/vision/rooms/{room_id}",
                           params={"kinds": ",".join(KINDS)}, timeout=vision.TIMEOUT * 4).json()

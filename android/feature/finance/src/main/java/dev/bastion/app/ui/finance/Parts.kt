@@ -1,5 +1,8 @@
 package dev.bastion.app.ui.finance
 
+import dev.bastion.app.ui.FloatCard
+import dev.bastion.app.ui.HoldButton
+import dev.bastion.app.ui.Skeleton
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
@@ -63,7 +66,7 @@ internal fun <T> LoadPage(model: LoadViewModel<T>, content: @Composable ColumnSc
     val busy by model.busy.collectAsStateWithLifecycle()
     LaunchedEffect(model) { model.reload() }
     when (val now = state) {
-        Load.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
+        Load.Loading -> Skeleton()
         is Load.Failed -> Column(Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(now.message.text(), color = MaterialTheme.colorScheme.error)
@@ -90,7 +93,7 @@ internal fun <T> LoadPage(model: LoadViewModel<T>, content: @Composable ColumnSc
 
 @Composable
 internal fun Section(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    FloatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             title?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
             content()
@@ -267,9 +270,7 @@ internal fun ConfirmDelete(name: String, onDismiss: () -> Unit, onDelete: () -> 
         title = { Text(stringResource(R.string.finance_delete_title)) },
         text = { Text(name) },
         confirmButton = {
-            TextButton(onClick = { onDelete(); onDismiss() }) {
-                Text(stringResource(R.string.finance_delete))
-            }
+            HoldButton(stringResource(R.string.finance_delete_hold), { onDelete(); onDismiss() })
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.finance_cancel)) }

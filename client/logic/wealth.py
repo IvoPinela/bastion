@@ -23,11 +23,11 @@ _WORDS = {
              "minipreco", "mini preco", "supermercado", "talho", "padaria", "froiz"),
     "house": ("renda", "prestacao", "condominio", "credito habitacao", "imi", "seguro casa",
               "leroy", "ikea"),
-    "bills": ("edp", "galp power", "endesa", "iberdrola", "goldenergy", "meo", "nos comun",
+    "bills": ("chatgpt", "openai", "claude", "anthropic", "gemini", "edp", "galp power", "endesa", "iberdrola", "goldenergy", "meo", "nos comun",
               "vodafone", "nowo", "digi", "agua", "epal", "simas"),
     "transport": ("galp", "repsol", "prio", "bp ", "cepsa", "via verde", "uber", "bolt",
                   "cp comboios", "metro", "carris", "portagem", "combustivel"),
-    "health": ("farmacia", "clinica", "hospital", "dentista", "wells", "medis"),
+    "health": ("ginasio", "fitness", "solinca", "farmacia", "clinica", "hospital", "dentista", "wells", "medis"),
     "leisure": ("restaurante", "cafe", "netflix", "spotify", "cinema", "glovo", "uber eats",
                 "mcdonald", "hotel", "booking", "steam"),
     "shopping": ("worten", "fnac", "zara", "primark", "decathlon", "amazon", "temu", "aliexpress"),
@@ -285,3 +285,29 @@ def add_expense(budget: Budget, on: date, amount: Decimal, description: str,
     new = Movement(on, amount, category or category_of(name), name)
     rows = sorted((new, *budget.movements), key=lambda m: m.on, reverse=True)
     return replace(budget, movements=tuple(rows[:MAX_MOVEMENTS]))
+
+
+# Bills and subscriptions the owner can give a monthly allowance, found by name.
+BILLS = (
+    ("electricity", ("edp", "endesa", "iberdrola", "goldenergy", "eletricidade", "luz ")),
+    ("water", ("agua", "epal", "simas")),
+    ("gas", ("galp gas", "gas natural", "lisboagas")),
+    ("internet", ("meo", "nos comun", "vodafone", "nowo", "digi", "internet")),
+    ("gym", ("ginasio", "fitness", "gym", "holmes place", "solinca")),
+    ("netflix", ("netflix",)),
+    ("spotify", ("spotify",)),
+    ("ai", ("chatgpt", "openai", "claude", "anthropic", "gemini", "copilot", "plano ai")),
+)
+
+
+def bill_of(description: str) -> str:
+    words = _plain(description) + " "
+    for key, names in BILLS:
+        if any(re.search(rf"(?<![a-z]){re.escape(n)}", words) for n in names):
+            return key
+    return ""
+
+
+def bill_spent(budget: Budget, month: str, key: str) -> Decimal:
+    return sum((m.amount for m in budget.movements
+                if f"{m.on:%Y-%m}" == month and bill_of(m.description) == key), ZERO)

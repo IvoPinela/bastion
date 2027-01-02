@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.home
 
+import dev.bastion.app.ui.FloatCard
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -99,7 +100,7 @@ fun AgendaScreen(sessionKey: Int, house: House, onBack: () -> Unit) {
             }
             state.tax?.let { tax ->
                 item {
-                    Card(Modifier.fillMaxWidth()) {
+                    FloatCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
                             Text(stringResource(R.string.agenda_tax), style = MaterialTheme.typography.titleMedium)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -128,7 +129,7 @@ fun AgendaScreen(sessionKey: Int, house: House, onBack: () -> Unit) {
                 }
             }
             item {
-                Card(Modifier.fillMaxWidth()) {
+                FloatCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.agenda_backup), style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.agenda_backup_hint))
@@ -181,7 +182,7 @@ fun AgendaScreen(sessionKey: Int, house: House, onBack: () -> Unit) {
 @Composable
 private fun AlertCard(alert: DueAlert, onDone: (String) -> Unit, onDelete: (String) -> Unit) {
     val days = ChronoUnit.DAYS.between(LocalDate.now(), alert.due).toInt()
-    Card(Modifier.fillMaxWidth()) {
+    FloatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), Arrangement.spacedBy(4.dp)) {
             Text(
                 if (alert.kind == "reminder") alert.subject else stringResource(title(alert.kind)),

@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.design
 
+import dev.bastion.app.ui.FloatCard
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -123,7 +124,7 @@ internal fun FurnitureEditor(
         selected?.let { save(transform(it)) }
     }
 
-    Card(Modifier.fillMaxWidth()) {
+    FloatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.design_furniture),
                 style = MaterialTheme.typography.titleMedium)
@@ -446,7 +447,7 @@ private fun RoomStyle(model: DesignViewModel, room: PlanRoom, size: RoomSize) {
             model.saveStyle(room.copy(widthCm = number))
         }
     }
-    Card(Modifier.fillMaxWidth()) {
+    FloatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.design_style),
                 style = MaterialTheme.typography.titleMedium)

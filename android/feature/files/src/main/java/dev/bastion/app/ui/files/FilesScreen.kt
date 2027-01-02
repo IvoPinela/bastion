@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.files
 
+import dev.bastion.app.ui.FloatCard
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -242,7 +243,7 @@ private fun isPdf(file: TenantFile) = file.name.endsWith(".pdf", ignoreCase = tr
 private fun BeforeAfterHint(files: List<TenantFile>) {
     val before = files.count { it.phase == Phase.BEFORE && !isPdf(it) }
     val after = files.count { it.phase == Phase.AFTER && !isPdf(it) }
-    Card(Modifier.fillMaxWidth()) {
+    FloatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (before == 0) {
                 Text(stringResource(R.string.files_hint_no_before))

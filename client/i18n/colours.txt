@@ -48,3 +48,13 @@ No device matches.|Nenhum aparelho corresponde.|Ningún aparato coincide.|Aucun 
 Devices: {0} · at risk: {1} · not yet known: {2} · open ports: {3}|Aparelhos: {0} · em risco: {1} · por reconhecer: {2} · portas abertas: {3}|Aparatos: {0} · en riesgo: {1} · sin reconocer: {2} · puertos abiertos: {3}|Appareils : {0} · à risque : {1} · non reconnus : {2} · ports ouverts : {3}|Geräte: {0} · gefährdet: {1} · unbekannt: {2} · offene Ports: {3}
 Search by name, IP or MAC|Procurar por nome, IP ou MAC|Buscar por nombre, IP o MAC|Chercher par nom, IP ou MAC|Nach Name, IP oder MAC suchen
 Not yet known|Por reconhecer|Sin reconocer|Non reconnus|Noch unbekannt
+Bills and subscriptions|Contas e subscrições|Facturas y suscripciones|Factures et abonnements|Rechnungen und Abos
+Gym|Ginásio|Gimnasio|Salle de sport|Fitnessstudio
+Netflix|Netflix|Netflix|Netflix|Netflix
+Spotify|Spotify|Spotify|Spotify|Spotify
+AI plan|Plano de IA|Plan de IA|Forfait IA|KI-Abo
+Allowances|Plafonds|Límites por servicio|Plafonds|Budgets je Dienst
+Set an allowance for the gym, water, Netflix and others.|Define um plafond para o ginásio, água, Netflix e outros.|Pon un límite al gimnasio, agua, Netflix y otros.|Fixez un plafond pour le sport, l'eau, Netflix…|Lege Budgets für Fitness, Wasser, Netflix usw. fest.
+Read a screenshot|Ler um print|Leer una captura|Lire une capture|Screenshot lesen
+The picture is read by the AI on your computer. Check the lines, then read them.|A imagem é lida pela IA do teu computador. Confirma as linhas e depois lê-as.|La imagen la lee la IA de tu ordenador. Revisa las líneas y luego léelas.|L'image est lue par l'IA de votre ordinateur. Vérifiez puis lisez.|Die KI auf deinem Rechner liest das Bild. Zeilen prüfen, dann einlesen.
+Close search|Fechar pesquisa|Cerrar búsqueda|Fermer la recherche|Suche schließen

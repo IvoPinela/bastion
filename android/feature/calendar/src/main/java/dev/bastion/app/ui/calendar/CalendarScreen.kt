@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.calendar
 
+import dev.bastion.app.ui.FloatCard
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -139,7 +140,7 @@ private fun Content(state: CalendarUiState.Ready, padding: PaddingValues,
 
 @Composable
 internal fun Section(content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    FloatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
             content = content)
     }

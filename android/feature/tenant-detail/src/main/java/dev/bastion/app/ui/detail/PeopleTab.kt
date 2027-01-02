@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.detail
 
+import dev.bastion.app.ui.FloatCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,7 +39,7 @@ internal fun PeopleTab(state: DetailState.Content, today: LocalDate, contact: Co
             item { Text(stringResource(R.string.detail_no_people)) }
         }
         items(state.people) { person ->
-            Card(Modifier.fillMaxWidth()) {
+            FloatCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     CardHeader(person.name, person.relation, onDelete = { onDelete(person) })
                     Figure(

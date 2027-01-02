@@ -1,5 +1,13 @@
 package dev.bastion.app.ui.security
 
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButton
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -70,6 +78,7 @@ internal fun NetworkDiagram(devices: List<Device>, detail: @Composable (Device) 
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("all") }
     var open by rememberSaveable { mutableStateOf("") }
+    var searching by rememberSaveable { mutableStateOf(false) }
     val router = findRouter(devices)
     val words = query.trim()
     val shown = devices.filter { it.id != router?.id }
@@ -127,9 +136,28 @@ internal fun NetworkDiagram(devices: List<Device>, detail: @Composable (Device) 
         Text(stringResource(R.string.security_diagram_summary, devices.size,
             devices.count { it.atRisk }, devices.count { !it.known },
             devices.sumOf { it.openPorts.size }), fontWeight = FontWeight.SemiBold)
-        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text(stringResource(R.string.security_diagram_search)) },
-            leadingIcon = { Icon(Icons.Filled.Search, null) })
+        // A magnifier that opens into the search field.
+        AnimatedContent(searching || query.isNotEmpty(), label = "search",
+            transitionSpec = {
+                (expandHorizontally() + fadeIn()) togetherWith fadeOut()
+            }) { wide ->
+            if (wide) {
+                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
+                    label = { Text(stringResource(R.string.security_diagram_search)) },
+                    leadingIcon = { Icon(Icons.Filled.Search, null) },
+                    trailingIcon = {
+                        IconButton(onClick = { query = ""; searching = false }) {
+                            Icon(Icons.Filled.Close,
+                                stringResource(R.string.security_diagram_close))
+                        }
+                    })
+            } else {
+                FilledTonalIconButton(onClick = { searching = true }) {
+                    Icon(Icons.Filled.Search,
+                        stringResource(R.string.security_diagram_search))
+                }
+            }
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FILTERS.forEach { (key, name) ->
                 FilterChip(filter == key, { filter = key }, { Text(stringResource(name)) })

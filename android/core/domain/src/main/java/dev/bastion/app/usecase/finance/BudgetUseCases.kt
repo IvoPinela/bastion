@@ -168,3 +168,7 @@ class ChangeMovementUseCase @Inject constructor(private val budgets: BudgetRepos
 class SaveLimitsUseCase @Inject constructor(private val budgets: BudgetRepository) {
     suspend operator fun invoke(limits: List<Limit>) = budgets.save { it.copy(limits = limits) }
 }
+
+class ReadStatementImageUseCase @Inject constructor(private val budgets: BudgetRepository) {
+    suspend operator fun invoke(image: ByteArray): String? = budgets.readImage(image)
+}

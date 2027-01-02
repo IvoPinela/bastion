@@ -545,4 +545,17 @@
     <string name="finance_under_limit">%1$s left of the limit of %2$s.</string>
     <string name="finance_repeating">Payments that repeat</string>
     <string name="finance_repeating_note">Seen in two or more months. About %1$s a year.</string>
+    <string name="finance_bills">Bills and subscriptions</string>
+    <string name="finance_bills_empty">Set an allowance for the gym, water, Netflix and others.</string>
+    <string name="finance_allowances">Allowances</string>
+    <string name="finance_bill_electricity">Electricity</string>
+    <string name="finance_bill_gas">Gas</string>
+    <string name="finance_bill_gym">Gym</string>
+    <string name="finance_bill_netflix">Netflix</string>
+    <string name="finance_bill_spotify">Spotify</string>
+    <string name="finance_bill_ai">AI plan</string>
+    <string name="finance_screenshot">Read a screenshot</string>
+    <string name="finance_screenshot_note">The picture is read by the AI on your computer. Check the lines, then read them.</string>
+    <string name="finance_screenshot_demo">Screenshots need your account: the demo has no computer to read them.</string>
+    <string name="finance_delete_hold">Hold to delete</string>
 </resources>

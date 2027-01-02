@@ -545,4 +545,17 @@
     <string name="finance_under_limit">Sobram %1$s do limite de %2$s.</string>
     <string name="finance_repeating">Pagamentos que se repetem</string>
     <string name="finance_repeating_note">Vistos em dois ou mais meses. Cerca de %1$s por ano.</string>
+    <string name="finance_bills">Contas e subscrições</string>
+    <string name="finance_bills_empty">Define um plafond para o ginásio, água, Netflix e outros.</string>
+    <string name="finance_allowances">Plafonds</string>
+    <string name="finance_bill_electricity">Eletricidade</string>
+    <string name="finance_bill_gas">Gás</string>
+    <string name="finance_bill_gym">Ginásio</string>
+    <string name="finance_bill_netflix">Netflix</string>
+    <string name="finance_bill_spotify">Spotify</string>
+    <string name="finance_bill_ai">Plano de IA</string>
+    <string name="finance_screenshot">Ler um print</string>
+    <string name="finance_screenshot_note">A imagem é lida pela IA do teu computador. Confirma as linhas e depois lê-as.</string>
+    <string name="finance_screenshot_demo">Os prints precisam da tua conta: a demo não tem computador para os ler.</string>
+    <string name="finance_delete_hold">Segura para apagar</string>
 </resources>

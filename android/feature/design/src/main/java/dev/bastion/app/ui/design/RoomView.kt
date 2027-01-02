@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.design
 
+import dev.bastion.app.ui.FloatCard
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -78,7 +79,7 @@ internal fun RoomView(model: DesignViewModel, state: DesignState, design: Design
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Card(Modifier.fillMaxWidth()) {
+        FloatCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AnimatedContent(
                     targetState = shown to wall,

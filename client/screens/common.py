@@ -36,21 +36,25 @@ def muted(text: str) -> ft.Text:
     return ft.Text(text, size=13, color=ft.Colors.ON_SURFACE_VARIANT)
 
 
-def card(*controls: ft.Control, on_click: Callable | None = None, spacing: int = S) -> ft.Card:
-    return ft.Card(
-        variant=ft.CardVariant.OUTLINED,
-        margin=0,
-        content=ft.Container(
-            padding=M,
-            border_radius=12,
-            ink=on_click is not None,
-            on_click=on_click,
-            content=ft.Column(
-                spacing=spacing,
-                tight=True,
-                horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-                controls=list(controls),
-            ),
+def card(*controls: ft.Control, on_click: Callable | None = None,
+         spacing: int = S) -> ft.Container:
+    """A card that seems to float, with the page showing through a little."""
+    return ft.Container(
+        padding=M,
+        border_radius=20,
+        bgcolor=ft.Colors.with_opacity(0.7, ft.Colors.SURFACE_CONTAINER_HIGHEST),
+        border=ft.Border.all(1, ft.Colors.with_opacity(0.55, ft.Colors.OUTLINE_VARIANT)),
+        # Only outside, so that it does not darken the see-through inside.
+        shadow=ft.BoxShadow(blur_radius=18, offset=ft.Offset(0, 6),
+                            color=ft.Colors.with_opacity(0.18, ft.Colors.SHADOW),
+                            blur_style=ft.BlurStyle.OUTER),
+        ink=on_click is not None,
+        on_click=on_click,
+        content=ft.Column(
+            spacing=spacing,
+            tight=True,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+            controls=list(controls),
         ),
     )
 

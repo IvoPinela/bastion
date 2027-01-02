@@ -127,6 +127,30 @@ def diagram(
                 on_select=choose(key))
         for key, name in FILTERS.items()
     ])
+    def field() -> ft.Control:
+        return ft.TextField(
+            key="field", label=tr("Search by name, IP or MAC"), value=state["query"],
+            prefix_icon=ft.Icons.SEARCH, on_change=search,
+            suffix=ft.IconButton(ft.Icons.CLOSE, tooltip=tr("Close search"), on_click=close))
+
+    def lens() -> ft.Control:
+        return ft.Row(key="lens", controls=[ft.IconButton(
+            ft.Icons.SEARCH, tooltip=tr("Search by name, IP or MAC"), on_click=expand)])
+
+    def expand(e):
+        finder.content = field()
+        app.page.update()
+
+    def close(e):
+        state["query"] = app.network_query = ""
+        finder.content = lens()
+        draw()
+        app.page.update()
+
+    # A magnifier that opens into the search field.
+    finder = ft.AnimatedSwitcher(
+        content=field() if state["query"] else lens(), duration=250, reverse_duration=150,
+        transition=ft.AnimatedSwitcherTransition.SCALE)
     draw()
     risky = sum(level(d) in ("critical", "warning") for d in devices)
     unknown = sum(not d.known for d in devices)
@@ -134,8 +158,7 @@ def diagram(
     return [
         ft.Text(tr("Devices: {0} · at risk: {1} · not yet known: {2} · open ports: {3}",
                    len(devices), risky, unknown, ports), weight=ft.FontWeight.W_600),
-        ft.TextField(label=tr("Search by name, IP or MAC"), value=state["query"],
-                     prefix_icon=ft.Icons.SEARCH, on_change=search),
+        finder,
         chips,
         ft.Container(padding=ft.Padding.only(top=M), content=tree),
         muted(tr("Tap a device to see its details.")),

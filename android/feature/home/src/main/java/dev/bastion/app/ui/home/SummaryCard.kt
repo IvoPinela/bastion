@@ -1,5 +1,7 @@
 package dev.bastion.app.ui.home
 
+import dev.bastion.app.ui.FloatCard
+import dev.bastion.app.ui.magnetic
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -61,7 +63,7 @@ private fun Figure(label: String, value: String) {
 @Composable
 internal fun SummaryCard(summary: Summary, onAdd: (BigDecimal, String, String) -> Unit) {
     var adding by rememberSaveable { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth()) {
+    FloatCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.home_summary),
                 style = MaterialTheme.typography.titleMedium)
@@ -73,7 +75,7 @@ internal fun SummaryCard(summary: Summary, onAdd: (BigDecimal, String, String) -
                 Figure(name, alert.due.format(DateTimeFormatter.ofPattern("dd/MM")))
             }
             summary.alerts?.let { Figure(stringResource(R.string.home_network), it.toString()) }
-            Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth().magnetic()) {
                 Icon(Icons.Filled.Add, null)
                 Text(" " + stringResource(R.string.home_add_expense))
             }

@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.finance
 
+import dev.bastion.app.ui.PillTabs
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Payments
@@ -82,7 +83,7 @@ internal fun MoneyScreen(house: House) {
     var section by rememberSaveable { mutableStateOf("month") }
     var dialog by rememberSaveable { mutableStateOf("") }
     LoadPage(model) { overview ->
-        Chips(
+        PillTabs(
             listOf(
                 "month" to stringResource(R.string.finance_section_month),
                 "accounts" to stringResource(R.string.finance_section_accounts),

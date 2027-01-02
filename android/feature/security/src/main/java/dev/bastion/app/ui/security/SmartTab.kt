@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.security
 
+import dev.bastion.app.ui.SquishSwitch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -195,9 +196,9 @@ private fun DeviceRow(device: SmartDevice, enabled: Boolean, onAsk: (SmartDevice
             Muted(stateText(device))
         }
         if (device.controllable) {
-            Switch(
+            SquishSwitch(
                 checked = device.on,
-                onCheckedChange = { onAsk(device) },
+                onChange = { onAsk(device) },
                 enabled = enabled && device.available,
                 modifier = Modifier.semantics { contentDescription = device.name },
             )

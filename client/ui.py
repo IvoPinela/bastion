@@ -52,6 +52,15 @@ VIEWS = [overview, rooms, expenses, property_view, plan_view, security_view, sma
 MODES = ((0, 1, 2, 3, 4), (5,), (6,), (7,), (8,), (9,))
 
 
+def washed(content: ft.Control) -> ft.Container:
+    """One soft wash of colour behind a screen, for the cards to float on."""
+    return ft.Container(expand=True, alignment=ft.Alignment.TOP_LEFT, content=content, gradient=ft.LinearGradient(
+        begin=ft.Alignment.TOP_LEFT, end=ft.Alignment.BOTTOM_RIGHT,
+        colors=[ft.Colors.with_opacity(0.0, ft.Colors.PRIMARY),
+                ft.Colors.with_opacity(0.14, ft.Colors.PRIMARY),
+                ft.Colors.with_opacity(0.12, ft.Colors.TERTIARY)]))
+
+
 class BastionApp:
     def __init__(self, page: ft.Page, repo: Repository, on_exit=None):
         self.page = page
@@ -78,6 +87,7 @@ class BastionApp:
         """Zoom steps the user added to the property map."""
         self.wide = self._is_wide(page.width)
         self.picker = ft.FilePicker(on_result=self._files_picked)
+        self.statement_picker = ft.FilePicker(on_result=self._statement_picked)
 
     @staticmethod
     def _is_wide(width) -> bool:
@@ -176,6 +186,23 @@ class BastionApp:
             self.render()
 
         self.notify(tr("Draft discarded."), undo)
+
+    def _statement_picked(self, e) -> None:
+        if not e.files or not e.files[0].bytes:
+            return
+        reading, done = self.statement_reading
+        image = e.files[0].bytes
+
+        def work():
+            reading(True)
+            try:
+                done(self.repo.read_statement_image(image))
+            except RepositoryError as error:
+                reading(False)
+                self.notify(str(error))
+
+        run = getattr(self.page, "run_thread", None)
+        run(work) if run else work()
 
     def _files_picked(self, e: ft.FilePickerResultEvent) -> None:
         if self.form_screen and e.files:  # Empty when the user cancels.
@@ -457,7 +484,7 @@ class BastionApp:
         """A screen without navigation."""
         self.page.navigation_bar = None
         self.page.floating_action_button = None
-        self.page.controls = [ft.SafeArea(expand=True, content=control)]
+        self.page.controls = [ft.SafeArea(expand=True, content=washed(control))]
         self.page.update()
 
     def _render_notice(self, icon, text: str, *buttons: ft.Control) -> None:
@@ -590,7 +617,7 @@ class BastionApp:
                 on_click=lambda e: self.add_expense(),
             )
 
-        page.controls = [ft.SafeArea(expand=True, content=layout)]
+        page.controls = [ft.SafeArea(expand=True, content=washed(layout))]
         page.update()
         if enter:
             async def reveal_screen() -> None:
@@ -632,7 +659,7 @@ def build_page(page: ft.Page) -> None:
             page, config, message, open_app, lambda: open_app(demo_repository()),
             lambda: show_sign_in(),
         )
-        page.controls = [ft.SafeArea(expand=True, content=view)]
+        page.controls = [ft.SafeArea(expand=True, content=washed(view))]
         page.update()
 
     page.on_resize = lambda e: current.resized(e) if current else None

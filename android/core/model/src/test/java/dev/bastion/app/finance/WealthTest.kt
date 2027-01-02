@@ -4,6 +4,7 @@ import dev.bastion.app.domain.finance.Account
 import dev.bastion.app.domain.finance.Budget
 import dev.bastion.app.domain.finance.addMovements
 import dev.bastion.app.domain.finance.grow
+import dev.bastion.app.domain.finance.billSpent
 import dev.bastion.app.domain.finance.readStatement
 import dev.bastion.app.domain.finance.recurring
 import dev.bastion.app.domain.finance.subdivisions
@@ -53,5 +54,12 @@ class WealthTest {
         val budget = addMovements(Budget(), rows).first
         assertEquals(listOf("supermarket" to d("20.00")), subdivisions(budget, "2027-01", "food"))
         assertEquals(listOf("Netflix" to d("11.99")), recurring(budget))
+    }
+
+    @Test fun billsAreFoundByName() {
+        val budget = addMovements(Budget(), readStatement(
+            "2027-01-02;Ginasio Solinca;34,90\n2027-01-04;ChatGPT;20,00")).first
+        assertEquals(d("34.90"), billSpent(budget, "2027-01", "gym"))
+        assertEquals(d("20.00"), billSpent(budget, "2027-01", "ai"))
     }
 }

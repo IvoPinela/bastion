@@ -1,9 +1,12 @@
 """The signed-in person's own budget. Row Level Security keeps it private."""
 
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Body, HTTPException
 
 from app.routes.common import User, UserDb, database, one
 from app.schemas.budget import BudgetData
+from app.services import vision
 
 router = APIRouter(prefix="/budget", tags=["budget"])
 
@@ -26,3 +29,16 @@ def write_budget(body: BudgetData, db: UserDb, user: User):
         else:
             query = db.table("user_budgets").insert({"user_id": mine, "data": data})
         return one(query.execute().data, "Budget")["data"]
+
+
+@router.post("/statement-image")
+def read_statement_image(
+    user: User, image: Annotated[bytes, Body(media_type="application/octet-stream")]
+) -> dict:
+    """Lines of text seen in a screenshot. Nothing is saved; the owner checks them."""
+    if len(image) > 10_000_000 or not image.startswith((b"\x89PNG", b"\xff\xd8")):
+        raise HTTPException(422, "Send a PNG or JPEG picture of up to 10 MB")
+    try:
+        return {"text": vision.lines_in(image)}
+    except vision.VisionError as error:
+        raise HTTPException(503, str(error)) from None

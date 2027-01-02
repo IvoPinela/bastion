@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.detail
 
+import dev.bastion.app.ui.FloatCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,7 +59,7 @@ internal fun RepairsTab(events: List<TenantEvent>, onDelete: (TenantEvent, Strin
         }
         items(repairs) { event ->
             val name = event.item.ifBlank { stringResource(R.string.detail_kind_repair) }
-            Card(Modifier.fillMaxWidth()) {
+            FloatCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     CardHeader(name, dateText(event.happened),

@@ -1,5 +1,9 @@
 package dev.bastion.app.ui.finance
 
+import dev.bastion.app.usecase.finance.ReadStatementImageUseCase
+import dev.bastion.app.data.RepositoryException
+import kotlinx.coroutines.launch
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -56,6 +60,7 @@ internal class MoneyViewModel @AssistedInject constructor(
     private val importStatement: ImportStatementUseCase,
     private val changeMovement: ChangeMovementUseCase,
     private val saveLimits: SaveLimitsUseCase,
+    private val readImage: ReadStatementImageUseCase,
     @Assisted houseId: String,
 ) : LoadViewModel<MoneyOverview>(
     { loadMoney(houseId) },
@@ -70,6 +75,21 @@ internal class MoneyViewModel @AssistedInject constructor(
     private val mutableImported = MutableStateFlow<Int?>(null)
     /** Payments added by the last statement; -1 when it held none. */
     val imported: StateFlow<Int?> = mutableImported.asStateFlow()
+
+    private val mutableImage = MutableStateFlow(ImageReading())
+    val image: StateFlow<ImageReading> = mutableImage.asStateFlow()
+
+    fun screenshot(data: ByteArray) {
+        mutableImage.value = ImageReading(busy = true)
+        viewModelScope.launch {
+            mutableImage.value = try {
+                val text = readImage(data)
+                ImageReading(text = text, demo = text == null)
+            } catch (e: RepositoryException) {
+                ImageReading(problem = e.message)
+            }
+        }
+    }
 
     fun import(text: String) = act { mutableImported.value = importStatement(text) ?: -1 }
     fun invest(old: Investment?, new: Investment) = act { saveInvestment(old, new) }
@@ -91,3 +111,10 @@ internal class MoneyViewModel @AssistedInject constructor(
     fun add(due: Due) = act { addPayment(due) }
     fun delete(due: Due) = act(R.string.finance_deleted) { deletePayment(due) }
 }
+
+internal data class ImageReading(
+    val busy: Boolean = false,
+    val text: String? = null,
+    val demo: Boolean = false,
+    val problem: String? = null,
+)

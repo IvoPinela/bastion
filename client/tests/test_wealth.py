@@ -72,3 +72,13 @@ def test_a_payment_typed_by_hand():
     assert [(m.category, m.amount) for m in budget.movements] == [
         ("leisure", D("5")), ("food", D("12.50"))]
     assert b.check(budget)
+
+
+def test_bills_are_found_by_name_and_counted():
+    rows = w.read_statement("2027-01-02;Ginasio Solinca;34,90\n2027-01-03;EDP Comercial;47,15\n"
+                            "2027-01-04;ChatGPT;20,00")
+    budget = w.add_movements(b.Budget(), rows)[0]
+    assert w.bill_spent(budget, "2027-01", "gym") == D("34.90")
+    assert w.bill_spent(budget, "2027-01", "electricity") == D("47.15")
+    assert w.bill_spent(budget, "2027-01", "ai") == D("20.00")
+    assert w.category_of("Ginasio Solinca") == "health"

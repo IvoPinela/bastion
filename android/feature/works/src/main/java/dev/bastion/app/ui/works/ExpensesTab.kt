@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.works
 
+import dev.bastion.app.ui.FloatCard
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -103,7 +104,7 @@ private fun ExpenseCard(model: WorksViewModel, works: Works, expense: Expense) {
         if (expense.attachments.isEmpty()) R.string.works_no_invoice
         else R.string.works_invoice_attached,
     )
-    Card(onClick = { model.open(expense.id) }, modifier = Modifier.fillMaxWidth()) {
+    FloatCard(onClick = { model.open(expense.id) }, modifier = Modifier.fillMaxWidth()) {
         ListItem(
             overlineContent = { Text(dateText(expense.spentOn)) },
             headlineContent = { Text(expense.supplier) },
