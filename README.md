@@ -10,7 +10,11 @@
 
 > **Bastion is under active development.** Features change often and some have not been tried against real services yet. See [Project status](#project-status).
 
-![Main menu of the app](client/docs/screenshots/menu.jpg)
+<p align="center">
+  <img src="client/assets/icon.png" alt="Bastion icon" width="120">
+</p>
+
+![Main menu of the web app](client/docs/screenshots/menu.jpg)
 
 ## Why I built it
 
@@ -18,34 +22,62 @@ I had a real need: to keep everything about my house under control, what I plann
 
 The apps I found that could help were **paid**, and even then they **did not have the features I wanted**. So I decided to build my own, shaped around how I actually work, and to keep adding what I miss.
 
+## What's new
+
+- **Map inside the Android app**, with your house and the comparable ones (OpenStreetMap).
+- **Tenant folders as a ZIP** on Android too, with the same layout as on the computer.
+- **Light, dark or the phone's theme**, chosen on the home screen.
+- **Room database** for saved answers: the Property screen now opens with saved data before asking the server.
+- **Offline expenses:** they wait in a queue and are sent when the network returns, never twice.
+- **New icon** on both clients.
+
 ## What it does
 
-| Area | What you can do |
-| --- | --- |
-| **Works and expenses** | Budgets per house and per room, expenses with several lines, VAT shown separately, invoice photos or PDFs |
-| **Property** | Payments, estimated value and profit, comparable houses, documents, fixed costs, home loan, renting against selling |
-| **Floor plan** | Mark rooms on a plan, record paint, windows or plumbing, place furniture and see the house in 3D |
-| **Tenants** | Contacts, household, history, photos and papers |
-| **Deadlines and taxes** | Reminders for rent, contracts, insurance and property tax, yearly summary for the income tax return |
-| **Cybersecurity** | Inventory of the devices on the home network, risky open ports explained in plain language, alerts |
-| **Smart home** | Lights and switches through Home Assistant |
-| **My money** | Personal monthly budget |
+| Area | What you can do | Web | Android |
+| --- | --- | :-: | :-: |
+| **Works and expenses** | Budgets per house and room, expenses with several lines, VAT apart, invoice photos or PDFs | yes | yes |
+| **Property** | Payments, value and profit, comparable houses, documents, fixed costs, loan, renting against selling | yes | yes |
+| **Maps** | The house and the comparable ones, placed by postal code | yes | yes |
+| **Floor plan** | Rooms on a plan, records of paint, windows or plumbing, furniture, 3D view | yes | yes |
+| **Tenants** | Contacts, household, history, repairs, occupancy calendar, folders as ZIP | yes | yes |
+| **Deadlines and taxes** | Rent, contracts, insurance, property tax and a yearly summary for the tax return | yes | yes |
+| **House timeline** | Works, payments, tenants and repairs, newest first | yes | yes |
+| **My money** | Monthly budget, accounts, forecast, similar houses, Euribor and rental law news | yes | yes |
+| **Cybersecurity** | Devices on the home network, risky ports in plain language, alerts | yes | yes |
+| **Smart home** | Lights and sockets through Home Assistant | yes | yes |
+| **On the phone** | Quick expense widget, notifications, share a photo to the app, offline queue | | yes |
+
+Languages: the web app has English, Portuguese, Spanish, French and German; the Android app has English and Portuguese.
 
 ## Screenshots
 
 All screenshots use the built-in demo, with invented data.
 
-| Overview | Floor plan |
+### Android
+
+| Home | Works | Property map |
+| :-: | :-: | :-: |
+| <img src="android/docs/screenshots/home-light.jpg" width="240" alt="Home with today's summary"> | <img src="android/docs/screenshots/works.jpg" width="240" alt="Budget and VAT"> | <img src="android/docs/screenshots/property-map.jpg" width="240" alt="Map with the house and comparable houses"> |
+| **Tenants** | **House timeline** | **My money** |
+| <img src="android/docs/screenshots/tenants.jpg" width="240" alt="Tenants, profit and folders"> | <img src="android/docs/screenshots/timeline.jpg" width="240" alt="Timeline of the house"> | <img src="android/docs/screenshots/money.jpg" width="240" alt="Money left this month"> |
+| **Floor plan** | **3D view** | **Network security** |
+| <img src="android/docs/screenshots/floor-plan.jpg" width="240" alt="Floor plan with records"> | <img src="android/docs/screenshots/floor-plan-3d.jpg" width="240" alt="The house in 3D"> | <img src="android/docs/screenshots/security.jpg" width="240" alt="Network security status"> |
+
+### Web
+
+| Overview | Similar houses |
 | --- | --- |
-| ![Budget, spent, VAT and property value](client/docs/screenshots/overview.jpg) | ![Flat floor plan with rooms](client/docs/screenshots/floor-plan.jpg) |
-| **3D view** | **Home network security** |
-| ![The house in 3D with furniture](client/docs/screenshots/floor-plan-3d.jpg) | ![Security score of the home network](client/docs/screenshots/security.jpg) |
-| **Rooms and budgets** | **Invoice attached to an expense** |
-| ![Rooms with budget progress](client/docs/screenshots/wide-rooms-dark.jpg) | ![Expense with an invoice](client/docs/screenshots/wide-invoice-attached-dark.jpg) |
+| ![Budget, VAT and value](client/docs/screenshots/overview.jpg) | ![Listings compared with the house](client/docs/screenshots/similar-houses.jpg) |
+| **Map** | **Home network security** |
+| ![Map of the house and listings](client/docs/screenshots/map.jpg) | ![Security score of the network](client/docs/screenshots/security.jpg) |
+| **Floor plan** | **3D view** |
+| ![Flat floor plan](client/docs/screenshots/floor-plan.jpg) | ![The house in 3D](client/docs/screenshots/floor-plan-3d.jpg) |
 
 ## Architecture
 
-One API and one database serve every client. The network scanner and the optional integrations plug into the API.
+### The whole system
+
+One API and one database serve every client. The scanner and the optional integrations plug into the API.
 
 ```mermaid
 flowchart TB
@@ -57,18 +89,26 @@ flowchart TB
         agent["Network scanner<br/>Python + Nmap"]
         ha["Home Assistant"]
     end
-    subgraph server["My computer"]
+    subgraph pc["My computer"]
         api["REST API<br/>FastAPI"]
-        ai["Local AI<br/>Ollama"]
+        ai["Local vision model<br/>Ollama"]
     end
     subgraph supabase["Supabase"]
         auth["Auth"]
         db[("PostgreSQL<br/>Row Level Security")]
         files[("Private storage")]
     end
+    subgraph outside["Public and optional services"]
+        ine["INE prices"]
+        news["News feeds"]
+        postal["geoapi.pt"]
+        ideal["Idealista API"]
+        gmail["Dedicated Gmail"]
+        osm["OpenStreetMap tiles"]
+    end
 
-    android -- sign in --> auth
-    web -- sign in --> auth
+    android -- "sign in" --> auth
+    web -- "sign in" --> auth
     android -- "HTTPS + user token" --> api
     web -- "user token" --> api
     agent -- "scanner token" --> api
@@ -76,24 +116,115 @@ flowchart TB
     api --> files
     api --> ha
     api --> ai
-    api -.->|optional| ext["Gmail, Idealista,<br/>geoapi.pt"]
+    api --> ine & postal
+    api -.-> ideal & gmail
+    web --> news
+    android --> news
+    android --> osm
+    web --> osm
 ```
 
-- The phone reaches the computer over **Tailscale**, a private encrypted network, so no port is opened on the router.
-- The vision model runs **on the computer**: room photos and floor plans are not sent to a cloud AI. Its answers are suggestions that the owner confirms.
+The vision model runs **on the computer**: room photos and floor plans are not sent to a cloud AI. Its answers are suggestions that the owner confirms.
 
-### Android app layers
+### Where it runs
+
+```mermaid
+flowchart LR
+    subgraph phone["Phone"]
+        app["Bastion app"]
+    end
+    subgraph tailnet["Tailscale private network"]
+        s443["HTTPS 443"]
+        s8444["HTTPS 8444"]
+    end
+    subgraph pc["Computer, listening on 127.0.0.1 only"]
+        web["Web app"]
+        api["API :8000"]
+    end
+    app --> s8444 --> api
+    browser["Browser on my devices"] --> s443 --> web
+    web --> api
+```
+
+Nothing is opened on the router or published to the internet: only devices signed in to the same Tailscale account get through.
+
+### Inside the API
+
+```mermaid
+flowchart TB
+    req["Request"] --> auth["auth: verify the token"]
+    auth --> routes["routes and network<br/>one file per area"]
+    routes --> schemas["schemas<br/>validate input and output"]
+    routes --> services["services<br/>money, summary, agenda, tenants, similarity"]
+    routes --> rules["security_rules<br/>port risk and alerts"]
+    routes --> db["db: Supabase as that user"]
+    routes --> storage["storage: private files, signed links"]
+```
+
+### Android modules
 
 MVVM with unidirectional data flow, a domain layer of use cases, Hilt for dependency injection and one module per area.
 
 ```mermaid
 flowchart TD
-    feature["feature modules<br/>screens and view models"] --> domain["core:domain<br/>one use case per action"]
-    domain --> data["core:data<br/>repositories: real API or in-memory demo"]
-    data --> network["core:network<br/>HTTP client, sign-in, encrypted session"]
-    domain --> model["core:model<br/>entities and business rules"]
-    feature --> ui["core:ui<br/>theme and formatting"]
+    app["app<br/>navigation, widget, jobs, sharing"] --> features
+    features["feature:*<br/>login, home, works, property, finance, design,<br/>security, tenants, tenant-detail, calendar, files, timeline"]
+    features --> domain["core:domain<br/>use cases"]
+    features --> ui["core:ui<br/>theme, map, formatting"]
+    domain --> data["core:data<br/>repositories: API or demo, Room, outbox"]
+    data --> network["core:network<br/>HTTP, sign-in, encrypted session"]
+    domain --> model["core:model<br/>entities and rules, plain Kotlin logic"]
+    network --> model
 ```
+
+### One screen, one direction
+
+```mermaid
+flowchart LR
+    screen["Composable screen"] -- "events" --> vm["ViewModel"]
+    vm -- "state" --> screen
+    vm --> use["Use case"]
+    use --> repo["Repository"]
+    repo --> api["API"]
+    repo --> saved[("Room")]
+```
+
+### Working without a network
+
+Saved answers are shown first and marked as a copy until the server answers; a saved copy cannot be edited.
+
+```mermaid
+sequenceDiagram
+    participant S as Screen
+    participant R as Repository
+    participant L as Room
+    participant A as API
+    S->>R: open
+    R->>L: saved answer?
+    L-->>S: shown at once, read only
+    R->>A: ask again
+    alt server reached
+        A-->>L: save
+        A-->>S: current data, editing allowed
+    else no network
+        L-->>S: saved data stays
+    end
+```
+
+New expenses are written down before they are sent:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Queued: written on the phone
+    Queued --> Sent: server has it
+    Queued --> Queued: no network, try later
+    Queued --> Refused: server says no
+    Refused --> Queued: retry
+    Refused --> [*]: discard
+    Sent --> [*]
+```
+
+Each one has its own id, so sending it again after a lost answer adds nothing twice. Editing and deleting still need a connection.
 
 ## Database
 
@@ -126,6 +257,9 @@ erDiagram
     houses ||--o{ house_documents : keeps
     houses ||--o{ fixed_costs : pays
     houses ||--o{ reminders : schedules
+    houses ||--o{ house_factors : "outlook of"
+    houses ||--o{ condo_works : "condominium"
+    houses ||--o{ loan_changes : "loan history"
     houses ||--o{ plan_rooms : draws
     plan_rooms ||--o{ plan_items : records
     plan_rooms ||--o{ plan_furniture : holds
@@ -135,6 +269,8 @@ erDiagram
     tenants ||--o{ tenant_events : history
     tenants ||--o{ tenant_files : papers
 ```
+
+The personal monthly budget (`user_budgets`) belongs to one person rather than to a house, and carries a version number: a save based on an old copy is rejected.
 
 ### Home network
 
@@ -213,13 +349,25 @@ sequenceDiagram
 - Scanner tokens are stored as SHA-256 hashes and can be revoked.
 - Secrets stay in `.env`, which is not committed.
 
+### Where files live
+
+```mermaid
+flowchart LR
+    file["Invoice, photo or document"] --> api["API"]
+    api --> q{"Gmail set up?"}
+    q -- yes --> mail["Dedicated mailbox"]
+    q -- no --> bucket["Supabase private bucket"]
+    app["App"] -- "asks for a short-lived link" --> api
+```
+
 ## Project status
 
 | Part | State |
 | --- | --- |
 | API, database and access rules | Working, covered by tests |
 | Web app and demo | Working |
-| Native Android app | In development |
+| Native Android app | Working in the demo; several screens not yet tried with a real account |
+| Offline | Reading and new expenses work; editing and deleting are next |
 | Property, loan and renting | Implemented, being tried out |
 | Network monitoring | Implemented, still to be validated on real networks |
 | Smart home | Implemented, tested only against a simulated Home Assistant |
@@ -276,6 +424,7 @@ Each file is a message under the `Bastion` label; deleting it moves the message 
 | Folder | Content |
 | --- | --- |
 | [android](android/README.md) | Native Android app |
+| [scripts](scripts) | Start everything, and start it with Windows |
 | [backend](backend/README.md) | FastAPI service |
 | [client](client/README.md) | Flet web app |
 | [agent](agent/README.md) | Home network scanner |
