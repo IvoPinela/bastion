@@ -4,11 +4,27 @@ from uuid import UUID
 
 from data.repository import RepositoryError
 from i18n import tr
-from logic import vision
+from logic import pdf_image, vision
 from logic.furniture import KINDS
 
 
+def _picture(data: bytes) -> bytes:
+    """The invoice as a picture the model reads: PNG or JPEG, the first page of a PDF."""
+    if data.startswith(b"%PDF-"):
+        data = pdf_image.first_page_png(data)
+    if not data or not data.startswith((b"\x89PNG", b"\xff\xd8")):
+        raise RepositoryError(tr("The AI reads JPG and PNG pictures and PDFs. Type this one."))
+    return data
+
+
 class VisionMemory:
+    def read_invoice(self, house_id: UUID, data: bytes) -> dict:
+        picture = _picture(data)
+        try:
+            return vision.invoice_in(picture)
+        except vision.VisionError as error:
+            raise RepositoryError(tr(str(error))) from None
+
     def read_statement_image(self, image: bytes) -> str:
         try:
             return vision.lines_in(image)
@@ -33,6 +49,11 @@ class VisionMemory:
 
 
 class VisionHttp:
+    def read_invoice(self, house_id: UUID, data: bytes) -> dict:
+        return self._send("POST", f"/houses/{house_id}/vision/invoice", content=data,
+                          headers={"Content-Type": "application/octet-stream"},
+                          timeout=vision.TIMEOUT).json()
+
     def read_statement_image(self, image: bytes) -> str:
         return self._send("POST", "/budget/statement-image", content=image,
                           headers={"Content-Type": "application/octet-stream"},

@@ -22,6 +22,8 @@ data class LineForm(
     /** Not null while a material that is not in the list is being typed. */
     val newMaterial: String? = null,
     val description: String = "",
+    /** The user typed the rate, so a read invoice leaves the line alone. */
+    val rateChosen: Boolean = false,
 )
 
 data class ExpenseForm(
@@ -36,6 +38,8 @@ data class ExpenseForm(
     /** Set when an existing expense is being edited. */
     val expenseId: String? = null,
     val id: String = UUID.randomUUID().toString(),
+    /** The user picked the date, so a read invoice leaves it alone. */
+    val dateChosen: Boolean = false,
 ) {
     /** Whether there is typed input worth keeping as a draft. */
     val hasContent: Boolean

@@ -559,4 +559,7 @@
     <string name="finance_screenshot_note">The picture is read by the AI on your computer. Check the lines, then read them.</string>
     <string name="finance_screenshot_demo">Screenshots need your account: the demo has no computer to read them.</string>
     <string name="finance_delete_hold">Hold to delete</string>
+    <string name="finance_saved_only">These are saved figures. Editing works once the server has answered.</string>
+    <string name="finance_screenshot_leave">You can leave this screen: you are told when it is ready to check.</string>
+    <string name="finance_screenshot_discard">Forget this screenshot</string>
 </resources>

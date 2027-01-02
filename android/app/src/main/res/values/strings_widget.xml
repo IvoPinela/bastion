@@ -1,0 +1,9 @@
+<resources>
+    <string name="widget_add">Add expense</string>
+    <string name="widget_spent">This month: %1$s</string>
+    <string name="widget_description">Add an expense from the home screen</string>
+    <string name="notify_limit">Spending limit nearly spent</string>
+    <string name="notify_limit_text">%1$s · %2$d%% used</string>
+    <string name="notify_insurance">Insurance ending</string>
+    <string name="notify_hidden">Open Bastion to see it</string>
+</resources>

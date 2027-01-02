@@ -37,10 +37,10 @@ def test_demo_tenants_files_and_removal():
     house = repo.list_houses()[0]
     first = repo.tenants(house.id)[0]
     repo.add_tenant_file(house.id, first.id, "before", Attachment("a.jpg", 1, Kind.IMAGE, data=b"x"))
-    assert repo.tenant_file_data(house.id, repo.tenant_files(house.id)[0]) == b"x"
+    assert repo.tenant_file_data(house.id, repo.tenant_files(house.id)[-1]) == b"x"
     assert len(timeline(repo.tenants(house.id), date.today())[2]) == 2
     repo.delete_tenant(house.id, first.id)
-    assert not repo.tenant_files(house.id) and len(repo.tenants(house.id)) == 1
+    assert all(f.tenant_id != first.id for f in repo.tenant_files(house.id)) and len(repo.tenants(house.id)) == 1
 
 
 def test_backend_copy_is_the_same():

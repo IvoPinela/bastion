@@ -9,7 +9,7 @@ import flet as ft
 from data.outlook import CondoWork
 from data.repository import RepositoryError
 from i18n import tr
-from logic.formatting import money, parse_amount
+from logic.formatting import figure, money, parse_amount
 from logic.loan import parse_rate
 from logic.loan import instalment
 from logic.outlook import estimate, my_part
@@ -32,11 +32,11 @@ def seed_outlook(repo, house_id) -> None:
     from data.outlook import Factors
 
     repo.save_factors(house_id, Factors(median_price_m2=Decimal("2000.00"),
-                                        median_source="Demo figure"))
+                                        median_source=tr("Demo figure")))
     year = date.today().year
     for title, when, month, done, total, share, payers in (
-        ("Roof repair", year - 1, 5, True, "18000", "8.5", 12),
-        ("External insulation (ETICS)", year + 1, 9, False, "64000", "8.5", 12),
+        (tr("Roof repair"), year - 1, 5, True, "18000", "8.5", 12),
+        (tr("External insulation (ETICS)"), year + 1, 9, False, "64000", "8.5", 12),
     ):
         repo.add_condo_work(house_id, CondoWork(
             None, title, when, done, Decimal(total), Decimal(share),
@@ -131,13 +131,13 @@ def _factors_card(app, found) -> ft.Control:
     rows: list[ft.Control] = [
         heading(tr("Price per m²")),
         pair(tr("Type of home"), kind),
-        pair(tr("Area, m²"), f"{finance.area_m2:g}" if finance.area_m2 else "-"),
+        pair(tr("Area, m²"), f"{figure(finance.area_m2)}" if finance.area_m2 else "-"),
         pair(tr("Median price per m²"), money(median) if median else "-"),
     ]
     if factors.median_source:
         rows.append(muted(factors.median_source))
     if factors.adjustment:
-        rows.append(pair(tr("Adjustment, %"), f"{factors.adjustment:g}%"))
+        rows.append(pair(tr("Adjustment, %"), f"{figure(factors.adjustment)}%"))
     rows.append(pair(tr("Building"), money(building)))
     if factors.land_m2:
         rows.append(pair(tr("Land"), money(land)))
@@ -297,7 +297,7 @@ def _top(app, found) -> ft.Control:
     return kit.summary(
         tr("Yours in 10 years, cautious scenario"), money(later.yours),
         tr("If prices grow {0}% a year, the house would be worth {1} and you would owe {2}.",
-           f"{rate:g}", money(later.value), money(later.debt)),
+           f"{figure(rate)}", money(later.value), money(later.debt)),
         facts, (tr("Change my figures"), figures))
 
 

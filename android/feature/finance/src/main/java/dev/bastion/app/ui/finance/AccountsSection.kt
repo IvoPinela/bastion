@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.finance
 
+import dev.bastion.app.domain.localDecimals
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -69,7 +70,7 @@ internal fun Accounts(model: MoneyViewModel, overview: MoneyOverview, edit: (Str
     Section(stringResource(R.string.finance_emergency)) {
         Note(stringResource(R.string.finance_emergency_note))
         Figure(if (months == null) "-"
-        else stringResource(R.string.finance_months, typed(months).ifEmpty { "0" }))
+        else stringResource(R.string.finance_months, localDecimals(typed(months).ifEmpty { "0" })))
         Line(stringResource(R.string.finance_money_usable), money(cash))
         Note(stringResource(R.string.finance_emergency_excluded))
     }

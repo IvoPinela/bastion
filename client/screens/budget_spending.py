@@ -24,7 +24,10 @@ SUB_NAMES = {"supermarket": "Supermarket", "butcher_bakery": "Butcher and bakery
 
 
 def _screenshot(app, text: ft.TextField) -> list[ft.Control]:
-    """A picture of the statement becomes lines in the box, to be checked before reading."""
+    """A picture of the statement becomes lines in the box, to be checked before reading.
+
+    What is read is kept in ``app.statement``, so that leaving the section loses nothing.
+    """
     picker = getattr(app, "statement_picker", None)
     if picker is None:
         return []
@@ -33,18 +36,31 @@ def _screenshot(app, text: ft.TextField) -> list[ft.Control]:
         tr("Read a screenshot"), icon=ft.Icons.IMAGE_SEARCH, height=TOUCH,
         action=ft.PickFiles(picker, file_type=ft.FilePickerFileType.IMAGE, with_data=True))
 
-    def reading(busy: bool) -> None:
+    def show() -> None:
         # The button gives way to a bar while the local AI works.
+        busy = app.statement.get("busy", False)
         button.visible, progress.visible = not busy, busy
+        found = app.statement.get("text")
+        # What was typed or pasted is not replaced.
+        if found and found not in (text.value or ""):
+            typed = (text.value or "").strip()
+            text.value, text.error = f"{typed}\n{found}" if typed else found, None
+            app.statement["text"] = text.value
+
+    def edited(e) -> None:
+        if app.statement.get("text") is not None:
+            app.statement["text"] = text.value
+
+    def update() -> None:
+        show()
         app.page.update()
 
-    def done(found: str) -> None:
-        text.value, text.error = found, None
-        reading(False)
-
-    app.statement_reading = (reading, done)
+    text.on_change = edited
+    show()
+    app.statement_view = update
     return [button, progress, muted(tr(
-        "The picture is read by the AI on your computer. Check the lines, then read them."))]
+        "The picture is read by the AI on your computer. Check the lines, then read them."
+        " You can leave this section meanwhile."))]
 
 
 def _spending(app, budget: b.Budget) -> list[ft.Control]:
@@ -61,6 +77,8 @@ def _spending(app, budget: b.Budget) -> list[ft.Control]:
         def action():
             new, count = w.add_movements(budget, found)
             app.repo.save_budget(new)
+            if not getattr(app, "statement", {}).get("busy"):
+                getattr(app, "statement", {}).clear()
             app.render()
             app.notify(tr("{0} payments added.", count))
 

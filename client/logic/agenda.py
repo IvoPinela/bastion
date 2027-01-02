@@ -11,6 +11,9 @@ from datetime import date, timedelta
 from decimal import Decimal
 from uuid import UUID
 
+from i18n import tr
+from logic.formatting import date_text, plain
+
 ZERO = Decimal("0.00")
 TIMES_A_YEAR = {"monthly": 12, "quarterly": 4, "yearly": 1}
 # Fixed costs that usually count against rental income. Confirm with an accountant.
@@ -148,16 +151,18 @@ def totals(rows: list[TaxRow]) -> dict[str, Decimal]:
             for g in ("income", "expense", "check")}
 
 
-GROUPS = {"income": "Renda recebida", "expense": "Despesa", "check": "Obra/compra a confirmar"}
+GROUPS = {"income": "Rent received", "expense": "Expense", "check": "Works to check"}
 
 
 def tax_csv(house: str, year: int, rows: list[TaxRow]) -> bytes:
     out = io.StringIO()
     writer = csv.writer(out, delimiter=";", lineterminator="\r\n")
-    writer.writerow(["Casa", "Ano", "Tipo", "Data", "Descricao", "Valor", "Estimado"])
+    writer.writerow([tr(h) for h in ("House", "Year", "Type", "Date", "Description", "Amount",
+                                     "Estimated")])
     for r in rows:
         text = "'" + r.text if r.text.startswith(("=", "+", "-", "@")) else r.text
         name = "'" + house if house.startswith(("=", "+", "-", "@")) else house
-        writer.writerow([name, year, GROUPS[r.group], r.day.isoformat() if r.day else "", text,
-                         r.amount, "sim" if r.estimated else ""])
+        writer.writerow([name, year, tr(GROUPS[r.group]),
+                         date_text(r.day) if r.day else "", text, plain(r.amount),
+                         tr("Yes") if r.estimated else ""])
     return out.getvalue().encode("utf-8-sig")

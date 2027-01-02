@@ -36,7 +36,7 @@ class PropertyUseCasesTest {
         )
         val after = repository.loan("demo-house")!!
         assertEquals(0, BigDecimal("3.5").compareTo(after.annualRate))
-        val change = repository.loanChanges("demo-house").single()
+        val change = repository.loanChanges("demo-house").last()
         assertEquals(0, loan.annualRate.compareTo(change.previousRate))
     }
 }

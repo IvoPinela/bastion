@@ -1,29 +1,26 @@
 package dev.bastion.app.usecase.works
 
 import javax.inject.Inject
-import dev.bastion.app.data.RepositoryException
-import dev.bastion.app.data.works.WorksRepository
-import dev.bastion.app.domain.works.FilesNotSavedException
+import dev.bastion.app.data.offline.ExpenseSubmitter
+import dev.bastion.app.domain.offline.PendingWorks
 import dev.bastion.app.domain.works.NewExpense
+import java.util.UUID
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
-/** Saves the expense with its files, or nothing. */
-class AddExpenseUseCase @Inject constructor(private val repository: WorksRepository) {
+/**
+ * Saves the expense with its files, or nothing. Without a connection it is kept on the
+ * phone and sent later: then the answer is false.
+ */
+class AddExpenseUseCase @Inject constructor(private val submit: ExpenseSubmitter) {
     // Not cancellable: leaving the screen must not leave half an expense behind.
-    suspend operator fun invoke(houseId: String, expense: NewExpense) = withContext(NonCancellable) {
-        checkFiles(expense)
-        val ready = repository.withMaterials(houseId, expense)
-        val id = repository.createExpense(houseId, ready)
-        try {
-            ready.files.forEach { repository.uploadFile(houseId, id, it) }
-        } catch (error: RepositoryException) {
-            try {
-                repository.deleteExpense(houseId, id)
-            } catch (again: RepositoryException) {
-                throw FilesNotSavedException(error.message.orEmpty())
-            }
-            throw error
+    suspend operator fun invoke(houseId: String, expense: NewExpense): Boolean =
+        withContext(NonCancellable) {
+            checkFiles(expense)
+            submit(
+                PendingWorks(
+                    UUID.randomUUID().toString(), System.currentTimeMillis(), houseId, expense,
+                ),
+            )
         }
-    }
 }

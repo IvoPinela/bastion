@@ -1,5 +1,8 @@
 package dev.bastion.app.works
 
+import dev.bastion.app.data.finance.DemoBudgetRepository
+import dev.bastion.app.data.offline.ExpenseSender
+import dev.bastion.app.data.offline.ExpenseSubmitter
 import dev.bastion.app.data.works.DemoWorksRepository
 import dev.bastion.app.domain.House
 import dev.bastion.app.domain.works.ExpenseLine
@@ -34,7 +37,8 @@ class WorksUseCasesTest {
         val line = ExpenseLine(
             BigDecimal("10.00"), BigDecimal("23.00"), BigDecimal("2.30"), newMaterial = "Grout",
         )
-        AddExpenseUseCase(repository)(house.id, NewExpense(LocalDate.now(), "Shop", listOf(line)))
+        val submit = ExpenseSubmitter(ExpenseSender(repository, DemoBudgetRepository()))
+        AddExpenseUseCase(submit)(house.id, NewExpense(LocalDate.now(), "Shop", listOf(line)))
         val after = get(house)
         assertEquals(before.materials.size + 1, after.materials.size)
         assertEquals(before.summary.house.spent.total + BigDecimal("12.30"), after.summary.house.spent.total)

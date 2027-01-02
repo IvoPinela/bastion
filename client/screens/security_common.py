@@ -12,7 +12,7 @@ from screens.common import secondary_button
 
 def _moment(value: datetime) -> str:
     local = value.astimezone()
-    return f"{day(local.date())}, {local:%H:%M}"
+    return f"{day(local.date())} {local:%H:%M}"
 
 
 def _device_label(device: Device) -> str:

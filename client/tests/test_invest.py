@@ -211,7 +211,7 @@ def test_typing_the_figures_saves_them(app):
     named(invest_view(app), ft.OutlinedButton, "Add the figures").on_click(None)
     dialog = [app.page.dialogs[0]]
     named(dialog, ft.TextField, "Price paid for the house").value = "90.000,00"
-    named(dialog, ft.TextField, "Bought on (year-month-day)").value = "2022-03-01"
+    named(dialog, ft.TextField, "Bought on (day/month/year)").value = "2022-03-01"
     named(dialog, ft.TextField, "Monthly rent").value = "500"
     contract = named(dialog, ft.Dropdown, "Type of lease")
     contract.value = "years5"
@@ -229,7 +229,7 @@ def test_bad_figures_stay_in_the_dialog(app):
     named(invest_view(app), ft.OutlinedButton, "Add the figures").on_click(None)
     dialog = [app.page.dialogs[0]]
     named(dialog, ft.TextField, "Months empty a year").value = "20"
-    named(dialog, ft.TextField, "Bought on (year-month-day)").value = "2999-01-01"
+    named(dialog, ft.TextField, "Bought on (day/month/year)").value = "2999-01-01"
     named(dialog, ft.FilledButton, "Save").on_click(None)
     assert app.repo.invest(app.house.id) is None and len(app.page.dialogs) == 1
 

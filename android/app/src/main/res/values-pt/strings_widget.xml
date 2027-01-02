@@ -1,0 +1,9 @@
+<resources>
+    <string name="widget_add">Adicionar despesa</string>
+    <string name="widget_spent">Este mês: %1$s</string>
+    <string name="widget_description">Adicionar uma despesa a partir do ecrã principal</string>
+    <string name="notify_limit">Limite de gastos quase atingido</string>
+    <string name="notify_limit_text">%1$s · %2$d%% usado</string>
+    <string name="notify_insurance">Seguro a terminar</string>
+    <string name="notify_hidden">Abre o Bastion para ver</string>
+</resources>

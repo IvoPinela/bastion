@@ -27,6 +27,7 @@ from screens.security import security_view
 from screens.sign_in import sign_in
 from screens.similar import similar_view
 from screens.smart import smart_view
+from screens.timeline import timeline_view
 from ui_chrome import ChromeMixin, washed
 from ui_files import FilesMixin
 from ui_forms import ExpenseMixin
@@ -45,11 +46,13 @@ DESTINATIONS = [
     ("My money", ft.Icons.SAVINGS_OUTLINED, ft.Icons.SAVINGS),
     ("Similar houses", ft.Icons.TRAVEL_EXPLORE_OUTLINED, ft.Icons.TRAVEL_EXPLORE),
     ("Deadlines", ft.Icons.NOTIFICATIONS_ACTIVE_OUTLINED, ft.Icons.NOTIFICATIONS_ACTIVE),
+    ("Timeline", ft.Icons.TIMELINE_OUTLINED, ft.Icons.TIMELINE),
 ]
+TIMELINE_TAB = len(DESTINATIONS) - 1
 VIEWS = [overview, rooms, expenses, property_view, plan_view, security_view, smart_view,
-         budget_view, similar_view, agenda_view]
+         budget_view, similar_view, agenda_view, timeline_view]
 # Each mode shows only its own tabs, after the menu.
-MODES = ((0, 1, 2, 3, 4), (5,), (6,), (7,), (8,), (9,))
+MODES = ((0, 1, 2, 3, 4), (5,), (6,), (7,), (8,), (9,), (10,))
 
 
 class BastionApp(ChromeMixin, ExpenseMixin, FilesMixin, HousesMixin):
@@ -79,6 +82,11 @@ class BastionApp(ChromeMixin, ExpenseMixin, FilesMixin, HousesMixin):
         self.wide = self._is_wide(page.width)
         self.picker = ft.FilePicker(on_result=self._files_picked)
         self.statement_picker = ft.FilePicker(on_result=self._statement_picked)
+        self.statement: dict = {}
+        """The screenshot being read or waiting to be checked: busy, text, token."""
+        self.statement_view = None
+        """Redraws it while the spending section is on screen."""
+        self.invoice_picker = ft.FilePicker(on_result=self._invoice_picked)
 
     @staticmethod
     def _is_wide(width) -> bool:
@@ -188,6 +196,7 @@ class BastionApp(ChromeMixin, ExpenseMixin, FilesMixin, HousesMixin):
                 )
                 return
         screen = self.form_screen
+        self.statement_view = None
         self.photo_room = None
         self.tenant_target = None
         view = home_view if self.hub else VIEWS[self.tab]

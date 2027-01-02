@@ -38,7 +38,7 @@ from data.plan import PlanHttp
 from data.repository import ConflictError, RepositoryError, SignedOutError
 from data.security import SecurityHttp
 from logic.forms import ExpenseForm
-from i18n import tr
+from i18n import language, tr
 
 # Saving a large file to Gmail takes longer than an ordinary request.
 UPLOAD_TIMEOUT = 90
@@ -143,6 +143,26 @@ def _line_body(line: NewLine, material_id: UUID | None) -> dict:
     }
 
 
+# Server messages with a changing part, and the catalog text each one matches.
+_SERVER_PATTERNS = (
+    (re.compile(r"The room cannot be deleted because (\d+) expenses? uses? it\. .*"),
+     "The room cannot be deleted because {0} expenses use it. Delete those expenses first."),
+    (re.compile(r"The file is larger than (\d+) MB"), "The file is larger than {0} MB"),
+    (re.compile(r"(.+) not found"), "{0} not found"),
+)
+
+
+def tr_server(detail: str) -> str:
+    """A message of the API in the person's language; unknown ones stay as they are."""
+    said = tr(detail)
+    if said != detail or language() == "en":
+        return said
+    for pattern, text in _SERVER_PATTERNS:
+        if found := pattern.fullmatch(detail):
+            return tr(text, *(tr(value) for value in found.groups()))
+    return said
+
+
 def _detail(response: httpx.Response) -> str | None:
     try:
         detail = response.json()["detail"]
@@ -193,11 +213,11 @@ class HttpRepository(PlanHttp, SecurityHttp, LoanHttp, SmartHttp, InvestHttp, Ou
         if response.is_success:
             return response
         if response.status_code >= 500:
-            message = _detail(response) or tr("The server had a problem.")
-            raise RepositoryError(tr("{0} Try again.", tr(message)))
+            message = tr_server(_detail(response) or "The server had a problem.")
+            raise RepositoryError(tr("{0} Try again.", message))
         refused = ConflictError if response.status_code == 409 else RepositoryError
         raise refused(
-            tr(_detail(response)) if _detail(response)
+            tr_server(_detail(response)) if _detail(response)
             else tr("The server refused the request ({0}).", response.status_code)
         )
 

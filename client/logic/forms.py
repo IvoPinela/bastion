@@ -29,6 +29,8 @@ class LineForm:
     new_material: str | None = None
     """Not None while the user is typing a material that is not in the list."""
     description: str = ""
+    rate_chosen: bool = False
+    """True once the user types a rate, so a read invoice leaves the line alone."""
 
 
 @dataclass
@@ -40,6 +42,7 @@ class ExpenseForm:
     lines: list[LineForm] = field(default_factory=lambda: [LineForm()])
     attachments: list[Attachment] = field(default_factory=list)
     id: UUID = field(default_factory=uuid4)
+    date_chosen: bool = False
 
     def has_content(self) -> bool:
         """Whether there is typed input worth keeping as a draft."""
@@ -55,6 +58,41 @@ class ExpenseForm:
                 for line in self.lines
             )
         )
+
+
+def fill_from_invoice(form: ExpenseForm, found: dict) -> bool:
+    """Put what was read on an invoice into the fields the user has not filled.
+
+    ``found`` is the answer of ``vision.check_invoice``. Lines are replaced only
+    when none was typed into. False when some of it was left out for that reason.
+    """
+    kept = False
+    if found["supplier"]:
+        if not form.supplier.strip():
+            form.supplier = found["supplier"]
+        else:
+            kept = True
+    if found["date"]:
+        if not form.date_chosen:
+            form.spent_on = date.fromisoformat(found["date"])
+        else:
+            kept = True
+    if not found["lines"]:
+        return not kept
+    typed = len(form.lines) > 1 or any(
+        line.amount.strip() or line.vat.strip() or line.description.strip()
+        or line.new_material is not None or line.rate_chosen
+        for line in form.lines)
+    if typed:
+        return False
+    first = form.lines[0]
+    form.lines = [
+        LineForm(amount=line["amount"], rate=line["rate"], vat=line["vat"],
+                 description=line["description"], room_id=first.room_id,
+                 kind=first.kind, material_id=first.material_id)
+        for line in found["lines"]
+    ]
+    return not kept
 
 
 def line_values(line: LineForm) -> tuple[Decimal, Decimal, Decimal] | None:

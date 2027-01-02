@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.security
 
+import dev.bastion.app.domain.dayTimeText
 import dev.bastion.app.ui.FloatCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,17 +36,14 @@ import dev.bastion.app.domain.security.Hardening
 import dev.bastion.app.domain.security.Port
 import dev.bastion.app.domain.security.Risk
 import dev.bastion.app.domain.security.Severity
-import dev.bastion.app.ui.dateText
 import dev.bastion.feature.security.R
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
-private val TIME = DateTimeFormatter.ofPattern("HH:mm")
 
 internal fun momentText(value: Instant): String {
     val local = value.atZone(ZoneId.systemDefault())
-    return "${dateText(local.toLocalDate())}, ${local.format(TIME)}"
+    return dayTimeText(local.toLocalDateTime())
 }
 
 internal fun portText(port: Port): String =

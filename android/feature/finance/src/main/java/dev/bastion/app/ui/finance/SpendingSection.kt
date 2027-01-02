@@ -5,6 +5,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import android.app.NotificationManager
+import dev.bastion.app.data.statement.STATEMENT_NOTICE
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -216,7 +218,19 @@ internal fun Spending(model: MoneyViewModel, overview: MoneyOverview) {
         )
         Action(R.string.finance_read_statement) { model.import(text) }
         val reading by model.image.collectAsStateWithLifecycle()
-        LaunchedEffect(reading.text) { reading.text?.let { text = it } }
+        val shownIn = LocalContext.current
+        // Placed once, so that a rotation does not add it again to the edited text.
+        var placed by rememberSaveable { mutableStateOf("") }
+        LaunchedEffect(reading.text, reading.problem) {
+            if (reading.text != null || reading.problem != null) {
+                shownIn.getSystemService(NotificationManager::class.java).cancel(STATEMENT_NOTICE)
+            }
+            // What was typed or pasted is not replaced.
+            reading.text?.takeIf { it.isNotEmpty() && it != placed && it !in text }?.let {
+                placed = it
+                text = if (text.isBlank()) it else "$text\n$it"
+            }
+        }
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
         val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) {
@@ -233,8 +247,17 @@ internal fun Spending(model: MoneyViewModel, overview: MoneyOverview) {
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().height(40.dp).padding(vertical = 16.dp))
             else Action(R.string.finance_screenshot) { picker.launch("image/*") }
         }
-        Note(stringResource(if (reading.demo) R.string.finance_screenshot_demo
-            else R.string.finance_screenshot_note))
+        Note(stringResource(when {
+            reading.demo -> R.string.finance_screenshot_demo
+            reading.busy -> R.string.finance_screenshot_leave
+            reading.text == "" -> R.string.finance_statement_none
+            else -> R.string.finance_screenshot_note
+        }))
+        if (reading.busy || reading.text != null || reading.problem != null) {
+            TextButton(onClick = model::discardScreenshot) {
+                Text(stringResource(R.string.finance_screenshot_discard))
+            }
+        }
         reading.problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         added?.let {
             if (it < 0) {

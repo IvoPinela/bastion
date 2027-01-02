@@ -1,5 +1,6 @@
 package dev.bastion.app.data.property
 
+import dev.bastion.app.data.demoText
 import dev.bastion.app.domain.property.Comparable
 import dev.bastion.app.domain.property.Condition
 import dev.bastion.app.domain.property.CostKind
@@ -42,7 +43,7 @@ class DemoPropertyRepository(today: LocalDate = LocalDate.now()) : PropertyRepos
             profile = Profile(
                 type = PropertyType.APARTMENT, typology = "T3", buildYear = 1988,
                 condition = Condition.RENOVATING, energyClass = "D", energyYear = 2025,
-                address = "Oak Street 12, 2nd floor", postalCode = "1000-001", city = "Lisboa",
+                address = demoText("Oak Street 12, 2nd floor"), postalCode = "1000-001", city = "Lisboa",
                 municipality = "Lisboa", district = "Lisboa",
             ),
             costs = listOf(
@@ -52,17 +53,21 @@ class DemoPropertyRepository(today: LocalDate = LocalDate.now()) : PropertyRepos
                 FixedCost(newId(), CostKind.PROPERTY_TAX, BigDecimal("240"), Frequency.YEARLY),
             ),
             payments = listOf(
-                Payment(newId(), today.minusDays(200), "Deposit", BigDecimal("14500")),
-                Payment(newId(), today.minusDays(150), "Deed", BigDecimal("101500")),
+                Payment(newId(), today.minusDays(200), demoText("Reservation deposit"), BigDecimal("14500")),
+                Payment(newId(), today.minusDays(150), demoText("Deed"), BigDecimal("101500")),
             ),
             comparables = listOf(
-                Comparable(newId(), "T3 two streets away", BigDecimal("182000"), BigDecimal("92"),
+                Comparable(newId(), demoText("T3 two streets away"), BigDecimal("182000"), BigDecimal("92"),
                     true, today.minusDays(20), location = "1000-100 Lisboa"),
-                Comparable(newId(), "T3 near the school", BigDecimal("214000"), BigDecimal("104"),
+                Comparable(newId(), demoText("T3 near the school"), BigDecimal("214000"), BigDecimal("104"),
                     false, today.minusDays(20), location = "1000-200 Lisboa"),
             ),
         ),
         works = BigDecimal("8345.00"),
+        changes = listOf(
+            LoanChange(newId(), today.minusDays(95), RateType.VARIABLE, BigDecimal("2.150"),
+                BigDecimal("0.900"), BigDecimal("99100.00"), 339, BigDecimal("3.650")),
+        ),
         loan = Loan(
             BigDecimal("98500.00"), RateType.VARIABLE, BigDecimal("2.150"), BigDecimal("0.900"),
             336, BigDecimal("32.00"), BigDecimal("116000.00"),
@@ -93,7 +98,7 @@ class DemoPropertyRepository(today: LocalDate = LocalDate.now()) : PropertyRepos
         change(houseId) { it.copy(profile = profile) }
 
     override suspend fun lookupPostalCode(code: String): PostalInfo =
-        PostalInfo("Lisboa", "Lisboa", "Lisboa", listOf("Oak Street", "Example Avenue"))
+        PostalInfo("Lisboa", "Lisboa", "Lisboa", listOf(demoText("Oak Street"), demoText("Example Avenue")))
 
     override suspend fun addCost(houseId: String, cost: FixedCost) =
         change(houseId) { it.copy(costs = it.costs + cost.copy(id = newId())) }

@@ -49,10 +49,18 @@ import dev.bastion.app.data.works.ApiWorksRepository
 import dev.bastion.app.data.works.DemoWorksRepository
 import dev.bastion.app.data.works.WorksRepository
 import dev.bastion.app.domain.House
+import dev.bastion.app.domain.SharedFile
 import dev.bastion.feature.works.R
 
 @Composable
-fun WorksScreen(session: AppSession, house: House, onBack: () -> Unit) {
+fun WorksScreen(
+    session: AppSession,
+    house: House,
+    onBack: () -> Unit,
+    /** An invoice shared by another app, to start a new expense with. */
+    shared: SharedFile? = null,
+    onSharedTaken: () -> Unit = {},
+) {
     val model = hiltViewModel<WorksViewModel, WorksViewModel.Factory>(
         key = "works-${session.hashCode()}-${house.id}",
     ) { it.create(house) }
@@ -78,6 +86,23 @@ fun WorksScreen(session: AppSession, house: House, onBack: () -> Unit) {
 
     val works = state.works
     val form = state.form
+    // An expense already open is not disturbed: the file waits until it is closed.
+    if (shared != null && works != null) {
+        LaunchedEffect(shared, form == null) {
+            if (form != null) {
+                model.notify(Notice(R.string.works_shared_waits))
+                return@LaunchedEffect
+            }
+            val invoice = sharedInvoice(context, shared)
+            if (invoice == null) {
+                model.notify(Notice(R.string.works_file_unreadable))
+            } else {
+                model.addNew()
+                model.readInvoice(invoice.file, invoice.picture)
+            }
+            onSharedTaken()
+        }
+    }
     val expense = works?.expenses?.firstOrNull { it.id == state.openExpense }
 
     // Scaffold consumes no Back by itself; a write in progress keeps the screen.
@@ -143,10 +168,8 @@ fun WorksScreen(session: AppSession, house: House, onBack: () -> Unit) {
             },
             snackbarHost = { SnackbarHost(snackbar) },
         ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding)) {
-                if (state.busy || (state.loading && works != null)) {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                }
+            Box(Modifier.fillMaxSize().padding(padding)) {
+            Column(Modifier.fillMaxSize()) {
                 state.loadError?.let { error ->
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Text(error)
@@ -164,6 +187,10 @@ fun WorksScreen(session: AppSession, house: House, onBack: () -> Unit) {
                     state.tab == Tab.ROOMS -> RoomsTab(model, works)
                     else -> ExpensesTab(model, state, works)
                 }
+            }
+            if (state.busy || (state.loading && works != null)) {
+                LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
+            }
             }
         }
     }

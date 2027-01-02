@@ -32,4 +32,7 @@
     <string name="home_cat_leisure">Lazer</string>
     <string name="home_cat_shopping">Compras</string>
     <string name="home_cat_other">Outros</string>
+    <string name="home_timeline">Cronologia da casa</string>
+    <string name="home_timeline_hint">Tudo o que aconteceu, do mais recente ao mais antigo</string>
+    <string name="home_expense_pending">Guardada no telemóvel. É enviada quando a ligação voltar.</string>
 </resources>

@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.finance
 
+import dev.bastion.app.domain.dayTimeText
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,11 +30,9 @@ import dev.bastion.app.ui.dateText
 import dev.bastion.feature.finance.R
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.delay
 
-private val STAMP = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
 
 /** Seconds between looks for old data while the screen is open. */
 private const val TICK = 60_000L
@@ -75,7 +74,7 @@ private fun Status(market: MarketSnapshot, keys: List<String>, strict: Boolean) 
     val failed = if (strict) keys.any { it in market.failed } else keys.all { it in market.failed }
     val times = keys.mapNotNull { market.fetched[it] }
     val shown = (if (strict) times.minOrNull() else times.maxOrNull())?.let {
-        Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).format(STAMP)
+        dayTimeText(Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDateTime())
     }
     Note(
         when {

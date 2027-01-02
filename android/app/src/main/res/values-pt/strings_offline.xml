@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_saved_data">Sem ligação. A mostrar dados guardados em %1$s.</string>
+    <plurals name="offline_waiting">
+        <item quantity="one">%1$d despesa por enviar</item>
+        <item quantity="other">%1$d despesas por enviar</item>
+    </plurals>
+    <plurals name="offline_refused">
+        <item quantity="one">%1$d despesa recusada</item>
+        <item quantity="other">%1$d despesas recusadas</item>
+    </plurals>
+    <string name="offline_show">Ver</string>
+    <string name="offline_title">Despesas por enviar</string>
+    <string name="offline_expense">Despesa</string>
+    <string name="offline_pending">Pendente: é enviada quando a ligação voltar.</string>
+    <string name="offline_refused_because">Recusada: %1$s</string>
+    <string name="offline_files_refused">A despesa foi guardada, mas um ficheiro não: %1$s</string>
+    <string name="offline_retry">Tentar de novo</string>
+    <string name="offline_discard">Descartar</string>
+    <string name="offline_discard_title">Descartar esta despesa?</string>
+    <string name="offline_keep">Cancelar</string>
+    <string name="offline_send_now">Enviar agora</string>
+    <string name="offline_close">Fechar</string>
+    <string name="offline_sign_out_title">Terminar sessão?</string>
+    <plurals name="offline_sign_out_text">
+        <item quantity="one">%1$d despesa não foi enviada. Ao sair é descartada.</item>
+        <item quantity="other">%1$d despesas não foram enviadas. Ao sair são descartadas.</item>
+    </plurals>
+    <string name="offline_sign_out_discard">Descartar e sair</string>
+</resources>

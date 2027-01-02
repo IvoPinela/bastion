@@ -58,12 +58,18 @@ interface WorksRepository : DraftStore {
 
     suspend fun expenses(houseId: String): List<Expense>
 
-    /** Returns the id of the new expense. */
-    suspend fun createExpense(houseId: String, expense: NewExpense): String
+    /**
+     * Returns the id of the new expense. With an [id] of the caller's, asking again
+     * with the same one creates nothing new.
+     */
+    suspend fun createExpense(houseId: String, expense: NewExpense, id: String? = null): String
     suspend fun updateExpense(houseId: String, expenseId: String, expense: NewExpense)
     suspend fun deleteExpense(houseId: String, expenseId: String)
 
-    suspend fun uploadFile(houseId: String, expenseId: String, file: PickedFile)
+    /** With an [uploadId], sending the same file again adds nothing. */
+    suspend fun uploadFile(
+        houseId: String, expenseId: String, file: PickedFile, uploadId: String? = null,
+    )
     suspend fun deleteFile(houseId: String, expenseId: String, attachment: Attachment)
 
     /** A link that opens the file and expires within minutes; null in the demo. */

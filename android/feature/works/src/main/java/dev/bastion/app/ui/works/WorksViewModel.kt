@@ -16,6 +16,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.data.RepositoryException
+import dev.bastion.app.data.savedThenFresh
 import dev.bastion.app.data.works.WorksRepository
 import dev.bastion.app.domain.House
 import dev.bastion.app.domain.works.BadFileException
@@ -29,6 +30,7 @@ import dev.bastion.app.domain.works.PickedFile
 import dev.bastion.app.domain.works.Room
 import dev.bastion.app.domain.works.RoomInUseException
 import dev.bastion.app.domain.works.editForm
+import dev.bastion.app.domain.works.withInvoice
 import dev.bastion.app.domain.works.newForm
 import dev.bastion.app.domain.works.validate
 import dev.bastion.app.usecase.works.AddExpenseUseCase
@@ -42,10 +44,14 @@ import dev.bastion.app.usecase.works.EditRoomUseCase
 import dev.bastion.app.usecase.works.FilterExpensesUseCase
 import dev.bastion.app.usecase.works.GetAttachmentUrlUseCase
 import dev.bastion.app.usecase.works.GetWorksUseCase
+import dev.bastion.app.usecase.works.ReadInvoiceUseCase
 import dev.bastion.app.usecase.works.SaveDraftUseCase
 import dev.bastion.app.usecase.works.UpdateHouseUseCase
 import dev.bastion.app.usecase.works.Works
 import dev.bastion.feature.works.R
+import android.os.SystemClock
+import dev.bastion.app.ui.money
+import kotlinx.coroutines.Job
 import java.math.BigDecimal
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -72,6 +78,8 @@ internal data class WorksState(
     val loading: Boolean = true,
     val loadError: String? = null,
     val works: Works? = null,
+    /** False while [works] is saved data: then nothing of it may be changed. */
+    val current: Boolean = false,
     /** A write is in progress. */
     val busy: Boolean = false,
     val tab: Tab = Tab.OVERVIEW,
@@ -82,6 +90,10 @@ internal data class WorksState(
     val form: ExpenseForm? = null,
     val errors: Set<FieldKey> = emptySet(),
     val fileError: Notice? = null,
+    /** When the invoice being read was sent, in elapsed realtime; null when none is. */
+    val readingSince: Long? = null,
+    /** What to look at after an invoice was read, or why it was not. */
+    val readNotes: List<Notice> = emptyList(),
     val dialog: Dialog? = null,
     val dialogError: Notice? = null,
     val notice: Notice? = null,
@@ -111,6 +123,7 @@ internal class WorksViewModel @AssistedInject constructor(
     private val attachmentUrl: GetAttachmentUrlUseCase,
     private val saveDraft: SaveDraftUseCase,
     private val discardDraft: DiscardDraftUseCase,
+    private val invoice: ReadInvoiceUseCase,
     @Assisted private val house: House,
 ) : ViewModel() {
     @AssistedFactory
@@ -138,8 +151,11 @@ internal class WorksViewModel @AssistedInject constructor(
     private suspend fun reload() {
         _state.update { it.copy(loading = true, loadError = null) }
         try {
-            val works = getWorks(house)
-            _state.update { it.copy(loading = false, works = works) }
+            savedThenFresh(_state.value.works == null, { getWorks(house) }) { works, current ->
+                // Still loading while a saved copy waits for the server's answer.
+                _state.update { it.copy(works = works, current = current) }
+            }
+            _state.update { it.copy(loading = false) }
         } catch (e: RepositoryException) {
             _state.update { it.copy(loading = false, loadError = e.message) }
         }
@@ -164,8 +180,26 @@ internal class WorksViewModel @AssistedInject constructor(
 
     fun open(expenseId: String?) = _state.update { it.copy(openExpense = expenseId) }
 
-    fun ask(dialog: Dialog) = _state.update {
-        it.copy(dialog = dialog, dialogError = null, postal = null, postalError = null)
+    /** False, with a notice, while what is shown is saved data. Asks the server again. */
+    private fun editable(): Boolean {
+        val state = _state.value
+        if (state.current) return true
+        notify(Notice(R.string.works_saved_only))
+        if (!state.loading) load()
+        return false
+    }
+
+    fun ask(dialog: Dialog) {
+        val changes = when (dialog) {
+            is Dialog.HouseEdit -> !dialog.create
+            is Dialog.RoomEdit -> dialog.room != null
+            is Dialog.DeleteRoom, is Dialog.DeleteExpense -> true
+            is Dialog.DiscardDraft, Dialog.LeaveEdit -> false
+        }
+        if (changes && !editable()) return
+        _state.update {
+            it.copy(dialog = dialog, dialogError = null, postal = null, postalError = null)
+        }
     }
 
     fun dismiss() {
@@ -282,7 +316,52 @@ internal class WorksViewModel @AssistedInject constructor(
         }
     }
 
+    private var reading: Job? = null
+
+    /** Attaches [file] and fills what is still empty with what the AI reads on [picture]. */
+    fun readInvoice(file: PickedFile, picture: ByteArray) {
+        val formId = _state.value.form?.id ?: return
+        cancelReading()
+        addFiles(listOf(file), null)
+        if (!invoice.available) {
+            _state.update { it.copy(readNotes = listOf(Notice(R.string.works_read_demo))) }
+            return
+        }
+        _state.update { it.copy(readingSince = SystemClock.elapsedRealtime()) }
+        reading = viewModelScope.launch {
+            try {
+                val found = invoice(house.id, picture)
+                _state.update { state ->
+                    val form = state.form?.takeIf { it.id == formId } ?: return@update state
+                    val filled = form.withInvoice(found)
+                    val notes = if (found.isEmpty) {
+                        listOf(Notice(R.string.works_read_nothing))
+                    } else listOfNotNull(
+                        Notice(R.string.works_read_check),
+                        Notice(R.string.works_read_kept).takeIf { !filled.complete },
+                        found.total?.let { Notice(R.string.works_read_total, money(it)) },
+                        Notice(R.string.works_read_unmatched).takeIf { !found.checked },
+                    )
+                    state.copy(
+                        form = filled.form, errors = emptySet(), readingSince = null,
+                        readNotes = notes,
+                    )
+                }
+            } catch (e: RepositoryException) {
+                val why = Notice(R.string.works_read_failed, e.message.orEmpty())
+                _state.update { it.copy(readingSince = null, readNotes = listOf(why)) }
+            }
+        }
+    }
+
+    /** The server may finish the reading anyway; its answer is not used. */
+    fun cancelReading() {
+        reading?.cancel()
+        _state.update { it.copy(readingSince = null, readNotes = emptyList()) }
+    }
+
     private fun showForm(form: ExpenseForm) {
+        cancelReading()
         opened = form
         _state.update { it.copy(form = form, errors = emptySet(), fileError = null) }
     }
@@ -292,11 +371,14 @@ internal class WorksViewModel @AssistedInject constructor(
         showForm(newForm(house.id, works.expenses, works.rooms, LocalDate.now()))
     }
 
-    fun edit(expense: Expense) = showForm(editForm(house.id, expense))
+    fun edit(expense: Expense) {
+        if (editable()) showForm(editForm(house.id, expense))
+    }
 
     /** A room or material may have been deleted since the draft was saved. */
     fun resume(draft: ExpenseForm) {
         val works = _state.value.works ?: return
+        if (draft.expenseId != null && !editable()) return
         val rooms = works.rooms.map { it.id }.toSet()
         val materials = works.materials.map { it.id }.toSet()
         showForm(
@@ -355,8 +437,11 @@ internal class WorksViewModel @AssistedInject constructor(
         load()
     }
 
-    fun closeForm() = _state.update {
-        it.copy(form = null, errors = emptySet(), fileError = null, dialog = null)
+    fun closeForm() {
+        cancelReading()
+        _state.update {
+            it.copy(form = null, errors = emptySet(), fileError = null, dialog = null)
+        }
     }
 
     fun save() {
@@ -375,14 +460,18 @@ internal class WorksViewModel @AssistedInject constructor(
         viewModelScope.launch {
             try {
                 val id = form.expenseId
+                var sent = true
                 if (id == null) {
-                    addExpense(house.id, expense)
+                    sent = addExpense(house.id, expense)
                 } else {
                     val kept = form.stored.map { it.id }.toSet()
                     val removed = opened?.stored.orEmpty().filterNot { it.id in kept }
                     editExpense(house.id, id, expense, removed)
                 }
-                finishForm(form, Notice(R.string.works_expense_saved))
+                finishForm(
+                    form,
+                    Notice(if (sent) R.string.works_expense_saved else R.string.works_expense_pending),
+                )
             } catch (e: FilesNotSavedException) {
                 // The expense exists: saving the form again would repeat it.
                 finishForm(form, failure(e))

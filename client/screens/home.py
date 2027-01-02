@@ -103,6 +103,8 @@ def home_view(app) -> list[ft.Control]:
             _mode(app, ft.Icons.REAL_ESTATE_AGENT_OUTLINED, tr("Property and works"),
                   tr("Budget, expenses, loan, value and floor plan."), 0,
                   [pair(tr("Spent"), money(summary.house.spent.total))]),
+            _mode(app, ft.Icons.TIMELINE_OUTLINED, tr("House timeline"),
+                  tr("Works, payments, tenants, repairs and photos, newest first."), 10, []),
             _mode(app, ft.Icons.SECURITY_OUTLINED, tr("Cybersecurity"),
                   tr("Devices on your network, open ports and alerts."), 5, security),
             _mode(app, ft.Icons.LIGHTBULB_OUTLINE, tr("Smart home"),

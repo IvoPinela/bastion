@@ -5,6 +5,7 @@ import re
 from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import AfterValidator, Field, StringConstraints
 
@@ -106,3 +107,6 @@ class BudgetDocument(BudgetData):
     nothing was saved yet; it is kept in its own column, not in the document."""
 
     version: int = Field(0, ge=0)
+    applied: list[UUID] | None = Field(None, max_length=100)
+    """Ids of the expenses a phone has already added, so that one sent again after
+    a lost answer is not counted twice. Kept as it was when a sender omits it."""

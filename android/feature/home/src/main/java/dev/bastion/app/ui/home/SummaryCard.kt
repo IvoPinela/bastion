@@ -1,5 +1,7 @@
 package dev.bastion.app.ui.home
 
+import dev.bastion.app.ui.dateText
+import dev.bastion.app.ui.money
 import dev.bastion.app.ui.FloatCard
 import dev.bastion.app.ui.magnetic
 import androidx.compose.foundation.layout.Arrangement
@@ -37,9 +39,6 @@ import dev.bastion.app.ui.parseAmount
 import dev.bastion.app.usecase.Summary
 import dev.bastion.feature.home.R
 import java.math.BigDecimal
-import java.math.RoundingMode
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 private val CATEGORY_NAMES = listOf(
     "" to R.string.home_cat_auto, "food" to R.string.home_cat_food,
@@ -48,9 +47,6 @@ private val CATEGORY_NAMES = listOf(
     "leisure" to R.string.home_cat_leisure, "shopping" to R.string.home_cat_shopping,
     "other" to R.string.home_cat_other,
 )
-
-private fun euros(value: BigDecimal) =
-    "€" + String.format(Locale.US, "%,.2f", value.setScale(2, RoundingMode.HALF_UP))
 
 @Composable
 private fun Figure(label: String, value: String) {
@@ -67,12 +63,12 @@ internal fun SummaryCard(summary: Summary, onAdd: (BigDecimal, String, String) -
         Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.home_summary),
                 style = MaterialTheme.typography.titleMedium)
-            summary.left?.let { Figure(stringResource(R.string.home_left), euros(it)) }
-            summary.spent?.let { Figure(stringResource(R.string.home_spent), euros(it)) }
+            summary.left?.let { Figure(stringResource(R.string.home_left), money(it)) }
+            summary.spent?.let { Figure(stringResource(R.string.home_spent), money(it)) }
             summary.due.forEach { alert ->
                 val name = if (alert.kind == "reminder") alert.subject
                 else stringResource(title(alert.kind))
-                Figure(name, alert.due.format(DateTimeFormatter.ofPattern("dd/MM")))
+                Figure(name, dateText(alert.due))
             }
             summary.alerts?.let { Figure(stringResource(R.string.home_network), it.toString()) }
             Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth().magnetic()) {
@@ -89,7 +85,7 @@ internal fun SummaryCard(summary: Summary, onAdd: (BigDecimal, String, String) -
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ExpenseDialog(onClose: () -> Unit, onSave: (BigDecimal, String, String) -> Unit) {
+internal fun ExpenseDialog(onClose: () -> Unit, onSave: (BigDecimal, String, String) -> Unit) {
     var amount by rememberSaveable { mutableStateOf("") }
     var what by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }

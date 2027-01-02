@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.material.icons.Icons
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,12 +24,18 @@ import dev.bastion.feature.finance.R
 import dev.bastion.app.domain.finance.spending
 
 @Composable
-internal fun MoneyScreen(house: House) {
+internal fun MoneyScreen(house: House, openSpending: Boolean = false, onOpened: () -> Unit = {}) {
     val model = hiltViewModel<MoneyViewModel, MoneyViewModel.Factory>(
         key = "finance-money-${house.id}",
     ) { it.create(house.id) }
     var section by rememberSaveable { mutableStateOf("month") }
     var dialog by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(openSpending) {
+        if (openSpending) {
+            section = "spending"
+            onOpened()
+        }
+    }
     LoadPage(model) { overview ->
         PillTabs(
             listOf(

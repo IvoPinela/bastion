@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.finance
 
+import dev.bastion.app.domain.withEuro
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -61,11 +62,11 @@ private fun short(value: Double): String {
     val sign = if (value < 0) "-" else ""
     val size = abs(value)
     fun one(v: Double) = String.format(Locale.getDefault(), "%.1f", v)
-    return sign + "€" + when {
+    return sign + withEuro(when {
         size >= 1_000_000 -> one(size / 1_000_000) + "M"
         size >= 1_000 -> one(size / 1_000) + "k"
         else -> String.format(Locale.getDefault(), "%.0f", size)
-    }
+    })
 }
 
 /** The line's value at [x], between its points; null outside it. */

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.bastion.app.data.RepositoryException
+import dev.bastion.app.data.savedThenFresh
 import dev.bastion.app.domain.DueAlert
 import dev.bastion.app.domain.TaxSummary
 import dev.bastion.app.usecase.AddReminderUseCase
@@ -71,9 +72,13 @@ class AgendaViewModel @Inject constructor(
     }
 
     private suspend fun refresh(houseId: String) {
-        val alerts = getAlerts(houseId)
-        val tax = getTax(houseId, mutable.value.year)
-        mutable.update { it.copy(loading = false, alerts = alerts, tax = tax, error = null) }
+        val year = mutable.value.year
+        savedThenFresh(
+            nothingShown = mutable.value.loading,
+            load = { getAlerts(houseId) to getTax(houseId, year) },
+        ) { (alerts, tax), _ ->
+            mutable.update { it.copy(loading = false, alerts = alerts, tax = tax, error = null) }
+        }
     }
 
     private fun run(block: suspend () -> Unit) {

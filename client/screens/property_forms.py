@@ -12,7 +12,7 @@ from data.models import (
 )
 from data.repository import RepositoryError
 from i18n import tr
-from logic.formatting import parse_amount
+from logic.formatting import date_text, parse_amount, parse_day
 from screens.common import DECIMAL_KEYBOARD, M, TOUCH, secondary_button
 
 
@@ -61,9 +61,9 @@ def _number(field: ft.TextField, required: bool = False) -> Decimal | None:
 
 def _date(field: ft.TextField) -> date | None:
     try:
-        value = date.fromisoformat(field.value.strip())
+        value = parse_day(field.value)
     except ValueError:
-        field.error = tr("Use year-month-day, for example 2026-12-31.")
+        field.error = tr("Use day/month/year, for example 31/12/2026.")
         return None
     field.error = None
     return value
@@ -153,8 +153,8 @@ def edit_profile(app) -> None:
         value=f"{profile.appraisal_value:.2f}" if profile.appraisal_value else "", **_MONEY,
     )
     appraised = ft.TextField(
-        label=tr("Appraisal date (year-month-day)"),
-        value=profile.appraisal_date.isoformat() if profile.appraisal_date else "",
+        label=tr("Appraisal date (day/month/year)"),
+        value=date_text(profile.appraisal_date) if profile.appraisal_date else "",
     )
 
     def pick_street(e):
@@ -235,7 +235,7 @@ def add_payment(app) -> None:
     house_id = app.house.id
     amount = ft.TextField(label=tr("Amount"), autofocus=True, **_MONEY)
     what = ft.TextField(label=tr("What for (optional)"), max_length=200)
-    when = ft.TextField(label=tr("Date"), value=date.today().isoformat())
+    when = ft.TextField(label=tr("Date"), value=date_text(date.today()))
 
     def submit():
         value, paid_on = _number(amount, required=True), _date(when)

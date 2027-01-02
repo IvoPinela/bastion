@@ -1,0 +1,16 @@
+<resources>
+    <string name="home_expense_saved">Expense saved</string>
+    <string name="notify_settings">Notifications and widget</string>
+    <string name="notify_blocked">Notifications are turned off for Bastion.</string>
+    <string name="notify_allow">Allow notifications</string>
+    <string name="notify_on_rent">Late rent</string>
+    <string name="notify_on_imi">Property tax (IMI)</string>
+    <string name="notify_on_insurance">Insurance ending</string>
+    <string name="notify_on_limits">Limit or allowance nearly spent</string>
+    <string name="notify_on_deadlines">Contracts, certificates and other reminders</string>
+    <string name="notify_on_network">Network alerts</string>
+    <string name="notify_on_homes">New homes like yours</string>
+    <string name="notify_note">For insurance, add a reminder with “insurance” in its name and the date it ends.</string>
+    <string name="widget_show_amount">Show this month’s spending on the home-screen widget</string>
+    <string name="notify_on_statements">Bank statement read</string>
+</resources>

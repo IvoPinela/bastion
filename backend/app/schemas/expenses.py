@@ -60,6 +60,8 @@ class ExpenseLineRead(ResponseModel):
 
 
 class ExpenseCreate(RequestModel):
+    id: UUID | None = None
+    """Chosen by the sender so that sending the same expense again creates nothing."""
     spent_on: date
     supplier: Name
     note: Text | None = None

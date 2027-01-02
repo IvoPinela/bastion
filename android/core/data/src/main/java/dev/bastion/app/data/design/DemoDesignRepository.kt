@@ -1,5 +1,6 @@
 package dev.bastion.app.data.design
 
+import dev.bastion.app.data.demoText
 import dev.bastion.app.domain.design.FurnitureKind
 import dev.bastion.app.domain.design.HouseRoom
 import dev.bastion.app.domain.design.ItemKind
@@ -22,11 +23,11 @@ import java.util.UUID
 /** An invented plan kept in memory, with invented suggestions instead of a model. */
 class DemoDesignRepository : DesignRepository {
     private val rooms = mutableListOf(
-        PlanRoom("living", "Living room", 0.04, 0.05, 0.52, 0.5, "#FAF3E0", "#C8A27A", 460),
-        PlanRoom("kitchen", "Kitchen", 0.56, 0.05, 0.40, 0.38, "#FAFAFA", "#D7CCC8", 340),
-        PlanRoom("bathroom", "Bathroom", 0.56, 0.43, 0.40, 0.24, "#CDE7F0", "#B0BEC5", 300),
-        PlanRoom("bedroom", "Bedroom", 0.04, 0.55, 0.52, 0.40, "#E3E3E8", "#C8A27A", 420),
-        PlanRoom("hall", "Hall", 0.56, 0.67, 0.40, 0.28, "#FAF3E0", "#A1887F", 270),
+        PlanRoom("living", demoText("Living room"), 0.04, 0.05, 0.52, 0.5, "#FAF3E0", "#C8A27A", 460),
+        PlanRoom("kitchen", demoText("Kitchen"), 0.56, 0.05, 0.40, 0.38, "#FAFAFA", "#D7CCC8", 340),
+        PlanRoom("bathroom", demoText("Bathroom"), 0.56, 0.43, 0.40, 0.24, "#CDE7F0", "#B0BEC5", 300),
+        PlanRoom("bedroom", demoText("Bedroom"), 0.04, 0.55, 0.52, 0.40, "#E3E3E8", "#C8A27A", 420),
+        PlanRoom("hall", demoText("Hall"), 0.56, 0.67, 0.40, 0.28, "#FAF3E0", "#A1887F", 270),
     )
     private val items = mutableListOf<PlanItem>()
     private val pieces = mutableListOf<Piece>()
@@ -99,12 +100,12 @@ class DemoDesignRepository : DesignRepository {
     }
 
     override suspend fun houseRooms(houseId: String) =
-        listOf("Living room", "Kitchen", "Bedroom").map { HouseRoom("house-$it", it) }
+        listOf("Living room", "Kitchen", "Bedroom").map { HouseRoom("house-$it", demoText(it)) }
 
     override suspend fun devices(houseId: String) = listOf(
-        PlanDevice("Router", "house-Living room", false),
-        PlanDevice("Television", "house-Living room", false),
-        PlanDevice("Unknown device", "house-Bedroom", true),
+        PlanDevice(demoText("Router"), "house-Living room", false),
+        PlanDevice(demoText("Television"), "house-Living room", false),
+        PlanDevice(demoText("Unknown device"), "house-Bedroom", true),
     )
 
     override suspend fun planDocuments(houseId: String) = documents.toList()
@@ -141,8 +142,8 @@ class DemoDesignRepository : DesignRepository {
     }
 
     override suspend fun seeRooms(houseId: String, documentId: String) = listOf(
-        SeenRoom("Balcony", 0.1, 0.0, 0.3, 0.05),
-        SeenRoom("Kitchen", 0.56, 0.05, 0.40, 0.38),
+        SeenRoom(demoText("Balcony"), 0.1, 0.0, 0.3, 0.05),
+        SeenRoom(demoText("Kitchen"), 0.56, 0.05, 0.40, 0.38),
     )
 
     override suspend fun seeFurniture(houseId: String, roomId: String) = listOf(
@@ -153,7 +154,7 @@ class DemoDesignRepository : DesignRepository {
     private fun seedItems() {
         fun add(room: String?, kind: ItemKind, detail: String, year: Int = 0,
                 status: ItemStatus = ItemStatus.NOT_SET) {
-            items += PlanItem(newId(), kind, room, detail, year, status)
+            items += PlanItem(newId(), kind, room, demoText(detail), year, status)
         }
         val done = ItemStatus.DONE
         val planned = ItemStatus.PLANNED

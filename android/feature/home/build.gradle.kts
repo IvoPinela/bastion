@@ -14,6 +14,9 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        unitTests { isIncludeAndroidResources = true }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -35,4 +38,6 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(libs.coroutines)
     testImplementation(libs.junit)
+    testImplementation(project(":core:testing"))
+    debugImplementation(libs.compose.ui.test.manifest)
 }

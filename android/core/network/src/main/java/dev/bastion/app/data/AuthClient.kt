@@ -32,7 +32,7 @@ class Session(val accessToken: String, val refreshToken: String, val expiresAtMi
 private val JSON_TYPE = "application/json; charset=utf-8".toMediaType()
 
 /** Email and password sign-in with Supabase Auth, using the publishable key. */
-class AuthClient(
+open class AuthClient(
     supabaseUrl: String,
     private val key: String,
     private val messages: Messages,
@@ -53,7 +53,7 @@ class AuthClient(
         RepositoryException(messages[R.string.login_error_credentials]),
     )
 
-    suspend fun refresh(refreshToken: String): Session = token(
+    open suspend fun refresh(refreshToken: String): Session = token(
         "refresh_token",
         JSONObject().put("refresh_token", refreshToken),
         SignedOutException(messages[R.string.login_error_session_ended]),
@@ -96,8 +96,10 @@ class AuthClient(
             http.newCall(request).execute().use { response ->
                 when {
                     response.code == 429 ->
-                        throw RepositoryException(messages[R.string.login_error_too_many])
+                        throw UnreachableException(messages[R.string.login_error_too_many])
                     response.code in listOf(400, 401, 403, 422) -> throw refused
+                    response.code >= 500 ->
+                        throw UnreachableException(messages[R.string.login_error_service])
                     !response.isSuccessful -> throw problem
                 }
                 val data = JSONObject(response.body?.string().orEmpty())
@@ -108,7 +110,7 @@ class AuthClient(
                 )
             }
         } catch (e: IOException) {
-            throw RepositoryException(messages[R.string.login_error_unreachable])
+            throw UnreachableException(messages[R.string.login_error_unreachable])
         } catch (e: JSONException) {
             throw problem
         }

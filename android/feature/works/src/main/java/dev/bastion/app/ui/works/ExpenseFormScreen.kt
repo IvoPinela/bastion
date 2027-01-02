@@ -112,6 +112,7 @@ internal fun ExpenseFormScreen(
                 .verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (form.expenseId == null) ReadInvoiceCard(model, state)
             SupplierCard(model, state, works, form)
             form.lines.forEachIndexed { index, line ->
                 key(index, form.lines.size) { LineCard(model, state, works, form, index, line) }
@@ -236,7 +237,8 @@ private fun SupplierCard(model: WorksViewModel, state: WorksState, works: Works,
                 TextButton(
                     onClick = {
                         picker.selectedDateMillis?.let {
-                            model.change(form.copy(spentOn = LocalDate.ofEpochDay(it / DAY_MILLIS)))
+                            val day = LocalDate.ofEpochDay(it / DAY_MILLIS)
+                            model.change(form.copy(spentOn = day, dateChosen = true))
                         }
                         picking = false
                     },
@@ -266,7 +268,7 @@ private fun LineCard(
 
     var expanded by remember { mutableStateOf(false) }
     // A section holding an error is shown, so that the error can be seen.
-    val open = expanded || listOf(Field.RATE, Field.VAT, Field.MATERIAL).any { key(it) in state.errors }
+    val open = expanded || line.vat.isNotBlank() && state.readNotes.isNotEmpty() || listOf(Field.RATE, Field.VAT, Field.MATERIAL).any { key(it) in state.errors }
 
     Section {
         if (form.lines.size > 1) {
@@ -303,7 +305,7 @@ private fun LineCard(
         }
         if (open) {
             Input(
-                line.rate, { set(line.copy(rate = it), Field.RATE) }, R.string.works_vat_rate,
+                line.rate, { set(line.copy(rate = it, rateChosen = true), Field.RATE) }, R.string.works_vat_rate,
                 error = R.string.works_error_rate.takeIf { key(Field.RATE) in state.errors },
                 number = true, suffix = "%",
             )

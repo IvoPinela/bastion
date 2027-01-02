@@ -47,7 +47,7 @@ def test_formatting():
     assert rate(D("23.00")) == "23%" and rate(D("0.00")) == "0%" and rate(D("6.5")) == "6.5%"
     assert day(TODAY, TODAY) == "Today"
     assert day(date(2026, 12, 29), TODAY) == "Yesterday"
-    assert day(date(2026, 1, 5), TODAY) == "5 Jan 2026"
+    assert day(date(2026, 1, 5), TODAY) == "05/01/2026"
 
 
 def filled(house_id, **line):

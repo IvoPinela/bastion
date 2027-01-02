@@ -56,7 +56,6 @@ Other house costs|Outros custos da casa|Otros costes de la casa|Autres frais du 
 Food paid with your money|Alimentação paga com o teu dinheiro|Comida pagada con tu dinero|Nourriture payée avec votre argent|Essen aus eigenem Geld
 Other expenses|Outras despesas|Otros gastos|Autres dépenses|Sonstige Ausgaben
 Series, for example F|Série, por exemplo F|Serie, por ejemplo F|Série, par exemple F|Serie, z. B. F
-Date of subscription, YYYY-MM-DD|Data de subscrição, AAAA-MM-DD|Fecha de suscripción, AAAA-MM-DD|Date de souscription, AAAA-MM-JJ|Zeichnungsdatum, JJJJ-MM-TT
 Never type account or card numbers.|Nunca escrevas números de conta ou de cartão.|Nunca escribas números de cuenta o tarjeta.|Ne saisissez jamais de numéros de compte ou de carte.|Nie Konto- oder Kartennummern eingeben.
 Update balances|Atualizar saldos|Actualizar saldos|Mettre à jour les soldes|Stände aktualisieren
 Certificates|Certificados|Certificados|Certificats|Zertifikate
@@ -112,7 +111,6 @@ Repay the loan or save|Amortizar ou poupar|Amortizar o ahorrar|Rembourser ou ép
 Compares paying part of the loan now with keeping the money saved.|Compara pagar parte do crédito agora com manter o dinheiro poupado.|Compara amortizar ahora con mantener el ahorro.|Compare rembourser maintenant et garder l'épargne.|Vergleicht Sondertilgung mit Weitersparen.
 Add your payments to be warned before they are due.|Adiciona os teus pagamentos para seres avisado antes.|Añade tus pagos para recibir aviso antes.|Ajoutez vos paiements pour être averti avant.|Zahlungen eintragen, um vorher gewarnt zu werden.
 Type your net salary, meal allowance and expenses to see what is left.|Escreve o salário líquido, subsídio de alimentação e despesas para veres o que sobra.|Escribe sueldo neto, dieta y gastos para ver lo que queda.|Saisissez salaire net, repas et dépenses pour voir le reste.|Nettogehalt, Essenszuschuss und Ausgaben eingeben, um den Rest zu sehen.
-Use the form YYYY-MM-DD.|Usa o formato AAAA-MM-DD.|Usa el formato AAAA-MM-DD.|Format AAAA-MM-JJ.|Format JJJJ-MM-TT verwenden.
 Type your salary in My month first.|Escreve primeiro o salário em O meu mês.|Escribe antes el sueldo en Mi mes.|Saisissez d'abord le salaire dans Mon mois.|Zuerst das Gehalt unter Mein Monat eingeben.
 If the Euribor rises|Se a Euribor subir|Si sube el Euríbor|Si l'Euribor monte|Wenn der Euribor steigt
 The Euribor is the market rate that moves a variable loan.|A Euribor é a taxa de mercado que mexe no crédito variável.|El Euríbor es el tipo de mercado que mueve el préstamo variable.|L'Euribor est le taux de marché des prêts variables.|Der Euribor ist der Marktzins variabler Kredite.

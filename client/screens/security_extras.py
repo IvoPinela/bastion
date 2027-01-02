@@ -9,6 +9,7 @@ import flet as ft
 
 from data.repository import RepositoryError
 from i18n import tr
+from logic.formatting import date_text
 from logic.export import pdf, xlsx
 from logic.security_plan import (
     Action, actions, device_label, device_score, exposure, recent_changes, score_level,
@@ -106,7 +107,7 @@ def report_pdf(house: str, devices, status, find_risk) -> bytes:
     for severity, subject, why, what in todo:
         lines += [f"{severity} {subject[:40]}", *_wrap(why), *_wrap(what), ""]
     return pdf(f"Bastion - {tr('Security report')} - {house}", [
-        (tr("Status"), [date.today().isoformat(), status.headline, *_wrap(status.detail)]),
+        (tr("Status"), [date_text(date.today()), status.headline, *_wrap(status.detail)]),
         (tr("What to do first"),
          lines or _wrap(tr("Nothing to do from what the last scan saw."))),
         (tr("Devices ({0})", len(devices)), listed),

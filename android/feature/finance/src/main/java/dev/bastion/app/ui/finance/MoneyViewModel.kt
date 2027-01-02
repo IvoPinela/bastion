@@ -1,8 +1,10 @@
 package dev.bastion.app.ui.finance
 
-import dev.bastion.app.usecase.finance.ReadStatementImageUseCase
-import dev.bastion.app.data.RepositoryException
-import kotlinx.coroutines.launch
+import dev.bastion.app.usecase.finance.BackgroundStatementUseCase
+import dev.bastion.app.data.statement.StatementReading
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.assisted.Assisted
@@ -60,7 +62,7 @@ internal class MoneyViewModel @AssistedInject constructor(
     private val importStatement: ImportStatementUseCase,
     private val changeMovement: ChangeMovementUseCase,
     private val saveLimits: SaveLimitsUseCase,
-    private val readImage: ReadStatementImageUseCase,
+    private val statement: BackgroundStatementUseCase,
     @Assisted houseId: String,
 ) : LoadViewModel<MoneyOverview>(
     { loadMoney(houseId) },
@@ -76,22 +78,30 @@ internal class MoneyViewModel @AssistedInject constructor(
     /** Payments added by the last statement; -1 when it held none. */
     val imported: StateFlow<Int?> = mutableImported.asStateFlow()
 
-    private val mutableImage = MutableStateFlow(ImageReading())
-    val image: StateFlow<ImageReading> = mutableImage.asStateFlow()
+    private val demo = MutableStateFlow(false)
+
+    /** The screenshot being read, or what was read on it, kept outside this screen. */
+    val image: StateFlow<ImageReading> = combine(statement.reading, demo) { reading, noServer ->
+        ImageReading(
+            busy = reading == StatementReading.Reading,
+            text = (reading as? StatementReading.Ready)?.text,
+            demo = noServer,
+            problem = (reading as? StatementReading.Failed)?.message,
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, ImageReading())
 
     fun screenshot(data: ByteArray) {
-        mutableImage.value = ImageReading(busy = true)
-        viewModelScope.launch {
-            mutableImage.value = try {
-                val text = readImage(data)
-                ImageReading(text = text, demo = text == null)
-            } catch (e: RepositoryException) {
-                ImageReading(problem = e.message)
-            }
-        }
+        demo.value = !statement.start(data)
     }
 
-    fun import(text: String) = act { mutableImported.value = importStatement(text) ?: -1 }
+    fun discardScreenshot() = statement.done()
+
+    fun import(text: String) = act {
+        val added = importStatement(text)
+        mutableImported.value = added ?: -1
+        // Kept while nothing could be read from it, so that it can be corrected.
+        if (added != null) statement.done()
+    }
     fun invest(old: Investment?, new: Investment) = act { saveInvestment(old, new) }
     fun delete(item: Investment) = act(R.string.finance_deleted) { deleteInvestment(item) }
     fun category(item: Movement, category: String) = act { changeMovement.category(item, category) }

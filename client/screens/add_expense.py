@@ -1,6 +1,8 @@
 """Quick expense entry: essentials first, everything else on demand."""
 
+import asyncio
 from datetime import date, datetime
+from decimal import Decimal
 
 import flet as ft
 
@@ -8,7 +10,9 @@ from attachment import ALLOWED_EXTENSIONS, MAX_FILE_BYTES, AttachmentError, form
 from data.models import LineKind
 from data.repository import RepositoryError
 from logic.formatting import day, money, rate
-from logic.forms import MAX_LINES, ExpenseForm, LineForm, line_values, totals, validate
+from logic.forms import (
+    MAX_LINES, ExpenseForm, LineForm, fill_from_invoice, line_values, totals, validate,
+)
 from logic.insights import recent_suppliers
 from screens.common import (
     DECIMAL_KEYBOARD, M, S, TOUCH, card, heading, muted, secondary_button, status_line, title,
@@ -27,6 +31,10 @@ class AddExpenseScreen:
         self.file_error = ""
         self.open_lines: set[int] = set()
         self.show_more = False
+        self.reading: object | None = None
+        """A new object for each invoice being read; None when not reading."""
+        self.reading_text = muted("")
+        self.read_note = ""
         self.total_text = ft.Text(size=20, weight=ft.FontWeight.W_700)
         self.vat_text = muted("")
         self.line_texts: list[ft.Text] = []
@@ -42,6 +50,8 @@ class AddExpenseScreen:
 
         def handle(e):
             setattr(target, name, e.control.value)
+            if name == "rate":
+                target.rate_chosen = True
             if self.errors.pop(key, None):
                 e.control.error = None
             self.error_line.visible = bool(self.errors)
@@ -110,6 +120,7 @@ class AddExpenseScreen:
                 # The client sends UTC; bring it back to the local day.
                 value = value.astimezone().date() if value.tzinfo else value.date()
             self.form.spent_on = value
+            self.form.date_chosen = True
             self._refresh()
 
         self.app.page.show_dialog(
@@ -135,6 +146,97 @@ class AddExpenseScreen:
     def _remove_file(self, index: int) -> None:
         del self.form.attachments[index]
         self._refresh()
+
+    def read_invoice(self, files) -> None:
+        """Attach the picked invoice and let the local AI fill in what is still empty."""
+        count = len(self.form.attachments)
+        self.add_files(files)
+        if len(self.form.attachments) == count:
+            return  # refused: add_files says why
+        data = self.form.attachments[count].data
+        self.reading = token = object()
+        self.read_note = ""
+        self.reading_text.value = tr("Reading the invoice. This can take over a minute.")
+        self._refresh()
+
+        def work():
+            try:
+                found = self.app.repo.read_invoice(self.form.house_id, data)
+            except RepositoryError as error:
+                found, note = None, str(error)
+            # Cancelled, or the form is no longer open.
+            if self.reading is not token or self.app.form_screen is not self:
+                return
+            self.reading = None
+            if found is not None:
+                note = self._apply(found)
+            self.read_note = note
+            self._refresh()
+
+        page = self.app.page
+        run = getattr(page, "run_thread", None)
+        run(work) if run else work()
+        ticker = getattr(page, "run_task", None)
+        if ticker and self.reading is token:
+            ticker(self._tick, token)
+
+    async def _tick(self, token) -> None:
+        seconds = 0
+        while self.reading is token and self.app.form_screen is self:
+            self.reading_text.value = tr(
+                "Reading the invoice: {0} s. This can take over a minute.", seconds)
+            try:
+                self.reading_text.update()
+            except RuntimeError:  # being redrawn
+                pass
+            await asyncio.sleep(1)
+            seconds += 1
+
+    def _apply(self, found: dict) -> str:
+        """Fill the form and say what the user should look at."""
+        if not (found["supplier"] or found["date"] or found["lines"] or found["total"]):
+            return tr("Nothing could be read on it. Type the expense by hand.")
+        complete = fill_from_invoice(self.form, found)
+        self.errors = {}
+        self.open_lines = {i for i, line in enumerate(self.form.lines) if line.vat}
+        notes = [tr("Check everything before saving.")]
+        if not complete:
+            notes.append(tr("What you had already typed was not changed."))
+        if found["total"]:
+            notes.append(tr("Total on the invoice: {0}.", money(Decimal(found["total"]))))
+        if not found["checked"]:
+            notes.append(tr("The amounts read do not add up to it: check them."))
+        return " ".join(notes)
+
+    def cancel_reading(self) -> None:
+        self.reading = None
+        self.read_note = ""
+        self._refresh()
+
+    def _read_card(self) -> ft.Control | None:
+        picker = getattr(self.app, "invoice_picker", None)
+        if picker is None:
+            return None
+        if self.reading:
+            return card(
+                ft.ProgressBar(bar_height=8, border_radius=4),
+                self.reading_text,
+                muted(tr("You can keep typing: what you type is not replaced.")),
+                secondary_button(
+                    tr("Cancel and type by hand"), lambda e: self.cancel_reading(), ft.Icons.CLOSE),
+            )
+        controls: list[ft.Control] = [
+            ft.OutlinedButton(
+                tr("Read an invoice"), icon=ft.Icons.DOCUMENT_SCANNER_OUTLINED, height=TOUCH,
+                action=ft.PickFiles(
+                    picker, file_type=ft.FilePickerFileType.CUSTOM,
+                    allowed_extensions=["jpg", "jpeg", "png", "pdf"], with_data=True),
+            ),
+            muted(tr("The AI on your computer fills in the expense. You check it and save.")),
+        ]
+        if self.read_note:
+            controls.append(status_line(ft.Icons.INFO_OUTLINE, self.read_note))
+        return card(*controls)
 
     def save(self) -> None:
         new, self.errors = validate(self.form)
@@ -329,6 +431,9 @@ class AddExpenseScreen:
                 ]
             )
         ]
+        reader = self._read_card()
+        if reader:
+            controls.append(reader)
         controls += [
             self._line_card(i, line, rooms, materials) for i, line in enumerate(self.form.lines)
         ]

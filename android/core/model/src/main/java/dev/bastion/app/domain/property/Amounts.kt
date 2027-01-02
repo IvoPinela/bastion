@@ -1,5 +1,6 @@
 package dev.bastion.app.domain.property
 
+import dev.bastion.app.domain.localDecimals
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
@@ -54,4 +55,4 @@ fun plain(value: BigDecimal): String =
 
 /** "3.05%", with at most [decimals] decimals. */
 fun percent(value: BigDecimal, decimals: Int = 2): String =
-    plain(value.setScale(decimals, RoundingMode.HALF_EVEN)) + "%"
+    localDecimals(plain(value.setScale(decimals, RoundingMode.HALF_EVEN))) + "%"

@@ -17,9 +17,9 @@
     <string name="agenda_done">Done</string>
     <string name="agenda_delete">Delete</string>
     <string name="agenda_tax">Summary for the income tax</string>
-    <string name="agenda_income">Rent received: €%1$s</string>
-    <string name="agenda_expenses">Expenses that may count: €%1$s</string>
-    <string name="agenda_check">Works to check: €%1$s</string>
+    <string name="agenda_income">Rent received: %1$s</string>
+    <string name="agenda_expenses">Expenses that may count: %1$s</string>
+    <string name="agenda_check">Works to check: %1$s</string>
     <string name="agenda_share">Share for Excel</string>
     <string name="agenda_note">A help, not tax advice. Confirm with an accountant or on the Portal das Finanças.</string>
     <string name="agenda_backup">Backup</string>

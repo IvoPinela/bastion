@@ -127,7 +127,7 @@
     <string name="works_material_name">Material name</string>
     <string name="works_description">Description</string>
     <string name="works_attach">Attach photo or PDF</string>
-    <string name="works_attach_hint">Optional. Up to 10 MB each. For a paper invoice, take a photo first.</string>
+    <string name="works_attach_hint">Optional. Up to 10 MB each.</string>
     <string name="works_total_value">Total %1$s</string>
     <string name="works_save_expense">Save expense</string>
     <string name="works_kind_material">Material</string>
@@ -147,4 +147,22 @@
     <string name="works_house_save">Save</string>
     <string name="works_house_cancel">Cancel</string>
     <string name="works_house_details_failed">House saved, but not the address or condominium: %1$s</string>
+    <string name="works_read_title">Read an invoice</string>
+    <string name="works_read_hint">Your server\'s AI fills in the expense. You check it and save.</string>
+    <string name="works_read_camera">Take photo</string>
+    <string name="works_read_pick">Choose picture or PDF</string>
+    <string name="works_read_progress">Reading the invoice: %1$d s. This can take over a minute.</string>
+    <string name="works_read_typing">You can keep typing: what you type is not replaced.</string>
+    <string name="works_read_cancel">Cancel and type by hand</string>
+    <string name="works_read_check">Check everything before saving.</string>
+    <string name="works_read_kept">What you had already typed was not changed.</string>
+    <string name="works_read_total">Total on the invoice: %1$s.</string>
+    <string name="works_read_unmatched">The amounts read do not add up to it: check them.</string>
+    <string name="works_read_nothing">Nothing could be read on it. Type the expense by hand.</string>
+    <string name="works_read_failed">The invoice was not read. %1$s Check that Ollama is running on your computer, or type it by hand.</string>
+    <string name="works_read_demo">The demo cannot read invoices: it needs your server. The file stays attached.</string>
+    <string name="works_read_no_camera">No camera app was found.</string>
+    <string name="works_expense_pending">Saved on this phone. It is sent when the connection returns.</string>
+    <string name="works_saved_only">These are saved figures. Editing works once the server has answered.</string>
+    <string name="works_shared_waits">The shared invoice opens when you leave this expense.</string>
 </resources>

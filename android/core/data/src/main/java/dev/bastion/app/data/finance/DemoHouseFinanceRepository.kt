@@ -1,5 +1,6 @@
 package dev.bastion.app.data.finance
 
+import dev.bastion.app.data.demoText
 import dev.bastion.app.domain.finance.PriceReference
 import dev.bastion.app.domain.finance.Comparable
 import dev.bastion.app.domain.finance.CondoWork
@@ -42,19 +43,19 @@ class DemoHouseFinanceRepository(today: LocalDate = LocalDate.now()) : HouseFina
             Payment(today.minusDays(150), d("101500")),
         ),
         comparables = listOf(
-            Comparable(newId(), "T3 two streets away", d("182000"), d("92"), true,
+            Comparable(newId(), demoText("T3 two streets away"), d("182000"), d("92"), true,
                 today.minusDays(20), location = "1000-100 Lisboa"),
-            Comparable(newId(), "T3 near the school", d("214000"), d("104"), false,
+            Comparable(newId(), demoText("T3 near the school"), d("214000"), d("104"), false,
                 today.minusDays(20), location = "1000-200 Lisboa"),
         ),
     )
     private var rental: Rental? = Rental(purchaseDate = LocalDate.of(2021, 6, 1),
         rent = d("750.00"), emptyMonths = d("1"), condominium = d("35.00"), imi = d("240.00"),
         insurance = d("180.00"), maintenance = d("400.00"))
-    private var factors = Factors(medianPriceM2 = d("2000.00"), medianSource = "Demo figure")
+    private var factors = Factors(medianPriceM2 = d("2000.00"), medianSource = demoText("Demo figure"))
     private var works = listOf(
-        CondoWork(newId(), "Roof repair", today.year - 1, true, d("18000"), d("8.5"), 5, 12),
-        CondoWork(newId(), "External insulation (ETICS)", today.year + 1, false, d("64000"),
+        CondoWork(newId(), demoText("Roof repair"), today.year - 1, true, d("18000"), d("8.5"), 5, 12),
+        CondoWork(newId(), demoText("External insulation (ETICS)"), today.year + 1, false, d("64000"),
             d("8.5"), 9, 12),
     )
     private val expenses = listOf(
@@ -98,14 +99,14 @@ class DemoHouseFinanceRepository(today: LocalDate = LocalDate.now()) : HouseFina
     override suspend fun similar(houseId: String, operation: String, force: Boolean): SimilarAnswer {
         fun row(n: Int, name: String, sale: String, rent: String, area: String, rooms: Int) =
             Listing("demo-$operation-$n", name, d(if (operation == SALE) sale else rent), d(area),
-                rooms, match = listOf(100, 90, 60, 45)[n], source = "Example portal")
+                rooms, match = listOf(100, 90, 60, 45)[n], source = demoText("Example portal"))
         return SimilarAnswer(
             "demo",
             listOf(
-                row(0, "Example flat A", "198000", "950", "92", 3),
-                row(1, "Example flat B", "215000", "1050", "104", 3),
-                row(2, "Example flat C", "176000", "850", "81", 2),
-                row(3, "Example flat D", "232000", "1150", "110", 3),
+                row(0, demoText("Example flat A"), "198000", "950", "92", 3),
+                row(1, demoText("Example flat B"), "215000", "1050", "104", 3),
+                row(2, demoText("Example flat C"), "176000", "850", "81", 2),
+                row(3, demoText("Example flat D"), "232000", "1150", "110", 3),
             ),
         )
     }

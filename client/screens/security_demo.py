@@ -3,6 +3,7 @@
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
+from i18n import tr
 from data.security import Alert, Device, Port, Scanner
 
 
@@ -15,13 +16,13 @@ def seed_security(repo, house_id) -> None:
     def device(last, name, hostname, vendor, known, ports=(), room=None):
         return Device(
             uuid4(), house_id, f"3c:52:82:00:00:{last:02x}", f"192.168.1.{last}", hostname,
-            vendor, name, rooms.get(room), known, before, scanned,
+            vendor, name, rooms.get(tr(room) if room else None), known, before, scanned,
             tuple(Port(n, "tcp", s, True, before, scanned) for n, s in ports),
         )
 
-    router = device(1, "Router", "gateway", "Example Networks", True,
+    router = device(1, tr("Router"), "gateway", "Example Networks", True,
                     ((53, "domain"), (80, "http"), (443, "https")))
-    camera = device(23, "Hall camera", "ipcam", "Example Cameras", True,
+    camera = device(23, tr("Hall camera"), "ipcam", "Example Cameras", True,
                     ((23, "telnet"), (554, "rtsp")), "Living room")
     stranger = device(57, None, "android-7f3a", None, False)
 
@@ -29,7 +30,7 @@ def seed_security(repo, house_id) -> None:
         return Alert(uuid4(), house_id, found.id, kind, severity, message, scanned)
 
     repo.add_security_data(
-        scanners=[Scanner(uuid4(), house_id, "Office PC", None, scanned)],
+        scanners=[Scanner(uuid4(), house_id, tr("Office PC"), None, scanned)],
         devices=[router, camera, stranger],
         alerts=[
             alert(camera, "risky_port", "critical",

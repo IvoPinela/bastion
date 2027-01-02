@@ -1,7 +1,9 @@
 package dev.bastion.app.data.finance
 
+import dev.bastion.app.data.demoText
 import dev.bastion.app.data.ApiClient
 import dev.bastion.app.data.ConflictException
+import dev.bastion.app.data.FreshOnly
 import dev.bastion.app.domain.finance.BudgetChangedException
 import dev.bastion.app.data.money
 import dev.bastion.app.domain.finance.Account
@@ -19,6 +21,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -80,11 +83,11 @@ class DemoBudgetRepository(today: LocalDate = LocalDate.now()) : BudgetRepositor
         ),
         payments = listOf(
             Due("Internet", BigDecimal("35.00"), 8),
-            Due("Car insurance", BigDecimal("240.00"), 15, today.monthValue % 12 + 1),
+            Due(demoText("Car insurance"), BigDecimal("240.00"), 15, today.monthValue % 12 + 1),
         ),
         investments = listOf(
-            Investment("ppr", "Example PPR", BigDecimal("1500.00"), BigDecimal("1610.00"), today),
-            Investment("funds", "Example world fund", BigDecimal("2000.00"),
+            Investment("ppr", demoText("Example PPR"), BigDecimal("1500.00"), BigDecimal("1610.00"), today),
+            Investment("funds", demoText("Example world fund"), BigDecimal("2000.00"),
                 BigDecimal("2240.00"), today),
         ),
         movements = listOf(
@@ -131,7 +134,10 @@ class ApiBudgetRepository(private val client: ApiClient) : BudgetRepository {
     }
 
     override suspend fun update(base: Long?, change: (Budget) -> Budget): Budget =
-        changing.withLock { changeBudget(::budget, ::save, base, change) }
+        // A change is never made on a saved copy of the budget.
+        changing.withLock {
+            withContext(FreshOnly) { changeBudget(::budget, ::save, base, change) }
+        }
 
     private suspend fun save(new: Budget): Budget {
         val answer = try {
@@ -188,11 +194,15 @@ private fun budgetOf(json: JSONObject): Budget {
             Limit(it.getString("category"), it.money("amount"))
         }.orEmpty(),
         version = json.optLong("version"),
+        applied = json.optJSONArray("applied")
+            ?.let { list -> List(list.length()) { list.getString(it) } }.orEmpty(),
     )
 }
 
 private fun Budget.toJson(): JSONObject = JSONObject()
     .put("version", version)
+    // Left out when empty: the server keeps what it has.
+    .apply { if (applied.isNotEmpty()) put("applied", JSONArray(applied)) }
     .put("salary", salary.toPlainString())
     .put("holiday", holiday.toPlainString())
     .put("holiday_month", holidayMonth)

@@ -9,7 +9,7 @@ import flet as ft
 from data.loan import Loan, apply_change
 from data.repository import RepositoryError
 from i18n import tr
-from logic.formatting import money, parse_amount
+from logic.formatting import date_text, money, parse_amount, parse_day, rate
 from logic.loan import (
     FIXED, MAX_MONTHS, VARIABLE, Comparison, add_months, compare, default_fee_rate, instalment,
     parse_rate, plan, progress,
@@ -32,8 +32,7 @@ def seed_loan(repo, house_id) -> None:
 
 
 def _percent(value: Decimal) -> str:
-    text = f"{value:.3f}".rstrip("0").rstrip(".")
-    return f"{text}%"
+    return rate(value, 3)
 
 
 def _term(months: int) -> str:
@@ -144,7 +143,7 @@ def _month_year(months: int) -> str:
 
 def new_conditions(app, loan: Loan) -> None:
     house_id = app.house.id
-    on_date = ft.TextField(label=tr("From (year-month-day)"), value=date.today().isoformat())
+    on_date = ft.TextField(label=tr("From (day/month/year)"), value=date_text(date.today()))
     rate_type = ft.Dropdown(
         label=tr("Type of rate now"), value=loan.rate_type,
         options=[
@@ -162,10 +161,10 @@ def new_conditions(app, loan: Loan) -> None:
         base = parse_rate(rate.value)
         extra = Decimal("0") if fixed else parse_rate(spread.value)
         try:
-            when = date.fromisoformat((on_date.value or "").strip())
+            when = parse_day(on_date.value or "")
         except ValueError:
             when = None
-        on_date.error = None if when else tr("Use the form 2026-03-31.")
+        on_date.error = None if when else tr("Use day/month/year, for example 31/12/2026.")
         rate.error = (
             None if base is not None and -10 <= base <= 100 and not (fixed and base < 0)
             else tr("Enter a rate, for example 2.35.")
@@ -224,7 +223,7 @@ def _history_card(app, loan: Loan) -> ft.Control:
         rows += [
             ft.Divider(height=1),
             ft.Row(controls=[
-                ft.Container(expand=True, content=ft.Text(f"{c.on_date:%d/%m/%Y} · {kind}")),
+                ft.Container(expand=True, content=ft.Text(f"{date_text(c.on_date)} · {kind}")),
                 ft.IconButton(ft.Icons.DELETE_OUTLINE, tooltip=tr("Delete"), width=TOUCH,
                               height=TOUCH, on_click=delete(c)),
             ]),

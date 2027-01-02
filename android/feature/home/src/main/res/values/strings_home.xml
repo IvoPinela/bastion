@@ -32,4 +32,7 @@
     <string name="home_cat_leisure">Leisure</string>
     <string name="home_cat_shopping">Shopping</string>
     <string name="home_cat_other">Other</string>
+    <string name="home_timeline">House timeline</string>
+    <string name="home_timeline_hint">Everything that happened, newest first</string>
+    <string name="home_expense_pending">Saved on this phone. It is sent when the connection returns.</string>
 </resources>

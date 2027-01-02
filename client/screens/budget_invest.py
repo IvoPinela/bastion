@@ -9,7 +9,7 @@ import flet as ft
 from i18n import tr
 from logic import budget as b
 from logic import wealth as w
-from logic.formatting import day, money
+from logic.formatting import day, figure, money
 from screens import palette
 from screens.budget_common import (
     KINDS, ZERO, _bar, _choice, _delete_button, _dialog, _field, _month_name, _number,
@@ -91,7 +91,7 @@ def _invest(app, budget: b.Budget) -> list[ft.Control]:
     mine = [heading(tr("Investments"))]
     if budget.investments:
         mine += [pair(tr("Put in"), money(put)), pair(tr("Worth today"), money(now)),
-                 ft.Text(tr("{0} ({1}%)", money(now - put), f"{percent:+g}")
+                 ft.Text(tr("{0} ({1}%)", money(now - put), f"{figure(percent, '+g')}")
                          if percent is not None else money(now - put),
                          color=ft.Colors.ERROR if now < put else ft.Colors.PRIMARY,
                          weight=ft.FontWeight.W_600)]

@@ -7,6 +7,7 @@ import flet as ft
 from data.news import KEYS, Store
 from i18n import tr
 from logic import news
+from logic.formatting import date_text, date_time_text, month_text, number
 from screens.common import card, heading, muted, pair
 
 _SHOWN = 6
@@ -50,7 +51,7 @@ def _status(store: Store, keys: tuple, strict: bool = True) -> list[ft.Control]:
     """``strict``: one failed source is worth saying; otherwise only all of them."""
     failed = (any if strict else all)(k in store.failed for k in keys)
     dates = [store.fetched(k) for k in keys if store.fetched(k)]
-    shown = f"{(min if strict else max)(dates):%d/%m/%Y %H:%M}" if dates else ""
+    shown = date_time_text((min if strict else max)(dates)) if dates else ""
     if failed and dates:
         return [muted(tr("Could not update. Showing what was fetched on {0}.", shown))]
     if failed:
@@ -65,15 +66,15 @@ def _euribor_card(store: Store) -> list[ft.Control]:
     rows: list[ft.Control] = [heading(tr("Euribor now"))]
     for months, (month, rate) in latest_euribor().items():
         history = euribor_history(months)
-        change = f"{rate - history[-2][1]:+.3f}" if len(history) > 1 else ""
-        rows.append(pair(tr("Euribor {0} months", months), f"{rate:.3f}%  {change}".strip()))
+        change = number(rate - history[-2][1], 3, signed=True) if len(history) > 1 else ""
+        rows.append(pair(tr("Euribor {0} months", months), f"{number(rate, 3)}%  {change}".strip()))
     recent = {m: dict(euribor_history(m)) for m in (3, 6, 12)}
     months_shown = sorted(set().union(*recent.values()))[-6:]
     if months_shown:
         rows.append(muted(tr("Last months: 3, 6 and 12 month Euribor.")))
         rows += [
-            pair(month, " · ".join(
-                f"{recent[m][month]:.2f}%" if month in recent[m] else "-" for m in (3, 6, 12)))
+            pair(month_text(month), " · ".join(
+                f"{number(recent[m][month])}%" if month in recent[m] else "-" for m in (3, 6, 12)))
             for month in reversed(months_shown)
         ]
     rows.append(muted(tr("Monthly averages published by the European Central Bank. "
@@ -94,7 +95,7 @@ def _chosen(store: Store, topic: str, keys: tuple) -> list:
 
 def _item(one) -> ft.Control:
     """The whole row is the link."""
-    when = f" · {one.day:%d/%m/%Y}" if one.day else ""
+    when = f" · {date_text(one.day)}" if one.day else ""
     words = ft.Column(expand=True, spacing=2, tight=True, controls=[
         ft.Text(one.title, max_lines=3, overflow=ft.TextOverflow.ELLIPSIS,
                 color=ft.Colors.PRIMARY),

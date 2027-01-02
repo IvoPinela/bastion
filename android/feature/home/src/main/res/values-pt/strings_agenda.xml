@@ -17,9 +17,9 @@
     <string name="agenda_done">Feito</string>
     <string name="agenda_delete">Apagar</string>
     <string name="agenda_tax">Resumo para o IRS</string>
-    <string name="agenda_income">Rendas recebidas: €%1$s</string>
-    <string name="agenda_expenses">Despesas que podem contar: €%1$s</string>
-    <string name="agenda_check">Obras e compras a confirmar: €%1$s</string>
+    <string name="agenda_income">Rendas recebidas: %1$s</string>
+    <string name="agenda_expenses">Despesas que podem contar: %1$s</string>
+    <string name="agenda_check">Obras e compras a confirmar: %1$s</string>
     <string name="agenda_share">Partilhar para Excel</string>
     <string name="agenda_note">Uma ajuda, não é aconselhamento fiscal. Confirma com um contabilista ou no Portal das Finanças.</string>
     <string name="agenda_backup">Cópia de segurança</string>

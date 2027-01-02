@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.data.RepositoryException
+import dev.bastion.app.data.savedThenFresh
 import dev.bastion.app.domain.finance.BudgetChangedException
 import dev.bastion.app.usecase.finance.InvalidFiguresException
 import dev.bastion.feature.finance.R
@@ -55,12 +56,30 @@ internal abstract class LoadViewModel<T>(private val load: suspend () -> T) : Vi
 
     private var loading: Job? = null
 
+    /** False while what is shown is saved figures, not the server's. */
+    private var current = false
+
+    /**
+     * For forms that replace figures without a version: false, with a notice, while
+     * the figures shown are saved ones. Asks the server again.
+     */
+    fun editable(): Boolean {
+        if (!current) {
+            mutableNotice.value = Message.Res(R.string.finance_saved_only)
+            reload()
+        }
+        return current
+    }
+
     fun reload() {
         loading?.cancel()
         if (mutableState.value !is Load.Ready) mutableState.value = Load.Loading
         loading = viewModelScope.launch {
             try {
-                mutableState.value = Load.Ready(load())
+                savedThenFresh(mutableState.value !is Load.Ready, load) { data, fresh ->
+                    current = fresh
+                    mutableState.value = Load.Ready(data)
+                }
             } catch (e: kotlin.coroutines.cancellation.CancellationException) {
                 throw e
             } catch (e: Exception) {

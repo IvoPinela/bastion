@@ -12,6 +12,10 @@ import dev.bastion.app.data.AppSession
 import dev.bastion.app.data.AuthClient
 import dev.bastion.app.data.Messages
 import dev.bastion.app.data.RepositoryException
+import dev.bastion.app.data.SessionManager
+import dev.bastion.app.data.UnreachableException
+import dev.bastion.app.data.offline.OfflineStore
+import kotlinx.coroutines.sync.withLock
 import dev.bastion.app.data.SignedOutException
 import dev.bastion.app.data.TokenStore
 import dev.bastion.app.data.serverAddress
@@ -20,6 +24,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 data class LoginState(
     val email: String = "",
@@ -40,8 +46,11 @@ data class LoginState(
 }
 
 @HiltViewModel
-class LoginViewModel @Inject constructor(application: Application) :
-    AndroidViewModel(application) {
+class LoginViewModel @Inject constructor(
+    application: Application,
+    private val manager: SessionManager,
+    private val cache: OfflineStore,
+) : AndroidViewModel(application) {
     private val messages = Messages { getApplication<Application>().getString(it) }
     private val store = TokenStore(application)
     private val auth = AuthClient(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_KEY, messages)
@@ -66,12 +75,32 @@ class LoginViewModel @Inject constructor(application: Application) :
         }
         mutable.update { it.copy(restoring = true, error = null) }
         viewModelScope.launch {
-            val client = ApiClient(server, auth, store, messages)
+            val client = ApiClient(server, auth, store, messages, cache = cache)
             try {
-                val found = client.restore()
+                val session = manager.restoring.withLock {
+                    manager.session ?: run {
+                        // Someone remembered is let in at once, on what is saved; the
+                        // token is renewed by the first read.
+                        val user = cache.userOf(client.address)
+                        val known = user != null &&
+                            withContext(Dispatchers.IO) { store.load() } != null
+                        if (known) client.resume(user!!)
+                        if (known || client.restore()) {
+                            AppSession(client).also { manager.session = it }
+                        } else null
+                    }
+                }
                 mutable.update {
-                    it.copy(restoring = false, canRetry = false,
-                        signedIn = if (found) AppSession(client) else null)
+                    it.copy(restoring = false, canRetry = false, signedIn = session)
+                }
+            } catch (e: UnreachableException) {
+                // Without a server the app opens on what it saved for who was signed in.
+                val user = cache.userOf(client.address)
+                if (user != null) client.resume(user)
+                mutable.update {
+                    it.copy(restoring = false, canRetry = user == null,
+                        error = if (user == null) e.message else null,
+                        signedIn = if (user != null) AppSession(client) else null)
                 }
             } catch (e: SignedOutException) {
                 mutable.update { it.copy(restoring = false, canRetry = false, error = e.message) }
@@ -96,7 +125,7 @@ class LoginViewModel @Inject constructor(application: Application) :
         }
         mutable.update { it.copy(busy = true, error = null) }
         viewModelScope.launch {
-            val client = ApiClient(server, auth, store, messages)
+            val client = ApiClient(server, auth, store, messages, cache = cache)
             try {
                 client.signIn(form.email.trim(), form.password)
                 store.server = server

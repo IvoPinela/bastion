@@ -69,7 +69,7 @@ class ApiAgendaRepository(private val api: ApiClient) : AgendaRepository {
 class DemoAgendaRepository(private val today: () -> LocalDate = LocalDate::now) : AgendaRepository {
     private var next = 1
     private val reminders = mutableListOf(
-        Triple("demo-0", "Home insurance", today().plusDays(20) to 12),
+        Triple("demo-0", demoText("Home insurance"), today().plusDays(20) to 12),
     )
 
     override suspend fun alerts(houseId: String): List<DueAlert> = reminders
@@ -97,8 +97,8 @@ class DemoAgendaRepository(private val today: () -> LocalDate = LocalDate::now) 
     override suspend fun tax(houseId: String, year: Int): TaxSummary = TaxSummary(
         year,
         listOf(
-            TaxRow("income", null, "Example tenant B", BigDecimal("10200.00"), true),
-            TaxRow("expense", null, "Condominium", BigDecimal("360.00"), true),
+            TaxRow("income", null, demoText("Example tenant B"), BigDecimal("10200.00"), true),
+            TaxRow("expense", null, demoText("Condominium"), BigDecimal("360.00"), true),
         ),
     )
 

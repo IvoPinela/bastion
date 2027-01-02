@@ -1,5 +1,7 @@
 package dev.bastion.app.ui.finance
 
+import dev.bastion.app.domain.localDecimals
+import dev.bastion.app.domain.dayTimeText
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,11 +46,9 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import kotlin.math.abs
 
-private val STAMP = DateTimeFormatter.ofPattern("dd/MM HH:mm")
 
 @Composable
 internal fun SimilarScreen(house: House) {
@@ -239,7 +239,7 @@ private fun Reference(model: SimilarViewModel, home: HomeFigures) {
 }
 
 private fun fetchedText(fetched: String): String = try {
-    OffsetDateTime.parse(fetched).atZoneSameInstant(ZoneId.systemDefault()).format(STAMP)
+    dayTimeText(OffsetDateTime.parse(fetched).atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime())
 } catch (e: DateTimeParseException) {
     "-"
 }
@@ -276,7 +276,7 @@ private fun ListingCard(model: SimilarViewModel, home: HomeFigures, listing: Lis
         }
         val perM2 = listing.perM2?.let { stringResource(R.string.finance_per_m2, money(it)) }
         Note(listOfNotNull(
-            if (listing.areaM2.signum() != 0) "${typed(listing.areaM2)} m²" else null,
+            if (listing.areaM2.signum() != 0) "${localDecimals(typed(listing.areaM2))} m²" else null,
             if (listing.rooms != 0) "T${listing.rooms}" else null,
             perM2,
             listing.source.ifEmpty { null },
@@ -349,7 +349,7 @@ private fun Saved(model: SimilarViewModel, home: HomeFigures) {
         Section {
             Text(item.description, style = MaterialTheme.typography.titleSmall)
             Figure(money(item.price))
-            Note("${typed(item.areaM2)} m² · ${dateText(item.seenOn)}")
+            Note("${localDecimals(typed(item.areaM2))} m² · ${dateText(item.seenOn)}")
             LinkButton(stringResource(R.string.finance_open_listing), item.link)
             TextButton(onClick = { removing = item }) {
                 Text(stringResource(R.string.finance_delete))

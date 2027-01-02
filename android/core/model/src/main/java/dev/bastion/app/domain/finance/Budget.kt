@@ -74,6 +74,8 @@ data class Budget(
     val limits: List<Limit> = emptyList(),
     /** The saved version these figures came from; 0 when nothing was saved yet. */
     val version: Long = 0,
+    /** Ids of the expenses added from a phone's queue, so none is counted twice. */
+    val applied: List<String> = emptyList(),
 )
 
 /** The change was made on figures that are no longer the saved ones. */

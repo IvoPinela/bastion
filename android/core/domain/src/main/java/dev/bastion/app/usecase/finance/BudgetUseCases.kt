@@ -73,7 +73,7 @@ class EditMonthUseCase @Inject constructor(private val budgets: BudgetRepository
         new.copy(saveRate = it.saveRate, confirmed = it.confirmed, accounts = it.accounts,
             certificates = it.certificates, payments = it.payments,
             investments = it.investments, movements = it.movements, history = it.history,
-            limits = it.limits)
+            limits = it.limits, applied = it.applied)
     }
 }
 

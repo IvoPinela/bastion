@@ -192,7 +192,6 @@ Energy certificate expires in {0}|Certificado energético expira em {0}|El certi
  (valid until {0})| (válido até {0})| (válido hasta {0})| (valable jusqu'en {0})| (gültig bis {0})
 Add payment|Adicionar pagamento|Añadir pago|Ajouter un paiement|Zahlung hinzufügen
 Add comparable house|Adicionar casa comparável|Añadir casa comparable|Ajouter un bien comparable|Vergleichsobjekt hinzufügen
-Use year-month-day, for example 2026-12-31.|Usa ano-mês-dia, por exemplo 2026-12-31.|Usa año-mes-día, por ejemplo 2026-12-31.|Format année-mois-jour, ex. 2026-12-31.|Jahr-Monat-Tag, z. B. 2026-12-31.
 Purchase price|Preço de compra|Precio de compra|Prix d'achat|Kaufpreis
 Purchase costs (IMT, stamp duty, notary)|Custos de compra (IMT, selo, notário)|Gastos de compra (impuestos, notaría)|Frais d'achat (taxes, notaire)|Kaufnebenkosten (Steuern, Notar)
 Area in m²|Área em m²|Superficie en m²|Surface en m²|Fläche in m²
@@ -210,7 +209,6 @@ Municipality|Concelho|Municipio|Commune|Gemeinde
 District|Distrito|Distrito|District|Distrikt
 Streets with this postal code|Ruas com este código postal|Calles con este código postal|Rues de ce code postal|Straßen mit dieser PLZ
 Last appraisal value|Valor da última avaliação|Valor de la última tasación|Dernière évaluation|Letzter Schätzwert
-Appraisal date (year-month-day)|Data da avaliação (ano-mês-dia)|Fecha de tasación (año-mes-día)|Date d'évaluation (année-mois-jour)|Datum der Schätzung (Jahr-Monat-Tag)
 What|O quê|Qué|Quoi|Was
 Amount|Valor|Importe|Montant|Betrag
 How often|Periodicidade|Periodicidad|Fréquence|Häufigkeit
@@ -321,3 +319,4 @@ Add a postal code to the house or to a comparable house.|Junta um código postal
 Zoom out|Afastar|Alejar|Dézoomer|Verkleinern
 Zoom in|Aproximar|Acercar|Zoomer|Vergrößern
 Positions come from the postal code, so they are approximate.|As posições vêm do código postal, por isso são aproximadas.|Las posiciones salen del código postal: son aproximadas.|Positions d'après le code postal, donc approximatives.|Positionen stammen aus der PLZ und sind ungefähr.
+Use day/month/year, for example 31/12/2026.|Usa dia/mês/ano, por exemplo 31/12/2026.|Usa día/mes/año, por ejemplo 31/12/2026.|Format jour/mois/année, ex. 31/12/2026.|Tag/Monat/Jahr, z. B. 31/12/2026.

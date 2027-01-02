@@ -1,5 +1,7 @@
 package dev.bastion.app.ui.home
 
+import dev.bastion.app.ui.dateText
+import dev.bastion.app.ui.money
 import dev.bastion.app.ui.FloatCard
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -44,10 +46,8 @@ import dev.bastion.app.domain.DueAlert
 import dev.bastion.app.domain.House
 import dev.bastion.feature.home.R
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
-private val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
 internal fun title(kind: String) = when (kind) {
     "rent" -> R.string.agenda_rent
@@ -113,9 +113,9 @@ fun AgendaScreen(sessionKey: Int, house: House, onBack: () -> Unit) {
                                     )
                                 }
                             }
-                            Text(stringResource(R.string.agenda_income, tax.total("income").toPlainString()))
-                            Text(stringResource(R.string.agenda_expenses, tax.total("expense").toPlainString()))
-                            Text(stringResource(R.string.agenda_check, tax.total("check").toPlainString()))
+                            Text(stringResource(R.string.agenda_income, money(tax.total("income"))))
+                            Text(stringResource(R.string.agenda_expenses, money(tax.total("expense"))))
+                            Text(stringResource(R.string.agenda_check, money(tax.total("check"))))
                             Text(stringResource(R.string.agenda_rents_note), style = MaterialTheme.typography.bodySmall)
                             OutlinedButton(onClick = {
                                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")
@@ -128,6 +128,7 @@ fun AgendaScreen(sessionKey: Int, house: House, onBack: () -> Unit) {
                     }
                 }
             }
+            item { NotifySettings() }
             item {
                 FloatCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
@@ -194,11 +195,11 @@ private fun AlertCard(alert: DueAlert, onDone: (String) -> Unit, onDelete: (Stri
                 else -> stringResource(R.string.agenda_in_days, days)
             }
             Text(
-                "${alert.due.format(DAY)} · $whenText",
+                "${dateText(alert.due)} · $whenText",
                 color = if (days <= 7) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             )
             if (alert.kind != "reminder" && alert.subject.isNotEmpty()) Text(alert.subject)
-            if (alert.amount.signum() != 0) Text("€${alert.amount.toPlainString()}")
+            if (alert.amount.signum() != 0) Text(money(alert.amount))
             alert.reminderId?.let { id ->
                 Row {
                     TextButton(onClick = { onDone(id) }) { Text(stringResource(R.string.agenda_done)) }

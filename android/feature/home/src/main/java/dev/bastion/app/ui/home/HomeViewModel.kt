@@ -5,6 +5,8 @@ import javax.inject.Inject
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.data.RepositoryException
+import dev.bastion.app.data.saved
+import kotlinx.coroutines.Job
 import dev.bastion.app.domain.House
 import dev.bastion.app.usecase.AddSpendingUseCase
 import dev.bastion.app.usecase.GetSummaryUseCase
@@ -46,8 +48,23 @@ class HomeViewModel @Inject constructor(
     private val mutableSummary = MutableStateFlow<Summary?>(null)
     val summary = mutableSummary.asStateFlow()
 
+    private var summarised: String? = null
+    private var summarising: Job? = null
+
     fun summarise(houseId: String) {
-        viewModelScope.launch { mutableSummary.value = getSummary(houseId) }
+        summarising?.cancel()
+        summarising = viewModelScope.launch {
+            // Saved figures first, only where none of this house are shown yet.
+            if (summarised != houseId) {
+                val kept = saved { getSummary(houseId) }
+                if (kept != null && kept != Summary()) {
+                    mutableSummary.value = kept.copy(saved = true)
+                    summarised = houseId
+                }
+            }
+            mutableSummary.value = getSummary(houseId)
+            summarised = houseId
+        }
     }
 
     fun spend(houseId: String, amount: BigDecimal, what: String, category: String) {
@@ -65,6 +82,10 @@ class HomeViewModel @Inject constructor(
     fun load() {
         if (mutable.value.error != null) mutable.value = HomeState()
         viewModelScope.launch {
+            if (mutable.value.loading) {
+                val kept = saved { getHouses() }
+                if (!kept.isNullOrEmpty()) mutable.value = HomeState(loading = false, houses = kept)
+            }
             mutable.value = try {
                 HomeState(loading = false, houses = getHouses())
             } catch (e: RepositoryException) {

@@ -4,13 +4,19 @@ Pure. Whatever is found only fills a form that the owner checks before saving.
 """
 
 import re
+from i18n import tr
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
 # Copies the address, the title and the text of the page being read. It sends nothing.
-BOOKMARKLET = ("javascript:navigator.clipboard.writeText(location.href+'\\n'+document.title"
+_BOOKMARKLET = ("javascript:navigator.clipboard.writeText(location.href+'\\n'+document.title"
                "+'\\n'+document.body.innerText.slice(0,20000))"
-               ".then(()=>alert('Copiado. Cola na Bastion.'))")
+               ".then(()=>alert('{0}'))")
+
+
+def bookmarklet() -> str:
+    said = tr("Copied. Paste it into Bastion.").replace("\\", "\\\\").replace("'", "\\'")
+    return _BOOKMARKLET.replace("{0}", said)
 MAX_TEXT = 20_000
 _NUMBER = r"(\d{1,3}(?:[ .\u00a0\u202f]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)"
 _PRICE = re.compile(rf"(?:€\s*{_NUMBER}|{_NUMBER}\s*(?:€|EUR\b))(?!\s*/\s*m)", re.IGNORECASE)

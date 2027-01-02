@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -53,6 +54,9 @@ import dev.bastion.feature.design.R
 import kotlin.math.roundToInt
 
 private const val MAX_SPIN = 7.0
+
+/** Finds the drawing in screen tests. */
+internal const val PLAN_TAG = "floor-plan"
 
 /** Radians turned by each dp dragged. */
 internal const val DRAG_TURN = 0.012
@@ -142,7 +146,7 @@ internal fun PlanFrame(
     val description = stringResource(R.string.design_plan_description, rooms.size)
     Box(Modifier.size(width.dp, height.dp)) {
         Canvas(
-            Modifier.fillMaxSize().clipToBounds()
+            Modifier.fillMaxSize().clipToBounds().testTag(PLAN_TAG)
                 .semantics { contentDescription = description }
                 .pointerInput(width, height) {
                     awaitEachGesture {

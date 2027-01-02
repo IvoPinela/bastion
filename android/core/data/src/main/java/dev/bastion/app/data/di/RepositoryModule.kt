@@ -14,21 +14,22 @@ import dev.bastion.app.data.SessionManager
 import dev.bastion.app.data.design.ApiDesignRepository
 import dev.bastion.app.data.design.DemoDesignRepository
 import dev.bastion.app.data.design.DesignRepository
-import dev.bastion.app.data.finance.ApiBudgetRepository
 import dev.bastion.app.data.finance.ApiHouseFinanceRepository
 import dev.bastion.app.data.finance.BudgetRepository
-import dev.bastion.app.data.finance.DemoBudgetRepository
 import dev.bastion.app.data.finance.DemoHouseFinanceRepository
 import dev.bastion.app.data.finance.DemoMarketRepository
 import dev.bastion.app.data.finance.HouseFinanceRepository
 import dev.bastion.app.data.finance.HttpMarketRepository
 import dev.bastion.app.data.finance.MarketRepository
+import dev.bastion.app.data.offline.ExpenseSubmitter
+import dev.bastion.app.data.offline.Outbox
+import dev.bastion.app.data.offline.budgetRepository
+import dev.bastion.app.data.offline.expenseSender
+import dev.bastion.app.data.offline.worksRepository
 import dev.bastion.app.data.property.PropertyRepository
 import dev.bastion.app.data.property.propertyRepository
 import dev.bastion.app.data.security.SecurityRepository
 import dev.bastion.app.data.security.securityRepository
-import dev.bastion.app.data.works.ApiWorksRepository
-import dev.bastion.app.data.works.DemoWorksRepository
 import dev.bastion.app.data.works.WorksRepository
 import java.io.File
 
@@ -62,18 +63,16 @@ object RepositoryModule {
     }
 
     @Provides
-    fun works(manager: SessionManager): WorksRepository = manager.require().let { session ->
-        session.keep("works") {
-            session.client?.let { ApiWorksRepository(it) } ?: DemoWorksRepository()
-        }
-    }
+    fun works(manager: SessionManager): WorksRepository = manager.require().worksRepository()
 
     @Provides
-    fun budget(manager: SessionManager): BudgetRepository = manager.require().let { session ->
-        session.keep("finance-budget") {
-            session.client?.let { ApiBudgetRepository(it) } ?: DemoBudgetRepository()
+    fun budget(manager: SessionManager): BudgetRepository = manager.require().budgetRepository()
+
+    @Provides
+    fun submitter(manager: SessionManager, outbox: Outbox): ExpenseSubmitter =
+        manager.require().let {
+            ExpenseSubmitter(it.expenseSender(), outbox, it.client?.owner)
         }
-    }
 
     @Provides
     fun houseFinance(manager: SessionManager): HouseFinanceRepository =

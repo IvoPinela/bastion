@@ -1,5 +1,6 @@
 package dev.bastion.app.data.finance
 
+import dev.bastion.app.data.demoText
 import dev.bastion.app.domain.finance.EURIBOR_NEWS_URL
 import dev.bastion.app.domain.finance.EURIBOR_URLS
 import dev.bastion.app.domain.finance.Headline
@@ -214,11 +215,11 @@ class DemoMarketRepository(today: LocalDate = LocalDate.now()) : MarketRepositor
             ),
             headlines = mapOf(
                 "rent" to listOf(
-                    Headline("Invented headline: new rules for rented homes", "Demo", today,
+                    Headline(demoText("Invented headline: new rules for rented homes"), "Demo", today,
                         "https://example.com/rent"),
                 ),
                 "euribor_news" to listOf(
-                    Headline("Invented headline: Euribor barely moves this week", "Demo",
+                    Headline(demoText("Invented headline: Euribor barely moves this week"), "Demo",
                         today.minusDays(2), "https://example.com/euribor"),
                 ),
             ),

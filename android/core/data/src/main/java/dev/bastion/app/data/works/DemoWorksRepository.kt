@@ -1,5 +1,6 @@
 package dev.bastion.app.data.works
 
+import dev.bastion.app.data.demoText
 import dev.bastion.app.domain.House
 import dev.bastion.app.domain.works.Attachment
 import dev.bastion.app.domain.works.Expense
@@ -37,13 +38,13 @@ class DemoWorksRepository(
     private fun data(houseId: String) = houses.getValue(houseId)
 
     private fun seed(house: House): Data {
-        val kitchen = Room(newId(), "Kitchen", BigDecimal("12000.00"))
-        val bathroom = Room(newId(), "Bathroom", BigDecimal("4500.00"))
-        val living = Room(newId(), "Living room", BigDecimal("6000.00"))
-        val attic = Room(newId(), "Attic", BigDecimal("0.00"))
-        val tiles = Material(newId(), "Ceramic tiles")
-        val paint = Material(newId(), "Paint")
-        val wood = Material(newId(), "Oak flooring")
+        val kitchen = Room(newId(), demoText("Kitchen"), BigDecimal("12000.00"))
+        val bathroom = Room(newId(), demoText("Bathroom"), BigDecimal("4500.00"))
+        val living = Room(newId(), demoText("Living room"), BigDecimal("6000.00"))
+        val attic = Room(newId(), demoText("Attic"), BigDecimal("0.00"))
+        val tiles = Material(newId(), demoText("Ceramic tiles"))
+        val paint = Material(newId(), demoText("Paint"))
+        val wood = Material(newId(), demoText("Oak flooring"))
 
         fun line(
             net: String, room: Room?, kind: LineKind, material: Material? = null,
@@ -65,12 +66,12 @@ class DemoWorksRepository(
             mutableListOf(tiles, paint, wood),
             mutableListOf(
                 expense(
-                    2, "Azulejos Silva", line("1240.00", kitchen, LineKind.MATERIAL, tiles, "Wall tiles"),
+                    2, "Azulejos Silva", line("1240.00", kitchen, LineKind.MATERIAL, tiles, demoText("Wall tiles")),
                     line("380.00", bathroom, LineKind.MATERIAL, tiles), file = "invoice-tiles.pdf",
                 ),
                 expense(
-                    9, "Obras Lima", line("3200.00", bathroom, LineKind.LABOUR, what = "Plumbing"),
-                    line("1900.00", kitchen, LineKind.LABOUR, what = "Electrical wiring"),
+                    9, "Obras Lima", line("3200.00", bathroom, LineKind.LABOUR, what = demoText("Plumbing")),
+                    line("1900.00", kitchen, LineKind.LABOUR, what = demoText("Electrical wiring")),
                 ),
                 expense(
                     20, "Casa das Tintas", line("210.50", living, LineKind.MATERIAL, paint),
@@ -82,7 +83,7 @@ class DemoWorksRepository(
                 ),
                 expense(48, "Camara Municipal", line("420.00", null, LineKind.LICENCE, rate = "0.00")),
                 expense(
-                    60, "Aluga Tudo", line("260.00", kitchen, LineKind.EQUIPMENT, what = "Scaffolding"),
+                    60, "Aluga Tudo", line("260.00", kitchen, LineKind.EQUIPMENT, what = demoText("Scaffolding")),
                     file = "rental.pdf",
                 ),
             ),
@@ -139,10 +140,10 @@ class DemoWorksRepository(
         if (index >= 0) expenses[index] = edit(expenses[index])
     }
 
-    override suspend fun createExpense(houseId: String, expense: NewExpense): String {
-        val id = newId()
-        data(houseId).expenses.add(stored(id, expense, emptyList()))
-        return id
+    override suspend fun createExpense(houseId: String, expense: NewExpense, id: String?): String {
+        val made = newId()
+        data(houseId).expenses.add(stored(made, expense, emptyList()))
+        return made
     }
 
     override suspend fun updateExpense(houseId: String, expenseId: String, expense: NewExpense) =
@@ -152,7 +153,9 @@ class DemoWorksRepository(
         data(houseId).expenses.removeAll { it.id == expenseId }
     }
 
-    override suspend fun uploadFile(houseId: String, expenseId: String, file: PickedFile) =
+    override suspend fun uploadFile(
+        houseId: String, expenseId: String, file: PickedFile, uploadId: String?,
+    ) =
         change(houseId, expenseId) {
             val added = Attachment(newId(), file.name, file.name.endsWith(".pdf", ignoreCase = true))
             it.copy(attachments = it.attachments + added)

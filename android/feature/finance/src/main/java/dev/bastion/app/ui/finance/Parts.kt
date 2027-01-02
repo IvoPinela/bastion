@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.finance
 
+import dev.bastion.app.domain.localDecimals
 import dev.bastion.app.ui.FloatCard
 import dev.bastion.app.ui.HoldButton
 import dev.bastion.app.ui.Skeleton
@@ -53,7 +54,7 @@ import java.math.BigDecimal
 internal fun typed(value: BigDecimal?): String =
     if (value == null || value.signum() == 0) "" else value.stripTrailingZeros().toPlainString()
 
-internal fun percent(value: BigDecimal): String = typed(value).ifEmpty { "0" } + "%"
+internal fun percent(value: BigDecimal): String = localDecimals(typed(value).ifEmpty { "0" }) + "%"
 
 /**
  * The page of one tab: loading, the error with a retry, or the data in a scrolling column

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="timeline_title">House timeline</string>
+    <string name="timeline_back">Back</string>
+    <string name="timeline_retry">Try again</string>
+    <string name="timeline_empty">Nothing here yet.</string>
+    <string name="timeline_all">All</string>
+    <string name="timeline_works">Works</string>
+    <string name="timeline_payments">Payments</string>
+    <string name="timeline_condo">Condominium</string>
+    <string name="timeline_tenants">Tenants</string>
+    <string name="timeline_repairs">Repairs</string>
+    <string name="timeline_photos">Photos</string>
+    <string name="timeline_loan">Loan conditions changed</string>
+    <string name="timeline_payment">Payment for the house</string>
+    <string name="timeline_rent">Rent from %1$s</string>
+    <string name="timeline_moved_in">%1$s moved in</string>
+    <string name="timeline_moved_out">%1$s moved out</string>
+    <string name="timeline_photos_before">Photos before renting</string>
+    <string name="timeline_photos_after">Photos after renting</string>
+    <string name="timeline_files">%1$s · %2$d files</string>
+    <string name="timeline_rate">Rate %1$s%% to %2$s%%</string>
+    <string name="timeline_share">Your share</string>
+    <string name="timeline_planned">Planned</string>
+    <string name="timeline_open_repair">Not fixed yet</string>
+</resources>

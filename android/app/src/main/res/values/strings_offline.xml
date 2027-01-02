@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_saved_data">No connection. Showing data saved on %1$s.</string>
+    <plurals name="offline_waiting">
+        <item quantity="one">%1$d expense waiting to be sent</item>
+        <item quantity="other">%1$d expenses waiting to be sent</item>
+    </plurals>
+    <plurals name="offline_refused">
+        <item quantity="one">%1$d expense refused</item>
+        <item quantity="other">%1$d expenses refused</item>
+    </plurals>
+    <string name="offline_show">See</string>
+    <string name="offline_title">Expenses not sent</string>
+    <string name="offline_expense">Expense</string>
+    <string name="offline_pending">Pending: it is sent when the connection returns.</string>
+    <string name="offline_refused_because">Refused: %1$s</string>
+    <string name="offline_files_refused">The expense was saved, but a file was not: %1$s</string>
+    <string name="offline_retry">Try again</string>
+    <string name="offline_discard">Discard</string>
+    <string name="offline_discard_title">Discard this expense?</string>
+    <string name="offline_keep">Cancel</string>
+    <string name="offline_send_now">Send now</string>
+    <string name="offline_close">Close</string>
+    <string name="offline_sign_out_title">Sign out?</string>
+    <plurals name="offline_sign_out_text">
+        <item quantity="one">%1$d expense has not been sent. Signing out discards it.</item>
+        <item quantity="other">%1$d expenses have not been sent. Signing out discards them.</item>
+    </plurals>
+    <string name="offline_sign_out_discard">Discard and sign out</string>
+</resources>

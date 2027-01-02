@@ -7,6 +7,7 @@ import csv
 import io
 import re
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
@@ -205,39 +206,55 @@ def _text(value: str) -> str:
     return "'" + value if value.startswith(("=", "+", "-", "@")) else value
 
 
-def summary_csv(tenants: list[Tenant], today: date, events: tuple = ()) -> bytes:
+@dataclass(frozen=True)
+class Style:
+    """How an export writes its words, dates and amounts. The default changes nothing."""
+
+    word: Callable = str
+    day: Callable = date.isoformat
+    amount: Callable = str
+
+
+PLAIN = Style()
+
+
+def summary_csv(tenants: list[Tenant], today: date, events: tuple = (),
+                style: Style = PLAIN) -> bytes:
     out = io.StringIO()
     writer = csv.writer(out, delimiter=";", lineterminator="\r\n")
-    writer.writerow(["Inquilino", "Entrada", "Saida", "Meses", "Renda", "Recebido",
-                     "Caucao", "Caucao devolvida", "Custos", "Lucro", "Telefone", "Email"])
+    writer.writerow([style.word(h) for h in (
+        "Tenant", "Came in", "Left", "Months", "Rent", "Received", "Deposit",
+        "Deposit returned", "Costs", "Profit", "Phone", "Email")])
     for t in sorted(tenants, key=lambda t: t.start):
         r = result(t, today, events)
-        writer.writerow([_text(t.name), t.start.isoformat(), t.end.isoformat() if t.end else "",
-                         r.months, t.rent, r.received, t.deposit, t.deposit_returned,
-                         r.costs, r.profit, _text(t.phone), _text(t.email)])
+        writer.writerow([_text(t.name), style.day(t.start), style.day(t.end) if t.end else "",
+                         r.months, *map(style.amount, (t.rent, r.received, t.deposit,
+                                                       t.deposit_returned, r.costs, r.profit)),
+                         _text(t.phone), _text(t.email)])
     return out.getvalue().encode("utf-8-sig")
 
 
-def history_csv(tenant: Tenant, events: list) -> bytes:
+def history_csv(tenant: Tenant, events: list, style: Style = PLAIN) -> bytes:
     out = io.StringIO()
     writer = csv.writer(out, delimiter=";", lineterminator="\r\n")
-    writer.writerow(["Data", "O que", "Valor", "Detalhe"])
+    writer.writerow([style.word(h) for h in ("Date", "What", "Amount", "Details")])
     for day, label, amount, detail, _ in history(tenant, events):
-        writer.writerow([day.isoformat(), label, amount or "", _text(detail)])
+        writer.writerow([style.day(day), style.word(label), style.amount(amount) if amount else "",
+                         _text(detail)])
     return out.getvalue().encode("utf-8-sig")
 
 
 def folders_zip(house: str, tenants: list[Tenant], files: list, today: date,
-                events: tuple = ()) -> bytes:
+                events: tuple = (), style: Style = PLAIN) -> bytes:
     """``files`` is (tenant id, phase, name, bytes). The folders exist even when empty."""
     out = io.BytesIO()
     by_id = {t.id: t for t in tenants}
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         root = f"{safe_part(house)}/Arrendamento"
-        archive.writestr(f"{root}/resumo.csv", summary_csv(tenants, today, events))
+        archive.writestr(f"{root}/resumo.csv", summary_csv(tenants, today, events, style))
         for t in tenants:
             base = "/".join(folder(house, t, "before")[:-1])
-            archive.writestr(f"{base}/historico.csv", history_csv(t, list(events)))
+            archive.writestr(f"{base}/historico.csv", history_csv(t, list(events), style))
             for phase in PHASES:
                 archive.writestr("/".join(folder(house, t, phase)) + "/", b"")
         used: set[str] = set()

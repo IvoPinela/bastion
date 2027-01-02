@@ -10,6 +10,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -26,6 +31,7 @@ import org.json.JSONObject
 
 private val JSON_BODY = "application/json; charset=utf-8".toMediaType()
 private val BYTES_BODY = "application/octet-stream".toMediaType()
+private const val SILENT_MILLIS = 15_000L
 
 /** The address as it will be used, or null when it is not a plain https address. */
 fun serverAddress(typed: String): String? {
@@ -65,6 +71,8 @@ class ApiClient(
         .writeTimeout(60, TimeUnit.SECONDS)
         .followSslRedirects(false)
         .build(),
+    /** Where answers are kept to be shown without a connection; null keeps nothing. */
+    private val cache: ReadCache? = null,
 ) {
     val address = requireNotNull(serverAddress(server)) { "The server must use https." }
     private val base = requireNotNull(address.toHttpUrlOrNull())
@@ -73,6 +81,31 @@ class ApiClient(
     private val stored = Any() // guards the vault against a late refresh after sign out
     @Volatile private var session: Session? = null
     @Volatile private var closed = false
+    /** Opened without a connection: the stored token is renewed when one returns. */
+    @Volatile private var resumed = false
+
+    /** Who is signed in, known also when resumed without a connection. */
+    @Volatile var userId: String? = null
+        private set
+
+    /** What cached and queued data belong to: this person on this server. */
+    val owner: String? get() = userId?.let { "$address|$it" }
+
+    /** When the server last failed to answer; 0 after an answer. */
+    @Volatile private var silentSince = 0L
+
+    private val kept = MutableStateFlow<Map<String, Long>>(emptyMap())
+    /** Reads answered from saved data, with the time each was saved. */
+    val savedReads: StateFlow<Map<String, Long>> = kept.asStateFlow()
+
+    /** For a screen that was left: what it showed no longer needs marking. */
+    fun forgetSavedReads() {
+        kept.value = emptyMap()
+    }
+
+    private val over = MutableStateFlow(false)
+    /** The sign-in service no longer accepts this session. */
+    val ended: StateFlow<Boolean> = over.asStateFlow()
 
     /** Signs in with a password and remembers the session. */
     suspend fun signIn(email: String, password: String) {
@@ -87,21 +120,36 @@ class ApiClient(
     }
 
     /**
+     * Opens the session of [user] without asking the server, for when it cannot be
+     * reached. The stored token stays where it is and is used later.
+     */
+    fun resume(user: String) {
+        synchronized(stored) {
+            if (closed) return
+            userId = user
+            resumed = true
+        }
+    }
+
+    /**
      * Forgets the stored token before returning; telling the sign-in service is then
      * done in the background, so this is safe to call from a click.
      */
     fun signOut() {
         val old: Session?
+        val unused: String?
         synchronized(stored) {
             closed = true
             old = session
+            unused = if (old == null && resumed) vault.load() else null
             session = null
             vault.clear()
         }
-        if (old == null) return
+        kept.value = emptyMap()
+        if (old == null && unused == null) return
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            val live = if (!old.expiring()) old else try {
-                auth.refresh(old.refreshToken)
+            val live = if (old != null && !old.expiring()) old else try {
+                auth.refresh(old?.refreshToken ?: unused ?: return@launch)
             } catch (e: RepositoryException) {
                 return@launch
             }
@@ -114,6 +162,10 @@ class ApiClient(
             if (closed) throw signedOut()
             session = new
             vault.save(new.refreshToken)
+            subjectOf(new.accessToken)?.let {
+                userId = it
+                cache?.signedIn(address, it)
+            }
         }
     }
 
@@ -127,13 +179,17 @@ class ApiClient(
                 session = null
                 vault.clear()
             }
+            over.value = true
             throw e
         }
     }
 
     /** A usable access token; [rejected] is one the API has just refused. */
     private suspend fun accessToken(rejected: String? = null): String = refreshing.withLock {
-        val current = session ?: throw signedOut()
+        val current = session ?: run {
+            val token = (if (resumed && !closed) vault.load() else null) ?: throw signedOut()
+            return@withLock renew(token).accessToken
+        }
         if (!current.expiring() && current.accessToken != rejected) current.accessToken
         else renew(current.refreshToken).accessToken
     }
@@ -164,7 +220,7 @@ class ApiClient(
             return try {
                 client.newCall(request).execute().use { it.code to it.body?.string().orEmpty() }
             } catch (e: IOException) {
-                throw RepositoryException(messages[R.string.api_error_unreachable])
+                throw UnreachableException(messages[R.string.api_error_unreachable])
             }
         }
 
@@ -177,12 +233,68 @@ class ApiClient(
             if (status == 401) throw signedOut()
         }
         if (status == 409) throw ConflictException(messages[errorText(status)])
+        if (status == 429 || status >= 500) {
+            throw UnreachableException(messages[errorText(status)])
+        }
+        // Gone, or no longer shared with this person: the saved copy goes too.
+        if (method == "GET" && (status == 403 || status == 404)) {
+            val who = owner
+            if (who != null) cache?.remove(who, cacheKey(path, query))
+        }
         if (status !in 200..299) throw RepositoryException(messages[errorText(status)])
         text
     }
 
-    suspend fun get(path: List<String>, query: Map<String, String> = emptyMap()): String =
-        request("GET", path, query = query)
+    private fun cacheKey(path: List<String>, query: Map<String, String>) =
+        path.joinToString("/") +
+            query.entries.sortedBy { it.key }.joinToString("") { "&${it.key}=${it.value}" }
+
+    /**
+     * Reads from the server. When it cannot be reached, the last answer kept for this
+     * person is given instead and noted in [savedReads], unless [FreshOnly] is asked.
+     */
+    suspend fun get(path: List<String>, query: Map<String, String> = emptyMap()): String {
+        if (currentCoroutineContext()[SavedOnly.Key] != null) return savedAnswer(path, query)
+        if (cache == null || !cacheable(path)) return request("GET", path, query = query)
+        val key = cacheKey(path, query)
+        val fresh = currentCoroutineContext()[FreshOnly.Key] != null
+        // A server that is off can take many seconds to fail: just after it did, what
+        // is saved is shown at once instead of waiting again for every figure.
+        val who = owner
+        if (!fresh && !closed && who != null &&
+            System.currentTimeMillis() - silentSince < SILENT_MILLIS
+        ) {
+            val found = withContext(Dispatchers.IO) { cache.get(who, key) }
+            if (found != null) {
+                kept.update { it + (key to found.savedAt) }
+                return found.text
+            }
+        }
+        return try {
+            val text = request("GET", path, query = query)
+            silentSince = 0
+            val now = owner
+            if (now != null && !closed) withContext(Dispatchers.IO) { cache.put(now, key, text) }
+            kept.update { it - key }
+            text
+        } catch (e: UnreachableException) {
+            silentSince = System.currentTimeMillis()
+            val now = owner
+            val found = if (fresh || now == null || closed) null
+            else withContext(Dispatchers.IO) { cache.get(now, key) }
+            if (found == null) throw e
+            kept.update { it + (key to found.savedAt) }
+            found.text
+        }
+    }
+
+    // Not noted in savedReads: the server's answer is being asked for next.
+    private suspend fun savedAnswer(path: List<String>, query: Map<String, String>): String {
+        val who = owner
+        val found = if (cache == null || who == null || closed || !cacheable(path)) null
+        else withContext(Dispatchers.IO) { cache.get(who, cacheKey(path, query)) }
+        return found?.text ?: throw UnreachableException(messages[R.string.api_error_unreachable])
+    }
 
     suspend fun post(
         path: List<String>,

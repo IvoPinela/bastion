@@ -7,7 +7,7 @@ import flet as ft
 
 from i18n import tr
 from logic import budget as b
-from logic.formatting import day, money
+from logic.formatting import date_text, day, figure, money, parse_day, rate
 from logic.loan import parse_rate
 from screens.budget_common import (
     ACCOUNTS, CERTIFICATES, ZERO, _choice, _delete_button, _dialog, _field, _number, housing,
@@ -42,18 +42,18 @@ def add_certificate(app) -> None:
     kind = _choice(tr("Product"), "aforro", CERTIFICATES)
     series = ft.TextField(label=tr("Series, for example F"), max_length=20)
     amount = _field(tr("Amount, €"))
-    bought = ft.TextField(label=tr("Date of subscription, YYYY-MM-DD"),
-                          value=date.today().isoformat())
+    bought = ft.TextField(label=tr("Date of subscription (day/month/year)"),
+                          value=date_text(date.today()))
     rate = _field(tr("Gross yearly rate, %"), None,
                   tr("Copy it from your statement or from IGCP."))
 
     def submit():
         value, percent = _number(amount), _number(rate, parse_rate)
         try:
-            when = date.fromisoformat((bought.value or "").strip())
+            when = parse_day(bought.value or "")
             bought.error = None
         except ValueError:
-            when, bought.error = None, tr("Use the form YYYY-MM-DD.")
+            when, bought.error = None, tr("Use day/month/year, for example 31/12/2026.")
         name = (series.value or "").strip()
         series.error = (tr("Never type account or card numbers.")
                         if b.looks_like_number(name) else None)
@@ -89,7 +89,7 @@ def _accounts(app, budget: b.Budget) -> list[ft.Control]:
             ft.Column(expand=True, tight=True, spacing=0, controls=[
                 ft.Text(f"{tr(CERTIFICATES[c.kind])} {c.series}".strip()),
                 muted(tr("{0} at {1}% since {2}, about {3} a year", money(c.amount),
-                         f"{c.rate:g}", day(c.bought), money(b.net_interest(c)))),
+                         rate(c.rate).removesuffix("%"), day(c.bought), money(b.net_interest(c)))),
             ]),
             _delete_button(app, budget, "certificates", c),
         ]))
@@ -105,7 +105,7 @@ def _accounts(app, budget: b.Budget) -> list[ft.Control]:
         heading(tr("Emergency fund")),
         muted(tr("How many months you could pay the house, food and fixed expenses with no "
                  "salary. Aim for 3 to 6.")),
-        ft.Text(tr("{0} months", f"{months:g}") if months is not None else "-", size=28,
+        ft.Text(tr("{0} months", f"{figure(months)}") if months is not None else "-", size=28,
                 weight=ft.FontWeight.W_700),
         pair(tr("Money you can use"), money(money_now)),
         muted(tr("Meal, flex and recently bought certificates do not count.")),

@@ -32,7 +32,7 @@ def test_the_version_is_checked_by_the_write_itself(api, db):
     db.tables["user_budgets"] = []
     ok(api.put("/budget", json={"salary": "1000"}))
     db.calls.clear()
-    ok(api.put("/budget", json={"salary": "1100", "version": 1}))
+    ok(api.put("/budget", json={"salary": "1100", "version": 1, "applied": []}))
     assert db.calls == [("update", "user_budgets")]  # nothing read first
 
 

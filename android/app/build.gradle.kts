@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.compose.icons)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.viewmodel)
+    implementation(libs.lifecycle.runtime)
     implementation(libs.navigation.compose)
     implementation(project(":core:model"))
     implementation(project(":core:ui"))
@@ -50,4 +51,5 @@ dependencies {
     implementation(project(":feature:finance"))
     implementation(project(":feature:security"))
     implementation(project(":feature:design"))
+    implementation(project(":feature:timeline"))
 }

@@ -7,7 +7,7 @@ import flet as ft
 
 from data.repository import RepositoryError
 from i18n import tr
-from logic.formatting import parse_amount
+from logic.formatting import date_text, parse_amount, parse_day
 from logic.invest import CONTRACT_RATES, Rental
 from logic.loan import parse_rate
 from screens.common import DECIMAL_KEYBOARD, M, S, TOUCH, muted
@@ -29,8 +29,8 @@ def edit_rental(app, rental: Rental) -> None:
 
     price = cash(tr("Price paid for the house"), finance.purchase_price)
     bought = ft.TextField(
-        label=tr("Bought on (year-month-day)"),
-        value=rental.purchase_date.isoformat() if rental.purchase_date else "",
+        label=tr("Bought on (day/month/year)"),
+        value=date_text(rental.purchase_date) if rental.purchase_date else "",
     )
     money_fields = {
         "rent": cash(tr("Monthly rent"), rental.rent),
@@ -119,12 +119,12 @@ def edit_rental(app, rental: Rental) -> None:
         years.error = None if good else tr("Use {0} to {1}.", 1, 40)
         text = (bought.value or "").strip()
         try:
-            when = date.fromisoformat(text) if text else None
+            when = parse_day(text) if text else None
             bought.error = (tr("The date cannot be in the future.")
                             if when and when > date.today() else None)
         except ValueError:
             when = None
-            bought.error = tr("Use year-month-day, for example 2026-12-31.")
+            bought.error = tr("Use day/month/year, for example 31/12/2026.")
         fields = [price, bought, years, *money_fields.values(),
                   *(f for f, _, _ in numbers.values())]
         if any(f.error for f in fields):

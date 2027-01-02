@@ -1,5 +1,6 @@
 package dev.bastion.app.data.security
 
+import dev.bastion.app.data.demoText
 import dev.bastion.app.data.RepositoryException
 import dev.bastion.app.domain.security.Alert
 import dev.bastion.app.domain.security.Device
@@ -28,10 +29,10 @@ class DemoSecurityRepository(now: Instant = Instant.now()) : SecurityRepository 
     private val before = now.minus(Duration.ofDays(20))
 
     private val rooms = listOf(
-        SecurityRoom("demo-kitchen", "Kitchen"),
-        SecurityRoom("demo-bathroom", "Bathroom"),
-        SecurityRoom("demo-living", "Living room"),
-        SecurityRoom("demo-bedroom", "Bedroom"),
+        SecurityRoom("demo-kitchen", demoText("Kitchen")),
+        SecurityRoom("demo-bathroom", demoText("Bathroom")),
+        SecurityRoom("demo-living", demoText("Living room")),
+        SecurityRoom("demo-bedroom", demoText("Bedroom")),
     )
 
     private fun found(
@@ -52,14 +53,14 @@ class DemoSecurityRepository(now: Instant = Instant.now()) : SecurityRepository 
     )
 
     private val devices = mutableListOf(
-        found(1, "Router", "gateway", "Example Networks", true,
+        found(1, demoText("Router"), "gateway", "Example Networks", true,
             listOf(53 to "domain", 80 to "http", 443 to "https")),
-        found(23, "Hall camera", "ipcam", "Example Cameras", true,
+        found(23, demoText("Hall camera"), "ipcam", "Example Cameras", true,
             listOf(23 to "telnet", 554 to "rtsp"), "demo-living"),
         found(57, null, "android-7f3a", null, false),
     )
 
-    private val scanners = mutableListOf(Scanner("demo-scanner", "Office PC", lastSeenAt = scanned))
+    private val scanners = mutableListOf(Scanner("demo-scanner", demoText("Office PC"), lastSeenAt = scanned))
 
     private val alerts = mutableListOf(
         Alert("demo-alert-1", "demo-device-23", "risky_port", Severity.CRITICAL,
@@ -69,17 +70,17 @@ class DemoSecurityRepository(now: Instant = Instant.now()) : SecurityRepository 
     )
 
     private val smart = listOf(
-        smartDevice("light.kitchen_ceiling", "Ceiling light", "Kitchen", "on"),
-        smartDevice("switch.coffee_machine", "Coffee machine", "Kitchen", "off"),
-        smartDevice("sensor.kitchen_temperature", "Temperature", "Kitchen", "21.4", "°C"),
-        smartDevice("light.living_room_lamp", "Floor lamp", "Living room", "off"),
-        smartDevice("fan.living_room", "Ceiling fan", "Living room", "off"),
-        smartDevice("binary_sensor.front_window", "Front window", "Living room", "off",
+        smartDevice("light.kitchen_ceiling", demoText("Ceiling light"), demoText("Kitchen"), "on"),
+        smartDevice("switch.coffee_machine", demoText("Coffee machine"), demoText("Kitchen"), "off"),
+        smartDevice("sensor.kitchen_temperature", demoText("Temperature"), demoText("Kitchen"), "21.4", "°C"),
+        smartDevice("light.living_room_lamp", demoText("Floor lamp"), demoText("Living room"), "off"),
+        smartDevice("fan.living_room", demoText("Ceiling fan"), demoText("Living room"), "off"),
+        smartDevice("binary_sensor.front_window", demoText("Front window"), demoText("Living room"), "off",
             deviceClass = "window"),
-        smartDevice("fan.bathroom_extractor", "Extractor fan", "Bathroom", "off"),
-        smartDevice("sensor.bathroom_humidity", "Humidity", "Bathroom", "58", "%"),
-        smartDevice("light.bedroom", "Bedside light", "Bedroom", "unavailable"),
-        smartDevice("input_boolean.holiday_mode", "Holiday mode", null, "off"),
+        smartDevice("fan.bathroom_extractor", demoText("Extractor fan"), demoText("Bathroom"), "off"),
+        smartDevice("sensor.bathroom_humidity", demoText("Humidity"), demoText("Bathroom"), "58", "%"),
+        smartDevice("light.bedroom", demoText("Bedside light"), demoText("Bedroom"), "unavailable"),
+        smartDevice("input_boolean.holiday_mode", demoText("Holiday mode"), null, "off"),
     ).toMutableList()
 
     private fun smartDevice(

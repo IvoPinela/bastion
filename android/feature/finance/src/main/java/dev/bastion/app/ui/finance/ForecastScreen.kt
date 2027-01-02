@@ -1,5 +1,6 @@
 package dev.bastion.app.ui.finance
 
+import dev.bastion.app.domain.localDecimals
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -60,7 +61,7 @@ internal fun ForecastScreen(house: House) {
         key = "finance-forecast-${house.id}",
     ) { it.create(house.id) }
     var dialog by rememberSaveable { mutableStateOf("") }
-    val edit = { name: String -> dialog = name }
+    val edit = { name: String -> if (model.editable()) dialog = name }
 
     // Registered above the loading states, so that the chosen file is never lost.
     val context = LocalContext.current
@@ -233,16 +234,16 @@ private fun EuriborStress(loan: Loan?) {
         Text(
             when {
                 difference.signum() > 0 -> stringResource(R.string.finance_stress_up,
-                    typed(chosen), money(difference))
+                    localDecimals(typed(chosen)), money(difference))
                 difference.signum() < 0 -> stringResource(R.string.finance_stress_down,
-                    typed(chosen.abs()), money(difference.abs()))
+                    localDecimals(typed(chosen.abs())), money(difference.abs()))
                 else -> stringResource(R.string.finance_stress_same, money(found.instalment))
             },
             style = MaterialTheme.typography.titleSmall,
         )
         fun signed(value: BigDecimal) = (if (value.signum() > 0) "+" else "") + money(value)
         Line(stringResource(R.string.finance_euribor_change),
-            (if (chosen.signum() >= 0) "+" else "") + typed(chosen).ifEmpty { "0" })
+            (if (chosen.signum() >= 0) "+" else "") + localDecimals(typed(chosen).ifEmpty { "0" }))
         Line(stringResource(R.string.finance_tan), percent(found.annualRate))
         Figure(money(found.instalment))
         Line(stringResource(R.string.finance_difference_month), signed(difference))
@@ -254,7 +255,7 @@ private fun EuriborStress(loan: Loan?) {
             Line(
                 if (it.delta.signum() == 0) stringResource(R.string.finance_today)
                 else "Euribor " + (if (it.delta.signum() > 0) "+" else "") +
-                    it.delta.toPlainString(),
+                    localDecimals(it.delta.toPlainString()),
                 money(it.instalment),
             )
             val share = it.instalment.toFloat() / top
@@ -318,7 +319,7 @@ private fun PriceFactors(data: ForecastData, edit: (String) -> Unit) {
             },
         ))
         Line(stringResource(R.string.finance_area),
-            typed(finance.areaM2).ifEmpty { "-" })
+            localDecimals(typed(finance.areaM2).ifEmpty { "-" }))
         Line(stringResource(R.string.finance_median_price),
             if (price.medianPriceM2.signum() != 0) money(price.medianPriceM2) else "-")
         if (factors.medianSource.isNotEmpty()) Note(factors.medianSource)
@@ -330,11 +331,11 @@ private fun PriceFactors(data: ForecastData, edit: (String) -> Unit) {
             Line(stringResource(R.string.finance_land), money(price.land))
         }
         if (factors.atticM2.signum() != 0) {
-            Line("${stringResource(R.string.finance_attic)} (${typed(factors.atticM2)} m²)",
+            Line("${stringResource(R.string.finance_attic)} (${localDecimals(typed(factors.atticM2))} m²)",
                 money(price.attic))
         }
         if (factors.outdoorM2.signum() != 0) {
-            Line("${stringResource(R.string.finance_outdoor)} (${typed(factors.outdoorM2)} m²)",
+            Line("${stringResource(R.string.finance_outdoor)} (${localDecimals(typed(factors.outdoorM2))} m²)",
                 money(price.outdoor))
         }
         Figure(money(price.total))

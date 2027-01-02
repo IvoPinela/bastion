@@ -559,4 +559,7 @@
     <string name="finance_screenshot_note">A imagem é lida pela IA do teu computador. Confirma as linhas e depois lê-as.</string>
     <string name="finance_screenshot_demo">Os prints precisam da tua conta: a demo não tem computador para os ler.</string>
     <string name="finance_delete_hold">Segura para apagar</string>
+    <string name="finance_saved_only">São dados guardados. Pode editar quando o servidor responder.</string>
+    <string name="finance_screenshot_leave">Podes sair deste ecrã: és avisado quando estiver pronto para confirmar.</string>
+    <string name="finance_screenshot_discard">Esquecer este print</string>
 </resources>

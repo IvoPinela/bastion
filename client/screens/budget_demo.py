@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 from decimal import Decimal
 
+from i18n import tr
 from logic import budget as b
 from logic import wealth as w
 
@@ -20,8 +21,8 @@ def seed_budget(repo) -> None:
                                     today.replace(year=today.year - 1, day=1),
                                     Decimal("2.5")),),
         investments=(
-            b.Investment("ppr", "Example PPR", Decimal("1500.00"), Decimal("1610.00"), today),
-            b.Investment("funds", "Example world fund", Decimal("2000.00"),
+            b.Investment("ppr", tr("Example PPR"), Decimal("1500.00"), Decimal("1610.00"), today),
+            b.Investment("funds", tr("Example world fund"), Decimal("2000.00"),
                          Decimal("2240.00"), today)),
         movements=tuple(
             b.Movement(today.replace(day=1), Decimal(amount), w.category_of(name), name)
@@ -36,5 +37,5 @@ def seed_budget(repo) -> None:
                 b.Limit("netflix", Decimal("12.00"))),
         history=(b.Snapshot(f"{today.year - 1}-{today.month:02d}", Decimal("7400.00")),),
         payments=(b.Due("Internet", Decimal("35.00"), 8),
-                  b.Due("Car insurance", Decimal("240.00"), 15, today.month % 12 + 1)),
+                  b.Due(tr("Car insurance"), Decimal("240.00"), 15, today.month % 12 + 1)),
     ))

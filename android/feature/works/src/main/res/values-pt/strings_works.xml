@@ -127,7 +127,7 @@
     <string name="works_material_name">Nome do material</string>
     <string name="works_description">Descrição</string>
     <string name="works_attach">Anexar foto ou PDF</string>
-    <string name="works_attach_hint">Opcional. Até 10 MB cada. Para uma fatura em papel, tire primeiro uma foto.</string>
+    <string name="works_attach_hint">Opcional. Até 10 MB cada.</string>
     <string name="works_total_value">Total %1$s</string>
     <string name="works_save_expense">Guardar despesa</string>
     <string name="works_kind_material">Material</string>
@@ -147,4 +147,22 @@
     <string name="works_house_save">Guardar</string>
     <string name="works_house_cancel">Cancelar</string>
     <string name="works_house_details_failed">Casa guardada, mas a morada ou o condomínio não: %1$s</string>
+    <string name="works_read_title">Ler uma fatura</string>
+    <string name="works_read_hint">A IA do seu servidor preenche a despesa. Confirme e guarde.</string>
+    <string name="works_read_camera">Tirar fotografia</string>
+    <string name="works_read_pick">Escolher imagem ou PDF</string>
+    <string name="works_read_progress">A ler a fatura: %1$d s. Pode demorar mais de um minuto.</string>
+    <string name="works_read_typing">Pode continuar a escrever: o que escrever não é substituído.</string>
+    <string name="works_read_cancel">Cancelar e escrever à mão</string>
+    <string name="works_read_check">Confirme tudo antes de guardar.</string>
+    <string name="works_read_kept">O que já tinha escrito não foi alterado.</string>
+    <string name="works_read_total">Total na fatura: %1$s.</string>
+    <string name="works_read_unmatched">Os valores lidos não somam esse total: confirme-os.</string>
+    <string name="works_read_nothing">Não foi possível ler nada. Escreva a despesa à mão.</string>
+    <string name="works_read_failed">A fatura não foi lida. %1$s Confirme que o Ollama está a correr no seu computador, ou escreva-a à mão.</string>
+    <string name="works_read_demo">A demonstração não lê faturas: precisa do seu servidor. O ficheiro fica anexado.</string>
+    <string name="works_read_no_camera">Não foi encontrada nenhuma aplicação de câmara.</string>
+    <string name="works_expense_pending">Guardada no telemóvel. É enviada quando a ligação voltar.</string>
+    <string name="works_saved_only">São dados guardados. Pode editar quando o servidor responder.</string>
+    <string name="works_shared_waits">A fatura partilhada abre quando sair desta despesa.</string>
 </resources>

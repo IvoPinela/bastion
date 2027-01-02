@@ -2,8 +2,10 @@ package dev.bastion.app.usecase
 
 import dev.bastion.app.data.RepositoryException
 import dev.bastion.app.data.finance.BudgetRepository
+import dev.bastion.app.domain.finance.Budget
+import dev.bastion.app.data.offline.ExpenseSubmitter
+import dev.bastion.app.domain.offline.PendingSpending
 import dev.bastion.app.domain.DueAlert
-import dev.bastion.app.domain.finance.addExpense
 import dev.bastion.app.domain.finance.monthPlan
 import dev.bastion.app.domain.finance.spending
 import dev.bastion.app.usecase.finance.LoadMoneyUseCase
@@ -11,7 +13,10 @@ import dev.bastion.app.usecase.security.GetNetworkUseCase
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /** What matters today. A null or empty part could not be read or is not filled in. */
 data class Summary(
@@ -19,6 +24,8 @@ data class Summary(
     val spent: BigDecimal? = null,
     val due: List<DueAlert> = emptyList(),
     val alerts: Int? = null,
+    /** Made of saved answers, while the server is being asked. */
+    val saved: Boolean = false,
 )
 
 class GetSummaryUseCase @Inject constructor(
@@ -50,7 +57,29 @@ class GetSummaryUseCase @Inject constructor(
     }
 }
 
-class AddSpendingUseCase @Inject constructor(private val budgets: BudgetRepository) {
-    suspend operator fun invoke(amount: BigDecimal, description: String, category: String) =
-        budgets.update { addExpense(it, LocalDate.now(), amount, description, category) }
+class AddSpendingUseCase @Inject constructor(
+    private val submit: ExpenseSubmitter,
+    private val budgets: BudgetRepository,
+) {
+    /**
+     * The budget with the expense in it; null when it waits on the phone for a
+     * connection, or was saved and the budget could not be read again.
+     */
+    suspend operator fun invoke(amount: BigDecimal, description: String, category: String): Saved =
+        withContext(NonCancellable) {
+            val sent = submit(
+                PendingSpending(
+                    UUID.randomUUID().toString(), System.currentTimeMillis(), LocalDate.now(),
+                    amount, description, category,
+                ),
+            )
+            val budget = if (!sent) null else try {
+                budgets.budget()
+            } catch (e: RepositoryException) {
+                null
+            }
+            Saved(sent, budget)
+        }
+
+    data class Saved(val sent: Boolean, val budget: Budget?)
 }

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.HomeWork
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Notifications
@@ -38,6 +39,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import dev.bastion.app.data.WidgetFigure
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,6 +53,7 @@ import dev.bastion.feature.home.R
 enum class Area(val route: String, val title: Int, val hint: Int, val icon: ImageVector) {
     WORKS("works", R.string.home_works, R.string.home_works_hint, Icons.Filled.Build),
     PROPERTY("property", R.string.home_property, R.string.home_property_hint, Icons.Filled.HomeWork),
+    TIMELINE("timeline", R.string.home_timeline, R.string.home_timeline_hint, Icons.Filled.History),
     AGENDA("agenda", R.string.home_alerts, R.string.home_alerts_hint, Icons.Filled.Notifications),
     TENANTS("tenants", R.string.home_tenants, R.string.home_tenants_hint, Icons.Filled.Group),
     FINANCE("finance", R.string.home_finance, R.string.home_finance_hint, Icons.Filled.Calculate),
@@ -65,6 +69,8 @@ fun HomeScreen(
     onHouse: (House) -> Unit,
     onOpen: (Area) -> Unit,
     onSignOut: () -> Unit,
+    /** Changes when an expense was added from outside this screen. */
+    refresh: Int = 0,
 ) {
     val model = hiltViewModel<HomeViewModel>(key = "home-$sessionKey")
     val state by model.state.collectAsStateWithLifecycle()
@@ -74,7 +80,12 @@ fun HomeScreen(
         if (current != null && current != house) onHouse(current)
     }
     val summary by model.summary.collectAsStateWithLifecycle()
-    LaunchedEffect(house?.id) { house?.let { model.summarise(it.id) } }
+    LaunchedEffect(house?.id, refresh) { house?.let { model.summarise(it.id) } }
+    val context = LocalContext.current.applicationContext
+    LaunchedEffect(summary) {
+        // The widget is not moved back to an older figure.
+        summary?.takeIf { !it.saved }?.spent?.let { WidgetFigure(context).save(it) }
+    }
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(house?.name ?: "Bastion") },

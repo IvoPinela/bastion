@@ -1,0 +1,73 @@
+Appraisal date (day/month/year)|Data da avaliação (dia/mês/ano)|Fecha de tasación (día/mes/año)|Date d'évaluation (jour/mois/année)|Datum der Schätzung (Tag/Monat/Jahr)
+Date of subscription (day/month/year)|Data de subscrição (dia/mês/ano)|Fecha de suscripción (día/mes/año)|Date de souscription (jour/mois/année)|Zeichnungsdatum (Tag/Monat/Jahr)
+Copied. Paste it into Bastion.|Copiado. Cola na Bastion.|Copiado. Pégalo en Bastion.|Copié. Collez-le dans Bastion.|Kopiert. Füge es in Bastion ein.
+Asked about the contract renewal|Perguntou pela renovação do contrato|Preguntó por la renovación del contrato|A demandé le renouvellement du bail|Hat nach der Vertragsverlängerung gefragt
+Bank transfer|Transferência bancária|Transferencia bancaria|Virement bancaire|Banküberweisung
+Bathroom|Casa de banho|Baño|Salle de bain|Badezimmer
+Bedroom|Quarto|Dormitorio|Chambre|Schlafzimmer
+Kitchen|Cozinha|Cocina|Cuisine|Küche
+Living room|Sala|Salón|Salon|Wohnzimmer
+Porch|Alpendre|Porche|Porche|Veranda
+Cabinets|Armários|Armarios|Meubles|Schränke
+Car insurance|Seguro do carro|Seguro del coche|Assurance auto|Autoversicherung
+Child|Filho|Hijo|Enfant|Kind
+City Council|Câmara Municipal|Ayuntamiento|Mairie|Stadtverwaltung
+Demo figure|Valor de demonstração|Cifra de demostración|Chiffre de démonstration|Demowert
+Reservation deposit|Sinal|Señal|Acompte|Anzahlung
+Example PPR|PPR de exemplo|Plan de pensiones de ejemplo|PER d'exemple|Beispiel-Altersvorsorge
+Example world fund|Fundo mundial de exemplo|Fondo mundial de ejemplo|Fonds mondial d'exemple|Beispiel-Weltfonds
+Example person 1|Pessoa de exemplo 1|Persona de ejemplo 1|Personne d'exemple 1|Beispielperson 1
+Example person 2|Pessoa de exemplo 2|Persona de ejemplo 2|Personne d'exemple 2|Beispielperson 2
+Example tenant A|Inquilino de exemplo A|Inquilino de ejemplo A|Locataire d'exemple A|Beispielmieter A
+Example tenant B|Inquilino de exemplo B|Inquilino de ejemplo B|Locataire d'exemple B|Beispielmieter B
+Grout|Betume|Lechada|Joint|Fugenmörtel
+Hall camera|Câmara do corredor|Cámara del pasillo|Caméra de l'entrée|Flurkamera
+Holder of the contract|Titular do contrato|Titular del contrato|Titulaire du bail|Vertragsinhaber
+Lake cottage|Casa do lago|Casa del lago|Maison du lac|Haus am See
+Oak Street 12, 2nd floor|Rua do Carvalho 12, 2.º andar|Calle del Roble 12, 2.º piso|12 rue du Chêne, 2e étage|Eichenstraße 12, 2. Stock
+Oak Street house|Casa da Rua do Carvalho|Casa de la calle del Roble|Maison de la rue du Chêne|Haus in der Eichenstraße
+Office PC|PC do escritório|PC de la oficina|PC du bureau|Büro-PC
+Plumber came the same week|O canalizador veio na mesma semana|El fontanero vino la misma semana|Le plombier est venu la même semaine|Der Klempner kam in derselben Woche
+Tap leaking|Torneira a pingar|Grifo que gotea|Robinet qui fuit|Tropfender Wasserhahn
+Roof repair|Reparação do telhado|Reparación del tejado|Réparation du toit|Dachreparatur
+Router|Router|Router|Routeur|Router
+T3 near the school|T3 junto à escola|T3 junto al colegio|T3 près de l'école|T3 bei der Schule
+T3 two streets away|T3 a duas ruas|T3 a dos calles|T3 à deux rues|T3 zwei Straßen weiter
+Tile|Azulejo|Azulejo|Carrelage|Fliesen
+Wall and floor tiles|Azulejos de parede e chão|Azulejos de pared y suelo|Carrelage mural et sol|Wand- und Bodenfliesen
+Wood|Madeira|Madera|Bois|Holz
+Works permit|Licença de obras|Licencia de obras|Permis de travaux|Baugenehmigung
+Authentication is unavailable|A autenticação não está disponível|La autenticación no está disponible|L'authentification est indisponible|Anmeldung nicht verfügbar
+Delete the photos of this room first|Apaga primeiro as fotografias desta divisão|Elimina primero las fotos de esta habitación|Supprimez d'abord les photos de cette pièce|Lösche zuerst die Fotos dieses Raums
+File not found|Ficheiro não encontrado|Archivo no encontrado|Fichier introuvable|Datei nicht gefunden
+File storage is unavailable|O armazenamento de ficheiros não está disponível|El almacenamiento de archivos no está disponible|Le stockage des fichiers est indisponible|Dateispeicher nicht verfügbar
+Gmail is unavailable or refused the sign-in|O Gmail não está disponível ou recusou o início de sessão|Gmail no está disponible o rechazó el acceso|Gmail est indisponible ou a refusé la connexion|Gmail ist nicht erreichbar oder lehnt die Anmeldung ab
+Invalid scanner token|Token do scanner inválido|Token del escáner no válido|Jeton du scanner non valide|Ungültiges Scanner-Token
+Only JPEG, PNG and WebP photos are accepted|Só são aceites fotografias JPEG, PNG e WebP|Solo se aceptan fotos JPEG, PNG y WebP|Seules les photos JPEG, PNG et WebP sont acceptées|Nur JPEG-, PNG- und WebP-Fotos werden angenommen
+Only JPEG, PNG, WebP and PDF files are accepted|Só são aceites ficheiros JPEG, PNG, WebP e PDF|Solo se aceptan archivos JPEG, PNG, WebP y PDF|Seuls les fichiers JPEG, PNG, WebP et PDF sont acceptés|Nur JPEG-, PNG-, WebP- und PDF-Dateien werden angenommen
+Only PDF, JPEG, PNG, WebP and HEIC files are accepted|Só são aceites ficheiros PDF, JPEG, PNG, WebP e HEIC|Solo se aceptan archivos PDF, JPEG, PNG, WebP y HEIC|Seuls les fichiers PDF, JPEG, PNG, WebP et HEIC sont acceptés|Nur PDF-, JPEG-, PNG-, WebP- und HEIC-Dateien werden angenommen
+Postal code not found|Código postal não encontrado|Código postal no encontrado|Code postal introuvable|Postleitzahl nicht gefunden
+Scan too large|A análise é demasiado grande|El análisis es demasiado grande|L'analyse est trop volumineuse|Der Scan ist zu groß
+Send a JPEG or PNG picture, or a PDF that opens|Envia uma imagem JPEG ou PNG, ou um PDF que abra|Envía una imagen JPEG o PNG, o un PDF que se abra|Envoyez une image JPEG ou PNG, ou un PDF lisible|Sende ein JPEG- oder PNG-Bild oder ein lesbares PDF
+Send a PNG or JPEG picture of up to 10 MB|Envia uma imagem PNG ou JPEG até 10 MB|Envía una imagen PNG o JPEG de hasta 10 MB|Envoyez une image PNG ou JPEG de 10 Mo maximum|Sende ein PNG- oder JPEG-Bild bis 10 MB
+That name already exists|Esse nome já existe|Ese nombre ya existe|Ce nom existe déjà|Diesen Namen gibt es schon
+The file is empty|O ficheiro está vazio|El archivo está vacío|Le fichier est vide|Die Datei ist leer
+The file is larger than {0} MB|O ficheiro tem mais de {0} MB|El archivo supera los {0} MB|Le fichier dépasse {0} Mo|Die Datei ist größer als {0} MB
+The material cannot be deleted because expenses use it.|Não é possível apagar o material porque há despesas que o usam.|No se puede eliminar el material porque hay gastos que lo usan.|Impossible de supprimer le matériau : des dépenses l'utilisent.|Das Material kann nicht gelöscht werden, weil Ausgaben es verwenden.
+The postal code service is unavailable|O serviço de códigos postais não está disponível|El servicio de códigos postales no está disponible|Le service des codes postaux est indisponible|Der Postleitzahlendienst ist nicht verfügbar
+The room cannot be deleted because it is in use.|Não é possível apagar a divisão porque está a ser usada.|No se puede eliminar la habitación porque está en uso.|Impossible de supprimer la pièce : elle est utilisée.|Der Raum kann nicht gelöscht werden, weil er verwendet wird.
+The room cannot be deleted because {0} expenses use it. Delete those expenses first.|Não é possível apagar a divisão porque há {0} despesas que a usam. Apaga primeiro essas despesas.|No se puede eliminar la habitación porque {0} gastos la usan. Elimina primero esos gastos.|Impossible de supprimer la pièce : {0} dépenses l'utilisent. Supprimez-les d'abord.|Der Raum kann nicht gelöscht werden, weil {0} Ausgaben ihn verwenden. Lösche diese zuerst.
+The room or material does not belong to this house|A divisão ou o material não pertence a esta casa|La habitación o el material no pertenece a esta casa|La pièce ou le matériau n'appartient pas à cette maison|Raum oder Material gehört nicht zu diesem Haus
+The scan exceeds the limits for this house|A análise excede os limites desta casa|El análisis supera los límites de esta casa|L'analyse dépasse les limites de cette maison|Der Scan überschreitet die Grenzen dieses Hauses
+This expense id is already in use|Este identificador de despesa já está a ser usado|Este identificador de gasto ya está en uso|Cet identifiant de dépense est déjà utilisé|Diese Ausgaben-ID wird bereits verwendet
+{0} not found|Não encontrado: {0}|No encontrado: {0}|Introuvable : {0}|Nicht gefunden: {0}
+Estimated|Estimado|Estimado|Estimé|Geschätzt
+Expense|Despesa|Gasto|Dépense|Ausgabe
+Tenant|Inquilino|Inquilino|Locataire|Mieter
+Months|Meses|Meses|Mois|Monate
+Rent|Renda|Alquiler|Loyer|Miete
+Received|Recebido|Recibido|Reçu|Erhalten
+Deposit|Caução|Fianza|Caution|Kaution
+Deposit returned|Caução devolvida|Fianza devuelta|Caution rendue|Zurückgezahlte Kaution
+Costs|Custos|Costes|Coûts|Kosten
+Profit|Lucro|Beneficio|Bénéfice|Gewinn

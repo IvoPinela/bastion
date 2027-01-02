@@ -5,10 +5,10 @@ step is compensated by undoing the first.
 """
 
 from contextlib import suppress
-from uuid import UUID
+from uuid import UUID, uuid5
 
 import httpx
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from postgrest import APIError
 from supabase import Client
 
@@ -38,6 +38,45 @@ def _line_rows(house_id: UUID, expense_id: str, lines: list[ExpenseLineCreate]) 
         {"house_id": str(house_id), "expense_id": expense_id, **line.model_dump(mode="json")}
         for line in lines
     ]
+
+
+def _insert_once(db: Client, house_id: UUID, body: ExpenseCreate) -> dict:
+    """An expense with an id from the sender: a repeat returns what the first one saved.
+
+    The line ids come from the expense id, so two copies of the request running at
+    once cannot both add lines, and an attempt that stopped after the header is
+    completed by the next one.
+    """
+    expense_id = str(body.id)
+    query = (db.table("expenses").select(COLUMNS)
+             .eq("house_id", str(house_id)).eq("id", expense_id))
+    found = query.execute().data
+    if found and found[0]["lines"]:
+        return found[0]
+    if not found:
+        header = {"house_id": str(house_id),
+                  **body.model_dump(mode="json", exclude={"lines"})}
+        try:
+            db.table("expenses").insert(header).execute()
+        except APIError as error:
+            if error.code != "23505":
+                raise
+            # Saved meanwhile by another copy, or the id is taken in another house.
+            if not query.execute().data:
+                raise HTTPException(409, "This expense id is already in use") from None
+    rows = _line_rows(house_id, expense_id, body.lines)
+    for index, row in enumerate(rows):
+        row["id"] = str(uuid5(body.id, str(index)))
+    try:
+        db.table("expense_lines").insert(rows).execute()
+    except APIError as error:
+        if error.code != "23505":
+            if not found:
+                with suppress(APIError, httpx.HTTPError):
+                    db.table("expenses").delete().eq("id", expense_id).execute()
+            raise
+    # A lost answer (httpx error) leaves the header: the next attempt finishes it.
+    return _read(db, house_id, expense_id)
 
 
 def _delete_lines(db: Client, house_id: UUID, ids: list[str]) -> None:
@@ -86,7 +125,11 @@ def get_expense(house_id: UUID, expense_id: UUID, db: UserDb):
 
 @router.post("", status_code=201, response_model=ExpenseRead)
 def create_expense(house_id: UUID, body: ExpenseCreate, db: UserDb):
-    header = {"house_id": str(house_id), **body.model_dump(mode="json", exclude={"lines"})}
+    if body.id is not None:
+        with database():
+            return _insert_once(db, house_id, body)
+    header = {"house_id": str(house_id),
+              **body.model_dump(mode="json", exclude={"id", "lines"})}
     with database():
         expense_id = one(db.table("expenses").insert(header).execute().data, "Expense")["id"]
         try:

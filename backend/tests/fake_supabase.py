@@ -115,6 +115,9 @@ class Query:
                     row["version"] = 1
             elif self.db.roles.get(row["house_id"]) not in ("owner", "editor"):
                 raise api_error("42501")
+            if "id" in item and any(r.get("id") == item["id"]
+                                    for r in self.db.tables[self.table]):
+                raise api_error("23505")
             self.db.check(self.table, row)
             added.append(row)
         for row in added:

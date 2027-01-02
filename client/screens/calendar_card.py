@@ -7,7 +7,7 @@ from decimal import Decimal
 import flet as ft
 
 from i18n import tr
-from logic.formatting import money
+from logic.formatting import date_text, money
 from logic.tenants import Tenant, colours, gaps, tenant_on
 from screens.common import TOUCH, card, heading, muted, pair, swatch
 
@@ -18,7 +18,7 @@ _GAPS_SHOWN = 8
 
 
 def _day_text(value: date) -> str:
-    return value.strftime("%d/%m/%Y")
+    return date_text(value)
 
 
 def calendar_card(app, tenants: list[Tenant]) -> ft.Control:

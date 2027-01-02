@@ -14,6 +14,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,11 +27,16 @@ import dev.bastion.feature.finance.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FinanceScreen(house: House, onBack: () -> Unit) {
+fun FinanceScreen(house: House, onBack: () -> Unit,
+    /** Opens at the spending, where a read statement waits. */
+    openSpending: Boolean = false,
+    onOpened: () -> Unit = {},
+) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf(R.string.finance_tab_money, R.string.finance_tab_forecast,
         R.string.finance_tab_similar, R.string.finance_tab_news)
     val pages = rememberSaveableStateHolder()
+    LaunchedEffect(openSpending) { if (openSpending) tab = 0 }
 
     Scaffold(
         topBar = {
@@ -54,7 +60,7 @@ fun FinanceScreen(house: House, onBack: () -> Unit) {
             }
             pages.SaveableStateProvider(tab) {
                 when (tab) {
-                    0 -> MoneyScreen(house)
+                    0 -> MoneyScreen(house, openSpending, onOpened)
                     1 -> ForecastScreen(house)
                     2 -> SimilarScreen(house)
                     else -> NewsScreen()

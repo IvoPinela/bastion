@@ -8,9 +8,9 @@ import flet as ft
 
 from data.repository import RepositoryError
 from i18n import tr
-from logic.formatting import money, parse_amount
+from logic.formatting import date_text, money, month_text, parse_amount, plain
 from logic.tenants import (
-    CAUSES, KINDS, PAYERS, PHASES, Person, Tenant, TenantEvent, colours, folders_zip,
+    CAUSES, KINDS, PAYERS, PHASES, Person, Tenant, Style, TenantEvent, colours, folders_zip,
     history, result, timeline,
 )
 from screens.calendar_card import calendar_card
@@ -31,29 +31,29 @@ def seed_tenants(repo, house_id) -> None:
     """Invented tenants for the demo."""
     year = date.today().year
     for t in (
-        Tenant(None, "Example tenant A", date(year - 4, 2, 1), date(year - 2, 7, 31),
+        Tenant(None, tr("Example tenant A"), date(year - 4, 2, 1), date(year - 2, 7, 31),
                Decimal("750"), Decimal("1500"), Decimal("1100"), Decimal("580"), 1,
                Decimal("350")),
-        Tenant(None, "Example tenant B", date(year - 2, 9, 1), None, Decimal("850"),
+        Tenant(None, tr("Example tenant B"), date(year - 2, 9, 1), None, Decimal("850"),
                Decimal("1700"), ZERO, Decimal("580")),
     ):
         repo.save_tenant(house_id, t)
     newest = repo.tenants(house_id)[0]
     for when, kind, amount, detail, item, place, cause in (
-        (date(year, 1, 5), "payment", "850", "Bank transfer", "", "", ""),
-        (date(year, 3, 12), "repair", "120", "Plumber came the same week", "Tap leaking",
-         "Kitchen", "wear"),
-        (date(year, 6, 2), "contact", "0", "Asked about the contract renewal", "", "", ""),
+        (date(year, 1, 5), "payment", "850", tr("Bank transfer"), "", "", ""),
+        (date(year, 3, 12), "repair", "120", tr("Plumber came the same week"), tr("Tap leaking"),
+         tr("Kitchen"), "wear"),
+        (date(year, 6, 2), "contact", "0", tr("Asked about the contract renewal"), "", "", ""),
     ):
         repo.add_tenant_event(house_id, TenantEvent(
             None, newest.id, when, kind, Decimal(amount), detail, item, place, cause))
-    repo.add_tenant_person(house_id, Person(None, newest.id, "Example person 1", 1991,
-                                            "Holder of the contract"))
-    repo.add_tenant_person(house_id, Person(None, newest.id, "Example person 2", 2018, "Child"))
+    repo.add_tenant_person(house_id, Person(None, newest.id, tr("Example person 1"), 1991,
+                                            tr("Holder of the contract")))
+    repo.add_tenant_person(house_id, Person(None, newest.id, tr("Example person 2"), 2018, tr("Child")))
 
 
 def _date_text(value: date | None) -> str:
-    return value.strftime("%d/%m/%Y") if value else ""
+    return date_text(value) if value else ""
 
 
 def _parse_date(text: str) -> date | None:
@@ -291,7 +291,7 @@ def _timeline_card(tenants: list[Tenant]) -> ft.Control:
             ]),
         ]
     controls.append(ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN, controls=[
-        muted(f"{first:%m/%Y}"), muted(f"{last:%m/%Y}")]))
+        muted(month_text(first)), muted(month_text(last))]))
     return card(*controls)
 
 
@@ -432,7 +432,7 @@ def _export_card(app, tenants: list[Tenant], files: list, events: list) -> ft.Co
             try:
                 data = folders_zip(app.house.name, tenants, [
                     (f.tenant_id, f.phase, f.name, app.repo.tenant_file_data(house_id, f))
-                    for f in files], date.today(), tuple(events))
+                    for f in files], date.today(), tuple(events), Style(tr, date_text, plain))
             except RepositoryError as error:
                 app.notify(str(error))
                 return

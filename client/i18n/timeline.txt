@@ -1,0 +1,16 @@
+Photos|Fotos|Fotos|Photos|Fotos
+House timeline|Cronologia da casa|Cronología de la casa|Chronologie de la maison|Zeitleiste des Hauses
+Works, payments, tenants, repairs and photos, newest first.|Obras, pagamentos, inquilinos, reparações e fotos, do mais recente para o mais antigo.|Obras, pagos, inquilinos, reparaciones y fotos, de lo más reciente a lo más antiguo.|Travaux, paiements, locataires, réparations et photos, du plus récent au plus ancien.|Umbauten, Zahlungen, Mieter, Reparaturen und Fotos, Neuestes zuerst.
+Nothing here yet.|Ainda não há nada aqui.|Todavía no hay nada.|Rien pour l'instant.|Noch nichts vorhanden.
+Loan conditions changed|Condições do crédito alteradas|Cambiaron las condiciones del préstamo|Conditions du prêt modifiées|Kreditkonditionen geändert
+Photos before renting|Fotos antes de arrendar|Fotos antes de alquilar|Photos avant la location|Fotos vor der Vermietung
+Photos after renting|Fotos depois de arrendar|Fotos después de alquilar|Photos après la location|Fotos nach der Vermietung
+{0} moved in|{0} entrou|{0} entró|{0} a emménagé|{0} ist eingezogen
+{0} moved out|{0} saiu|{0} salió|{0} a déménagé|{0} ist ausgezogen
+Rent from {0}|Renda de {0}|Alquiler de {0}|Loyer de {0}|Miete von {0}
+Payment for the house|Pagamento da casa|Pago de la casa|Paiement de la maison|Zahlung für das Haus
+Rate {0} to {1}|Taxa de {0} para {1}|Tipo de {0} a {1}|Taux de {0} à {1}|Zins von {0} auf {1}
+{0} files|{0} ficheiros|{0} archivos|{0} fichiers|{0} Dateien
+Your share|A tua parte|Tu parte|Votre part|Dein Anteil
+Not fixed yet|Por reparar|Sin reparar|Pas encore réparé|Noch nicht repariert
+Timeline|Cronologia|Cronología|Chronologie|Zeitleiste

@@ -1,5 +1,4 @@
 Price paid for the house|Preço pago pela casa|Precio pagado por la casa|Prix payé pour la maison|Für das Haus gezahlter Preis
-Bought on (year-month-day)|Comprada em (ano-mês-dia)|Comprada el (año-mes-día)|Achetée le (année-mois-jour)|Gekauft am (Jahr-Monat-Tag)
 Monthly rent|Renda mensal|Alquiler mensual|Loyer mensuel|Monatsmiete
 Condominium a month|Condomínio por mês|Comunidad al mes|Charges de copropriété par mois|Hausgeld pro Monat
 IMI a year|IMI por ano|IMI al año|IMI par an|IMI pro Jahr
@@ -89,3 +88,4 @@ Start here|Começa aqui|Empieza aquí|Commencez ici|Hier beginnen
 Add the price paid and the purchase date to see the value over time.|Indica o preço pago e a data da compra para ver o valor ao longo do tempo.|Indica el precio pagado y la fecha de compra para ver el valor a lo largo del tiempo.|Ajoutez le prix payé et la date d'achat pour voir la valeur dans le temps.|Gib Kaufpreis und Kaufdatum ein, um den Wertverlauf zu sehen.
 Add the monthly rent to see cash flow, yields and renting against selling.|Indica a renda mensal para ver o saldo, a rentabilidade e arrendar contra vender.|Indica el alquiler mensual para ver el flujo, la rentabilidad y alquilar frente a vender.|Ajoutez le loyer mensuel pour voir le flux, le rendement et louer ou vendre.|Gib die Monatsmiete ein, um Cashflow, Rendite und den Vergleich mit dem Verkauf zu sehen.
 Check the renting figures.|Verifica os dados do arrendamento.|Revisa los datos del alquiler.|Vérifiez les données de location.|Prüfe die Angaben zur Vermietung.
+Bought on (day/month/year)|Comprada em (dia/mês/ano)|Comprada el (día/mes/año)|Achetée le (jour/mois/année)|Gekauft am (Tag/Monat/Jahr)

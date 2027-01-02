@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from i18n import tr
 from logic.export import Formula, pdf, xlsx
-from logic.formatting import money
+from logic.formatting import date_text, money, rate
 from logic.loan import plan
 from logic.outlook import equity, my_part
 
@@ -82,7 +82,7 @@ def workbook(app) -> bytes:
     spent = [[tr("Date"), tr("Supplier"), tr("Before VAT"), tr("VAT"), tr("Total")]]
     for e in d["expenses"]:
         row = len(spent) + 1
-        spent.append([e.spent_on.isoformat(), e.supplier, e.net, e.vat,
+        spent.append([date_text(e.spent_on), e.supplier, e.net, e.vat,
                       Formula(f"C{row}+D{row}")])
     if d["expenses"]:
         end = len(spent)
@@ -121,7 +121,7 @@ def report(app) -> bytes:
     if d["plan"]:
         sections.append((tr("Home loan"), [
             f"{tr('Capital still owed')}: {money(d['loan'].capital)}",
-            f"{tr('Annual rate')}: {d['loan'].annual_rate}%",
+            f"{tr('Annual rate')}: {rate(d['loan'].annual_rate, 3)}",
             f"{tr('Instalment')}: {money(d['plan'].instalment)}",
             f"{tr('Interest still to pay')}: {money(d['plan'].interest)}",
         ]))
@@ -133,9 +133,9 @@ def report(app) -> bytes:
         ]))
     if d["expenses"]:
         sections.append((tr("Expenses"), [
-            f"{e.spent_on.isoformat()}  {e.supplier[:40]}  {money(e.total)}"
+            f"{date_text(e.spent_on)}  {e.supplier[:40]}  {money(e.total)}"
             for e in d["expenses"]
         ]))
     sections.append(("", [tr("Estimates, not tax or investment advice."),
-                          date.today().isoformat()]))
+                          date_text(date.today())]))
     return pdf(f"Bastion - {d['name']}", sections)

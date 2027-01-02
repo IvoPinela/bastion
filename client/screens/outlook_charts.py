@@ -6,7 +6,7 @@ from decimal import Decimal
 import flet as ft
 
 from i18n import tr
-from logic.formatting import money
+from logic.formatting import figure, money
 from logic.invest import Rental
 from logic.loan import VARIABLE, add_months, plan
 from logic.stress import HORIZON, STEPS, balances_of, stress, timeline
@@ -65,7 +65,7 @@ def growth_card(app, found) -> ft.Control:
         app.outlook_scenario = key
         rate = _rate(rental, key)
         data = timeline(value, rate, balances)
-        note.value = tr("Prices grow {0}% a year. An assumption, not a forecast.", f"{rate:g}")
+        note.value = tr("Prices grow {0}% a year. An assumption, not a forecast.", f"{figure(rate)}")
         if key != "low":
             note.value += " " + tr("Over many years a high rate gives unlikely values.")
         holder.controls = kit.line_chart(
@@ -108,10 +108,10 @@ def bank_card(app) -> ft.Control:
         kit.answer(tr("You owe {0} and pay {1} a month until {2}.", money(loan.capital),
                       money(found.instalment + loan.insurance), f"{month:02d}/{year}")),
         pair(tr("Capital still owed"), money(loan.capital)),
-        pair("TAN", f"{loan.annual_rate:g}%"),
+        pair("TAN", f"{figure(loan.annual_rate)}%"),
     ]
     if loan.rate_type == VARIABLE:
-        rows += [pair("Euribor", f"{loan.rate:g}%"), pair("Spread", f"{loan.spread:g}%")]
+        rows += [pair("Euribor", f"{figure(loan.rate)}%"), pair("Spread", f"{figure(loan.spread)}%")]
         rows.append(muted(tr("TAN is the yearly interest you pay: the Euribor (a market rate "
                              "that changes) plus the spread (the bank's margin).")))
     else:
@@ -156,16 +156,16 @@ def euribor_card(app) -> ft.Control:
                        money(found.month_difference))
         elif found.month_difference > 0:
             words = tr("If the Euribor rises {0} points, you pay {1} more a month.",
-                       f"{delta:g}", money(found.month_difference))
+                       f"{figure(delta)}", money(found.month_difference))
         elif found.month_difference < 0:
             words = tr("If the Euribor falls {0} points, you pay {1} less a month.",
-                       f"{-delta:g}", money(-found.month_difference))
+                       f"{figure(-delta)}", money(-found.month_difference))
         else:
             words = tr("With the Euribor as it is, you pay {0} a month.", money(found.instalment))
         result.controls = [
             kit.answer(words),
-            pair(tr("Euribor change, points"), f"{delta:+g}"),
-            pair("TAN", f"{found.annual_rate:g}%"),
+            pair(tr("Euribor change, points"), f"{figure(delta, '+g')}"),
+            pair("TAN", f"{figure(found.annual_rate)}%"),
             ft.Text(money(found.instalment), size=28, weight=ft.FontWeight.W_700),
             pair(tr("Difference a month"), _signed(found.month_difference)),
             pair(tr("Difference a year"), _signed(found.year_difference)),
@@ -189,7 +189,7 @@ def euribor_card(app) -> ft.Control:
     ]
     for s in steps:
         rows += [
-            pair(tr("Today") if not s.delta else f"Euribor {s.delta:+g}", money(s.instalment)),
+            pair(tr("Today") if not s.delta else f"Euribor {figure(s.delta, '+g')}", money(s.instalment)),
             ft.ProgressBar(
                 value=float(s.instalment / top), height=10, border_radius=4,
                 color=ft.Colors.PRIMARY if s.delta <= 0 else ft.Colors.ERROR),

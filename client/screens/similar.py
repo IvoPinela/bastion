@@ -10,9 +10,9 @@ import flet as ft
 from data.models import Comparable
 from data.repository import RepositoryError
 from i18n import tr
-from logic.formatting import money, parse_amount
+from logic.formatting import date_text, date_time_text, figure, money, parse_amount
 from logic.geo import project, tiles, view
-from logic.paste import BOOKMARKLET, Pasted, read_listing
+from logic.paste import Pasted, bookmarklet, read_listing
 from logic.listings import (
     RENT, SALE, filtered, from_row, median, portal_links, rooms_of, safe_url,
 )
@@ -84,7 +84,7 @@ def _keep(app, listing):
 def _listing_card(app, listing, operation: str, saved_links: set,
                   mine: list) -> ft.Control:
     facts = " · ".join(filter(None, [
-        f"{listing.area_m2:g} m²" if listing.area_m2 else "",
+        f"{figure(listing.area_m2)} m²" if listing.area_m2 else "",
         f"T{listing.rooms}" if listing.rooms else "",
         listing.source,
         tr("{0} per m²", money(listing.per_m2)) if listing.per_m2 else "",
@@ -104,8 +104,8 @@ def _listing_card(app, listing, operation: str, saved_links: set,
         *([ft.Text(tr("{0}% like yours", listing.match), color=ft.Colors.PRIMARY,
                    weight=ft.FontWeight.W_600)] if listing.match is not None else []),
         muted(facts),
-        *([muted(_against(figure, mine[0][1]))]
-          if mine and (figure := listing.price if operation == RENT else listing.per_m2)
+        *([muted(_against(asked, mine[0][1]))]
+          if mine and (asked := listing.price if operation == RENT else listing.per_m2)
           else []),
         ft.Row(wrap=True, controls=buttons),
     )
@@ -116,7 +116,7 @@ def _use_median(app, value: Decimal, count: int):
         def action():
             house_id = app.house.id
             source = tr("Idealista asking prices, {0} listings, {1}", count,
-                        date.today().strftime("%d/%m/%Y"))
+                        date_text(date.today()))
             app.repo.save_factors(house_id, replace(
                 app.repo.factors(house_id), median_price_m2=value, median_source=source[:200]))
             app.render()
@@ -177,9 +177,9 @@ def _compare_card(app, found, operation: str, middle: Decimal | None) -> ft.Cont
     else:
         rows.append(pair(tr("Middle price" if operation == RENT else "Middle price per m²"),
                          money(middle)))
-        for label, figure in mine:
-            rows += [pair(label, money(figure)),
-                     ft.Text(tr("Listings are {0}", _against(middle, figure).lower()),
+        for label, own in mine:
+            rows += [pair(label, money(own)),
+                     ft.Text(tr("Listings are {0}", _against(middle, own).lower()),
                              weight=ft.FontWeight.W_600)]
     return card(*rows)
 
@@ -306,7 +306,7 @@ def _search_section(app, operation: str) -> list[ft.Control]:
         summary.append(ft.Text(tr("Invented examples for the demo, not real listings."),
                                color=ft.Colors.ERROR, weight=ft.FontWeight.W_600))
     else:
-        when = datetime.fromisoformat(answer["fetched"]).astimezone().strftime("%d/%m %H:%M")
+        when = date_time_text(datetime.fromisoformat(answer["fetched"]).astimezone())
         if "alerts" in answer.get("sources", []):
             summary.append(muted(tr("From the e-mail alerts of the portals, the most alike "
                                     "first. Updated {0}.", when)))
@@ -388,7 +388,7 @@ def _paste_card(app) -> ft.Control:
 def _button_card(app) -> ft.Control:
     def copy(e):
         async def run() -> None:
-            await ft.Clipboard().set(BOOKMARKLET)
+            await ft.Clipboard().set(bookmarklet())
             app.notify(tr("Copied."))
 
         app.page.run_task(run)
@@ -397,7 +397,7 @@ def _button_card(app) -> ft.Control:
         heading(tr("A button in your browser")),
         muted(tr("Create a bookmark and put this code as its address. On a listing, open the "
                  "bookmark: it copies the page. Then paste it here.")),
-        ft.TextField(value=BOOKMARKLET, read_only=True, multiline=True, max_lines=3,
+        ft.TextField(value=bookmarklet(), read_only=True, multiline=True, max_lines=3,
                      text_size=11),
         ft.OutlinedButton(tr("Copy the code"), icon=ft.Icons.COPY, height=TOUCH, on_click=copy),
         muted(tr("On the phone, copy the text of the listing and paste it. A link alone fills only the link.")),
@@ -466,7 +466,7 @@ def _saved_section(app) -> list[ft.Control]:
         cards.append(card(
             ft.Text(c.description, weight=ft.FontWeight.W_600),
             ft.Text(money(c.price), size=22, weight=ft.FontWeight.W_700),
-            muted(f"{c.area_m2:g} m² · {c.seen_on.strftime('%d/%m/%Y')}"),
+            muted(f"{figure(c.area_m2)} m² · {date_text(c.seen_on)}"),
             ft.Row(wrap=True, controls=buttons),
         ))
     empty = [] if kept else [muted(tr("Nothing kept yet. Keep a listing to compare it."))]

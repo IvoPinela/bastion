@@ -16,37 +16,43 @@ import java.util.UUID
 class DemoRepository : Repository {
     override val isDemo = true
 
-    private val house = House("demo-house", "Oak Street house")
+    private val house = House("demo-house", demoText("Oak Street house"))
     private val year = LocalDate.now().year
     private val tenants = mutableListOf(
-        Tenant("a", "Example tenant A", LocalDate.of(year - 4, 2, 1), LocalDate.of(year - 2, 7, 31),
+        Tenant("a", demoText("Example tenant A"), LocalDate.of(year - 4, 2, 1), LocalDate.of(year - 2, 7, 31),
             rent = "750".toBigDecimal(), deposit = "1500".toBigDecimal(),
             depositReturned = "1100".toBigDecimal(), monthlyCosts = "590".toBigDecimal(),
             unpaidMonths = 1, repairs = "50".toBigDecimal()),
-        Tenant("b", "Example tenant B", LocalDate.of(year - 2, 9, 1),
+        Tenant("b", demoText("Example tenant B"), LocalDate.of(year - 2, 9, 1),
             rent = "850".toBigDecimal(), deposit = "1700".toBigDecimal(),
             monthlyCosts = "580".toBigDecimal(), repairs = "120".toBigDecimal()),
     )
     private val people = mutableListOf(
-        Person("p1", "b", "Example person 1", 1991, "Holder of the contract", "900 000 001"),
-        Person("p2", "b", "Example person 2", 2018, "Child"),
-        Person("p3", "a", "Example person 3", 1985, "Holder of the contract", "900 000 002",
+        Person("p1", "b", demoText("Example person 1"), 1991, demoText("Holder of the contract"), "900 000 001"),
+        Person("p2", "b", demoText("Example person 2"), 2018, demoText("Child")),
+        Person("p3", "a", demoText("Example person 3"), 1985, demoText("Holder of the contract"), "900 000 002",
             "person3@example.test"),
     )
     private val events = mutableListOf(
         TenantEvent("e1", "b", LocalDate.of(year - 1, 3, 12), EventKind.REPAIR,
-            "120".toBigDecimal(), "Plumber came the same week", "Tap leaking", "Kitchen",
+            "120".toBigDecimal(), demoText("Plumber came the same week"), demoText("Tap leaking"), demoText("Kitchen"),
             Cause.WEAR, Payer.OWNER),
         TenantEvent("e2", "b", LocalDate.of(year - 1, 6, 2), EventKind.CONTACT,
-            detail = "Asked about the contract renewal"),
+            detail = demoText("Asked about the contract renewal")),
         TenantEvent("e3", "b", LocalDate.of(year, 1, 20), EventKind.REPAIR,
-            "240".toBigDecimal(), "Waiting for a technician", "Water heater stopped", "Bathroom",
+            "240".toBigDecimal(), demoText("Waiting for a technician"), demoText("Water heater stopped"), demoText("Bathroom"),
             Cause.BUILDING, Payer.OWNER, fixed = false),
         TenantEvent("e4", "a", LocalDate.of(year - 3, 11, 4), EventKind.REPAIR,
-            "180".toBigDecimal(), "Taken from the deposit", "Broken window", "Living room",
+            "180".toBigDecimal(), demoText("Taken from the deposit"), demoText("Broken window"), demoText("Living room"),
             Cause.DAMAGE, Payer.DEPOSIT),
+        TenantEvent("e5", "b", LocalDate.of(year - 1, 12, 1), EventKind.PAYMENT,
+            "850".toBigDecimal(), demoText("Bank transfer")),
     )
-    private val files = mutableListOf<TenantFile>()
+    private val files = mutableListOf(
+        TenantFile("f1", "a", Phase.BEFORE, "living-room-before.jpg"),
+        TenantFile("f2", "a", Phase.AFTER, "living-room-after.jpg"),
+        TenantFile("f3", "b", Phase.BEFORE, "kitchen-before.jpg"),
+    )
 
     private fun newId() = UUID.randomUUID().toString()
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_label">Bastion</string>
+    <string name="share_refused">O Bastion aceita uma imagem, ou um PDF até 10 MB.</string>
+    <string name="share_title">O que é este ficheiro?</string>
+    <string name="share_invoice">Fatura (nova despesa)</string>
+    <string name="share_statement">Extrato do banco</string>
+    <string name="share_cancel">Cancelar</string>
+    <string name="share_retry">Tentar de novo</string>
+    <string name="share_no_house">Crie primeiro uma casa e partilhe o ficheiro outra vez.</string>
+    <string name="share_demo">A demonstração não lê extratos: precisa do seu servidor.</string>
+    <string name="share_unreadable">Não foi possível ler a imagem.</string>
+    <string name="statement_ready">Extrato lido</string>
+    <string name="statement_failed">O extrato não foi lido</string>
+    <string name="statement_open">Abra o Bastion para confirmar.</string>
+</resources>

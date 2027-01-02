@@ -4,6 +4,7 @@ from dataclasses import replace
 from uuid import UUID
 
 from attachment import Attachment, Kind
+from i18n import tr
 from data.plan import PlanItem, PlanRoom
 from logic.furniture import new_piece
 from logic.plan import Rect, demo_plan_png
@@ -26,7 +27,7 @@ def seed_plan(repo, house_id: UUID) -> None:
     repo.add_document(house_id, "floor_plan", file)
     keep(house_id, "floor_plan", file)
     ids = {
-        name: repo.save_plan_room(house_id, PlanRoom(None, name, r.x, r.y, r.w, r.h)).id
+        name: repo.save_plan_room(house_id, PlanRoom(None, tr(name), r.x, r.y, r.w, r.h)).id
         for name, r in rooms.items()
     }
     for name, wall, floor, width_cm in (
@@ -54,7 +55,7 @@ def seed_plan(repo, house_id: UUID) -> None:
         (None, "lift", "Serves all floors", 2022, "done"),
     ):
         repo.save_plan_item(
-            house_id, PlanItem(None, kind, ids.get(room), detail, year, status))
+            house_id, PlanItem(None, kind, ids.get(room), tr(detail), year, status))
 
 
 # Room, kind, centre (fractions of the room), rotation, colour and, when not the

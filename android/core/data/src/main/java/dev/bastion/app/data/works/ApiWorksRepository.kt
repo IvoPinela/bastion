@@ -128,8 +128,9 @@ class ApiWorksRepository(
             .put("lines", lines)
     }
 
-    override suspend fun createExpense(houseId: String, expense: NewExpense): String {
-        val text = client.post(path(houseId, "expenses"), body(expense))
+    override suspend fun createExpense(houseId: String, expense: NewExpense, id: String?): String {
+        val sent = body(expense).also { if (id != null) it.put("id", id) }
+        val text = client.post(path(houseId, "expenses"), sent)
         return client.read { JSONObject(text).getString("id") }
     }
 
@@ -141,11 +142,16 @@ class ApiWorksRepository(
         client.delete(path(houseId, "expenses", expenseId))
     }
 
-    override suspend fun uploadFile(houseId: String, expenseId: String, file: PickedFile) {
+    override suspend fun uploadFile(
+        houseId: String, expenseId: String, file: PickedFile, uploadId: String?,
+    ) {
         client.upload(
             path(houseId, "expenses", expenseId, "attachments"),
             file.data,
-            mapOf("filename" to file.name.ifBlank { "file" }.takeLast(255)),
+            listOfNotNull(
+                "filename" to file.name.ifBlank { "file" }.takeLast(255),
+                uploadId?.let { "upload_id" to it },
+            ).toMap(),
         )
     }
 

@@ -41,6 +41,11 @@ def _find(db: Client, house_id: UUID, expense_id: UUID, attachment_id: UUID) -> 
     return one(rows, "Attachment")
 
 
+def _saved(db: Client, house_id: UUID, expense_id: UUID, attachment_id: UUID) -> list[dict]:
+    return (db.table(BUCKET).select("*").eq("house_id", str(house_id))
+            .eq("expense_id", str(expense_id)).eq("id", str(attachment_id)).execute().data)
+
+
 def _too_large() -> HTTPException:
     return HTTPException(413, f"The file is larger than {MAX_BYTES // (1024 * 1024)} MB")
 
@@ -67,7 +72,9 @@ def upload_attachment(
     files: Files,
     data: Annotated[bytes, Depends(file_body)],
     filename: Annotated[str, Query(min_length=1, max_length=255)],
+    upload_id: UUID | None = None,
 ):
+    """With ``upload_id``, sending the same file again adds nothing."""
     if not data:
         raise HTTPException(422, "The file is empty")
     mime_type = detect_type(data)
@@ -84,10 +91,21 @@ def upload_attachment(
             .data
         )
         found = one(expense, "Expense")
-        path = f"{house_id}/{expense_id}/{uuid4().hex}-{safe_name(filename, mime_type)}"
+        if upload_id is not None:
+            saved = _saved(db, house_id, expense_id, upload_id)
+            if saved:
+                return saved[0]
+        unique = upload_id.hex if upload_id else uuid4().hex
+        path = f"{house_id}/{expense_id}/{unique}-{safe_name(filename, mime_type)}"
         title = f"{found['spent_on']} {found['supplier']}"
-        files.upload(path, data, mime_type, title)
+        try:
+            files.upload(path, data, mime_type, title)
+        except StorageApiError as error:
+            # An earlier attempt stored the file and stopped before recording it.
+            if upload_id is None or str(error.status) != "409":
+                raise
         row = {
+            **({"id": str(upload_id)} if upload_id else {}),
             "house_id": str(house_id),
             "expense_id": str(expense_id),
             "storage_path": path,
@@ -95,7 +113,14 @@ def upload_attachment(
         }
         try:
             return one(db.table(BUCKET).insert(row).execute().data, "Attachment")
-        except (APIError, httpx.HTTPError):
+        except (APIError, httpx.HTTPError) as error:
+            if upload_id is not None:
+                # Another copy may have recorded it: the file must then stay.
+                if getattr(error, "code", "") == "23505":
+                    saved = _saved(db, house_id, expense_id, upload_id)
+                    if saved:
+                        return saved[0]
+                raise
             with suppress(StorageApiError, GmailError, httpx.HTTPError):
                 files.remove([path])
             raise

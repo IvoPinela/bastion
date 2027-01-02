@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_label">Bastion</string>
+    <string name="share_refused">Bastion takes a picture, or a PDF of up to 10 MB.</string>
+    <string name="share_title">What is this file?</string>
+    <string name="share_invoice">Invoice (new expense)</string>
+    <string name="share_statement">Bank statement</string>
+    <string name="share_cancel">Cancel</string>
+    <string name="share_retry">Try again</string>
+    <string name="share_no_house">Create a house first, then share the file again.</string>
+    <string name="share_demo">The demo cannot read statements: it needs your server.</string>
+    <string name="share_unreadable">The picture could not be read.</string>
+    <string name="statement_ready">Bank statement read</string>
+    <string name="statement_failed">The bank statement was not read</string>
+    <string name="statement_open">Open Bastion to check it.</string>
+</resources>

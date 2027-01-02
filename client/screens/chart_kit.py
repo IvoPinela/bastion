@@ -10,7 +10,7 @@ import flet as ft
 import flet.canvas as cv
 
 from i18n import tr
-from logic.formatting import money
+from logic.formatting import euros, money, number
 from screens.common import M, S, TOUCH, XS, card, heading, muted, swatch
 
 WIDTH = 300
@@ -35,9 +35,9 @@ def short(value) -> str:
     sign, value = ("-" if value < 0 else ""), abs(value)
     for limit, letter in ((1_000_000, "M"), (1_000, "k")):
         if value >= limit:
-            found = f"{value / limit:.1f}".removesuffix(".0")
-            return f"{sign}€{found}{letter}"
-    return f"{sign}€{value:.0f}"
+            found = number(value / limit, 1).removesuffix(".0").removesuffix(",0")
+            return sign + euros(f"{found}{letter}")
+    return sign + euros(number(value, 0))
 
 
 def years_from_now(number: int) -> str:

@@ -1,5 +1,6 @@
 package dev.bastion.app.design
 
+import dev.bastion.app.data.demoText
 import dev.bastion.app.data.design.DemoDesignRepository
 import dev.bastion.app.domain.design.DesignException
 import dev.bastion.app.domain.design.PlanRoom
@@ -41,11 +42,11 @@ class DesignUseCasesTest {
 
     @Test
     fun aDeletedRoomComesBackWithItsRecordsAndFurniture() = runBlocking {
-        val room = repository.plan("h").rooms.first { it.name == "Kitchen" }
+        val room = repository.plan("h").rooms.first { it.name == demoText("Kitchen") }
         val deleted = DeleteRoomUseCase(repository)("h", room)
-        assertTrue(repository.plan("h").rooms.none { it.name == "Kitchen" })
+        assertTrue(repository.plan("h").rooms.none { it.name == demoText("Kitchen") })
         RestoreRoomUseCase(repository)("h", deleted)
-        val again = repository.plan("h").rooms.first { it.name == "Kitchen" }
+        val again = repository.plan("h").rooms.first { it.name == demoText("Kitchen") }
         assertEquals(room.widthCm, again.widthCm)
         assertEquals(deleted.items.size, repository.plan("h").inRoom(again.id!!).size)
         assertEquals(deleted.pieces.size,
@@ -65,7 +66,7 @@ class DesignUseCasesTest {
     @Test
     fun suggestionsAreSavedOnlyWhenConfirmed() = runBlocking {
         val rooms = SuggestRoomsUseCase(repository)("h", "demo-plan")
-        assertEquals(listOf("Balcony"), rooms.map { it.name })
+        assertEquals(listOf(demoText("Balcony")), rooms.map { it.name })
         assertEquals(5, repository.plan("h").rooms.size)
         ConfirmRoomsUseCase(repository)("h", rooms)
         assertEquals(6, repository.plan("h").rooms.size)

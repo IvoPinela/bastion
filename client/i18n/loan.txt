@@ -65,7 +65,6 @@ Amount first borrowed (optional)|Valor inicial do empréstimo (opcional)|Importe
 By|Até|Hasta|D'ici|Bis
 Capital repaid from today|Capital amortizado a partir de hoje|Capital amortizado desde hoy|Capital remboursé à partir d'aujourd'hui|Ab heute getilgtes Kapital
 Changes of conditions|Alterações de condições|Cambios de condiciones|Changements de conditions|Konditionsänderungen
-From (year-month-day)|A partir de (ano-mês-dia)|Desde (año-mes-día)|À partir du (année-mois-jour)|Ab (Jahr-Monat-Tag)
 Instalment|Prestação|Cuota|Mensualité|Rate
 Interest paid from today|Juros pagos a partir de hoje|Intereses pagados desde hoy|Intérêts payés à partir d'aujourd'hui|Ab heute gezahlte Zinsen
 Last instalment|Última prestação|Última cuota|Dernière mensualité|Letzte Rate
@@ -73,7 +72,6 @@ Move to see a date in the future.|Arrasta para ver uma data no futuro.|Desliza p
 New conditions|Novas condições|Nuevas condiciones|Nouvelles conditions|Neue Konditionen
 Record here each new Euribor, spread or fixed rate.|Regista aqui cada nova Euribor, spread ou taxa fixa.|Registra aquí cada nuevo Euríbor, diferencial o tipo fijo.|Notez ici chaque nouvel Euribor, marge ou taux fixe.|Trage hier jeden neuen Euribor, Aufschlag oder Festzins ein.
 The entry is removed. The loan figures stay as they are.|O registo é apagado. Os valores do crédito ficam como estão.|Se elimina el registro. Las cifras de la hipoteca no cambian.|L'entrée est supprimée. Les chiffres du prêt restent inchangés.|Der Eintrag wird entfernt. Die Kreditdaten bleiben unverändert.
-Use the form 2026-03-31.|Usa o formato 2026-03-31.|Usa el formato 2026-03-31.|Utilisez le format 2026-03-31.|Format wie 2026-03-31 verwenden.
 When will it be paid|Quando fica pago|Cuándo estará pagado|Quand sera-t-il remboursé|Wann ist es abbezahlt
 A market rate that changes. The bank updates yours at each review.|Uma taxa de mercado que muda. O banco atualiza a tua em cada revisão.|Un tipo de mercado que cambia. El banco actualiza el tuyo en cada revisión.|Un taux de marché qui varie. La banque actualise le vôtre à chaque révision.|Ein Marktzins, der sich ändert. Die Bank passt deinen bei jeder Überprüfung an.
 Nothing changes until you confirm.|Nada muda até confirmares.|Nada cambia hasta que confirmes.|Rien ne change avant confirmation.|Nichts ändert sich ohne Bestätigung.
@@ -89,3 +87,4 @@ Try an early repayment|Simular uma amortização|Simular una amortización|Simul
 What you pay every month: part interest, part capital.|O que pagas todos os meses: parte juros, parte capital.|Lo que pagas cada mes: parte intereses, parte capital.|Votre mensualité : intérêts et capital.|Deine Monatsrate: Zinsen und Tilgung.
 Where the works money went|Para onde foi o dinheiro das obras|A dónde fue el dinero de las obras|Où est passé l'argent des travaux|Wohin das Geld der Arbeiten ging
 You need: the capital still owed, the rate (Euribor and spread, or fixed) and the months left. Insurance is optional.|Precisas de: capital em dívida, a taxa (Euribor e spread, ou fixa) e os meses que faltam. Os seguros são opcionais.|Necesitas: capital pendiente, el tipo (Euríbor y diferencial, o fijo) y los meses restantes. Seguros opcionales.|Il faut : le capital restant, le taux (Euribor et marge, ou fixe) et les mois restants. Assurance facultative.|Du brauchst: Restschuld, Zins (Euribor und Aufschlag oder fest) und Restmonate. Versicherung optional.
+From (day/month/year)|A partir de (dia/mês/ano)|Desde (día/mes/año)|À partir du (jour/mois/année)|Ab (Tag/Monat/Jahr)
