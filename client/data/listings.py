@@ -22,12 +22,19 @@ class ListingsMemory:
             {
                 "id": f"demo-{operation}-{i}", "title": name,
                 "price": sale if operation == "sale" else rent, "area_m2": area, "rooms": rooms,
+                "match": (100, 90, 60, 45)[i], "source": "Example portal",
                 "latitude": place[0] + dy if place else None,
                 "longitude": place[1] + dx if place else None,
             }
             for i, (name, sale, rent, area, rooms, (dy, dx)) in enumerate(_DEMO)
         ]
-        return {"status": "demo", "listings": rows, "fetched": "", "used": 0, "limit": 0}
+        return {"status": "demo", "listings": rows, "fetched": "", "used": 0, "limit": 0,
+                "sources": [], "mailbox": ""}
+
+    def price_reference(self, house_id: UUID) -> dict:
+        profile = self.property(house_id).profile
+        return {"status": "demo", "value": 2150, "period": "",
+                "municipality": profile.municipality or profile.city}
 
 
 class ListingsHttp:
@@ -37,3 +44,6 @@ class ListingsHttp:
             "GET", f"/houses/{house_id}/similar/{operation}",
             params={"force": str(force).lower()}, timeout=60,
         ).json()
+
+    def price_reference(self, house_id: UUID) -> dict:
+        return self._send("GET", f"/houses/{house_id}/similar/reference", timeout=40).json()

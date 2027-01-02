@@ -27,6 +27,7 @@ def test_quota_and_cache(monkeypatch, tmp_path):
 
 
 def test_route(api, db, settings, house, base, monkeypatch):
+    settings.gmail_address = ""
     db.tables.update(house_profile=[], house_finance=[])
     url = f"{base}/similar/sale"
     # Never the key of the .env file.

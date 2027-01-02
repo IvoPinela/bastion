@@ -20,6 +20,8 @@ class Listing:
     url: str = ""
     latitude: float | None = None
     longitude: float | None = None
+    match: int | None = None
+    source: str = ""
 
     @property
     def per_m2(self) -> Decimal | None:

@@ -399,7 +399,7 @@
     <string name="finance_your_estimate_m2">A tua estimativa por m²</string>
     <string name="finance_you_paid_m2">O que pagaste por m²</string>
     <string name="finance_searching">A procurar casas semelhantes…</string>
-    <string name="finance_similar_no_key">A pesquisa automática precisa de uma chave do Idealista no servidor. Até lá, usa as ligações de pesquisa em baixo.</string>
+    <string name="finance_similar_no_key">A pesquisa automática precisa da caixa Gmail da Bastion ou de uma chave do Idealista no servidor.</string>
     <string name="finance_similar_no_place">Adiciona o código postal da casa para pesquisar à volta.</string>
     <string name="finance_similar_quota">As pesquisas do Idealista deste mês esgotaram-se. Usa as ligações em baixo.</string>
     <string name="finance_around_home">À volta da tua casa</string>
@@ -453,4 +453,17 @@
     <string name="finance_updated_on">Atualizado em %1$s.</string>
     <string name="finance_fetching">A obter…</string>
     <string name="finance_no_headlines">Sem títulos de momento.</string>
+    <string name="finance_match">%1$d%% parecida com a tua</string>
+    <string name="finance_from_alerts">Dos alertas por email dos portais, as mais parecidas primeiro. Atualizado %1$s.</string>
+    <string name="finance_alerts_title">Alertas por email dos portais</string>
+    <string name="finance_no_alerts">Ainda não chegou nenhum alerta.</string>
+    <string name="finance_alerts_how">Em cada portal, guarda uma pesquisa parecida com a tua casa e pede os alertas por email para %1$s.</string>
+    <string name="finance_reference_title">Preço mediano de venda no teu concelho</string>
+    <string name="finance_reference_no_place">Junta primeiro o concelho ou a cidade da casa.</string>
+    <string name="finance_reference_not_found">O INE não publica um valor para este concelho.</string>
+    <string name="finance_reference_unavailable">O INE não está a responder agora.</string>
+    <string name="finance_reference_demo">Exemplo inventado para a demonstração.</string>
+    <string name="finance_reference_source">INE, casas efetivamente vendidas, %1$s (CC BY 4.0).</string>
+    <string name="finance_reference_area">Para a tua área</string>
+    <string name="finance_reference_m2">%1$s por m²</string>
 </resources>

@@ -1,5 +1,6 @@
 package dev.bastion.app.data.finance
 
+import dev.bastion.app.domain.finance.PriceReference
 import dev.bastion.app.domain.finance.Comparable
 import dev.bastion.app.domain.finance.CondoWork
 import dev.bastion.app.domain.finance.ExpenseRow
@@ -91,10 +92,13 @@ class DemoHouseFinanceRepository(today: LocalDate = LocalDate.now()) : HouseFina
         property = property.copy(comparables = property.comparables.filter { it.id != comparableId })
     }
 
+    override suspend fun priceReference(houseId: String) = PriceReference(
+        "demo", d("2150"), municipality = property.profile.municipality)
+
     override suspend fun similar(houseId: String, operation: String, force: Boolean): SimilarAnswer {
         fun row(n: Int, name: String, sale: String, rent: String, area: String, rooms: Int) =
             Listing("demo-$operation-$n", name, d(if (operation == SALE) sale else rent), d(area),
-                rooms)
+                rooms, match = listOf(100, 90, 60, 45)[n], source = "Example portal")
         return SimilarAnswer(
             "demo",
             listOf(

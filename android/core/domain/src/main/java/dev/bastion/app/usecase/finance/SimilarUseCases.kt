@@ -39,6 +39,10 @@ class SearchSimilarUseCase @Inject constructor(private val houses: HouseFinanceR
         houses.similar(houseId, operation, force)
 }
 
+class PriceReferenceUseCase @Inject constructor(private val houses: HouseFinanceRepository) {
+    suspend operator fun invoke(houseId: String) = houses.priceReference(houseId)
+}
+
 class KeepListingUseCase @Inject constructor(private val houses: HouseFinanceRepository) {
     suspend operator fun invoke(houseId: String, comparable: Comparable) {
         if (comparable.description.isBlank() || comparable.price.signum() <= 0 ||

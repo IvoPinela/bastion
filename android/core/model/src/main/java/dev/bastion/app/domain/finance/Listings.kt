@@ -17,6 +17,9 @@ data class Listing(
     val areaM2: BigDecimal,
     val rooms: Int,
     val url: String = "",
+    /** 0 to 100, how alike the owner's home. */
+    val match: Int? = null,
+    val source: String = "",
 ) {
     val perM2: BigDecimal?
         get() = if (areaM2.signum() == 0 || price.signum() == 0) null
@@ -30,6 +33,18 @@ data class SimilarAnswer(
     val fetched: String = "",
     val used: Int = 0,
     val limit: Int = 0,
+    /** "alerts" and "idealista", those that answered. */
+    val sources: List<String> = emptyList(),
+    /** Where the portals should e-mail their alerts. */
+    val mailbox: String = "",
+)
+
+/** INE's median sale price per m². [status]: "ok", "demo", "no_place", "not_found", "unavailable". */
+data class PriceReference(
+    val status: String,
+    val value: BigDecimal? = null,
+    val period: String = "",
+    val municipality: String = "",
 )
 
 /** Bedrooms of a Portuguese typology: "T3" or "T3+1" is 3. */

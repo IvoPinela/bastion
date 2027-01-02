@@ -1,5 +1,6 @@
 package dev.bastion.app.data.finance
 
+import dev.bastion.app.domain.finance.PriceReference
 import dev.bastion.app.domain.finance.Comparable
 import dev.bastion.app.domain.finance.CondoWork
 import dev.bastion.app.domain.finance.ExpenseRow
@@ -30,4 +31,6 @@ interface HouseFinanceRepository {
     suspend fun addComparable(houseId: String, comparable: Comparable)
     suspend fun deleteComparable(houseId: String, comparableId: String)
     suspend fun similar(houseId: String, operation: String, force: Boolean): SimilarAnswer
+
+    suspend fun priceReference(houseId: String): PriceReference
 }

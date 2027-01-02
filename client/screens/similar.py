@@ -24,8 +24,8 @@ from screens.house_map import HEIGHT, marker, places
 SECTIONS = (("sale", "For sale"), ("rent", "For rent"), ("saved", "Saved"), ("map", "Map"))
 MAX_MARKERS = 25
 _PROBLEMS = {
-    "not_configured": "Automatic search needs an Idealista key in the .env file of the "
-                      "computer. Until then, use the search links below.",
+    "not_configured": "Automatic search needs the Bastion Gmail mailbox or an Idealista "
+                      "key in the .env file of the computer.",
     "no_place": "Add the postal code of the house to search around it.",
     "quota": "This month's Idealista searches are used up. Use the search links below.",
 }
@@ -86,6 +86,7 @@ def _listing_card(app, listing, operation: str, saved_links: set,
     facts = " · ".join(filter(None, [
         f"{listing.area_m2:g} m²" if listing.area_m2 else "",
         f"T{listing.rooms}" if listing.rooms else "",
+        listing.source,
         tr("{0} per m²", money(listing.per_m2)) if listing.per_m2 else "",
     ]))
     buttons: list[ft.Control] = []
@@ -100,6 +101,8 @@ def _listing_card(app, listing, operation: str, saved_links: set,
     return card(
         ft.Text(listing.title, weight=ft.FontWeight.W_600),
         ft.Text(_price(listing.price, operation), size=22, weight=ft.FontWeight.W_700),
+        *([ft.Text(tr("{0}% like yours", listing.match), color=ft.Colors.PRIMARY,
+                   weight=ft.FontWeight.W_600)] if listing.match is not None else []),
         muted(facts),
         *([muted(_against(figure, mine[0][1]))]
           if mine and (figure := listing.price if operation == RENT else listing.per_m2)
@@ -181,6 +184,84 @@ def _compare_card(app, found, operation: str, middle: Decimal | None) -> ft.Cont
     return card(*rows)
 
 
+def _reference(app) -> dict | None:
+    """INE's figure for the municipality, or None while it is being fetched."""
+    house_id = app.house.id
+    kept = app.__dict__.setdefault("similar_reference", {})
+
+    def ask() -> dict:
+        try:
+            return app.repo.price_reference(house_id)
+        except RepositoryError:
+            return {"status": "unavailable"}
+
+    run = getattr(app.page, "run_task", None)
+    if house_id not in kept:
+        if getattr(app.repo, "instant_listings", False) or run is None:
+            kept[house_id] = ask()
+        else:
+            kept[house_id] = None
+
+            async def fetch() -> None:
+                kept[house_id] = await asyncio.to_thread(ask)
+                app.render()
+
+            run(fetch)
+    return kept[house_id]
+
+
+def _reference_card(app, found) -> ft.Control:
+    rows: list[ft.Control] = [heading(tr("Median sale price in your municipality"))]
+    answer = _reference(app)
+    if answer is None:
+        return card(*rows, ft.ProgressBar())
+    status = answer["status"]
+    if status not in ("ok", "demo"):
+        rows.append(muted(tr({
+            "no_place": "Add the municipality or city of the house first.",
+            "not_found": "INE publishes no figure for this municipality.",
+        }.get(status, "INE is not answering right now."))))
+        if status == "unavailable":
+            def again(e):
+                app.similar_reference.pop(app.house.id, None)
+                app.render()
+
+            rows.append(secondary_button(tr("Try again"), again, ft.Icons.REFRESH))
+        return card(*rows)
+    value = Decimal(str(answer["value"]))
+    rows.append(pair(tr("{0} per m²", answer["municipality"]), money(value)))
+    if status == "demo":
+        rows.append(muted(tr("Invented example for the demo.")))
+        return card(*rows)
+    rows.append(muted(tr("INE, homes actually sold, {0} (CC BY 4.0).", answer["period"])))
+    if found.finance.area_m2:
+        rows.append(pair(tr("For your area"), money(value * found.finance.area_m2)))
+
+    def use(e):
+        def action():
+            house_id = app.house.id
+            source = f"INE, {answer['municipality']}, {answer['period']}"
+            app.repo.save_factors(house_id, replace(
+                app.repo.factors(house_id), median_price_m2=value, median_source=source[:200]))
+            app.render()
+            app.notify(tr("Saved."))
+
+        app.attempt(action)
+
+    rows.append(secondary_button(
+        tr("Use this price per m² in the estimate"), use, ft.Icons.TUNE))
+    return card(*rows)
+
+
+def _alerts_card(mailbox: str, empty: bool) -> ft.Control:
+    rows: list[ft.Control] = [heading(tr("E-mail alerts of the portals"))]
+    if empty:
+        rows.append(ft.Text(tr("No alert has arrived yet.")))
+    rows.append(muted(tr("On each portal, save a search like your home and have the alerts "
+                         "e-mailed to {0}.", mailbox)))
+    return card(*rows)
+
+
 def _search_section(app, operation: str) -> list[ft.Control]:
     found = app.repo.property(app.house.id)
     profile = found.profile
@@ -195,11 +276,12 @@ def _search_section(app, operation: str) -> list[ft.Control]:
             tr("Try again"), lambda e: (_results(app, operation, True), app.render()),
             ft.Icons.REFRESH)), links]
     if status in _PROBLEMS:
-        return [card(ft.Text(tr(_PROBLEMS[status]))), links]
+        reference = [_reference_card(app, found)] if operation == SALE else []
+        return [card(ft.Text(tr(_PROBLEMS[status]))), *reference, links]
 
     listings = [from_row(r) for r in answer["listings"]]
     mine = rooms_of(profile.typology)
-    same = getattr(app, "similar_same_rooms", mine is not None)
+    same = getattr(app, "similar_same_rooms", False)
     low, high = getattr(app, "similar_range", {}).get(operation, (None, None))
     shown = filtered(listings, mine if same else None, low, high)
 
@@ -225,9 +307,15 @@ def _search_section(app, operation: str) -> list[ft.Control]:
                                color=ft.Colors.ERROR, weight=ft.FontWeight.W_600))
     else:
         when = datetime.fromisoformat(answer["fetched"]).astimezone().strftime("%d/%m %H:%M")
-        summary.append(muted(tr("From Idealista, within 2 km, similar area. Updated {0}. "
-                                "Searches used this month: {1} of {2}.",
-                                when, answer["used"], answer["limit"])))
+        if "alerts" in answer.get("sources", []):
+            summary.append(muted(tr("From the e-mail alerts of the portals, the most alike "
+                                    "first. Updated {0}.", when)))
+        if "idealista" in answer.get("sources", []):
+            summary.append(muted(tr("From Idealista, within 2 km, similar area. Updated {0}. "
+                                    "Searches used this month: {1} of {2}.",
+                                    when, answer["used"], answer["limit"])))
+        if answer.get("problem"):
+            summary.append(ft.Text(tr(answer["problem"]), color=ft.Colors.ERROR))
     middle = median(x.price for x in shown)
     per_m2 = median(x.per_m2 for x in shown)
     summary.append(pair(tr("Listings shown"), f"{len(shown)} / {len(listings)}"))
@@ -254,11 +342,15 @@ def _search_section(app, operation: str) -> list[ft.Control]:
             tr("Search again"), icon=ft.Icons.REFRESH, height=TOUCH,
             on_click=lambda e: (_results(app, operation, True), app.render())))
 
+    extra = [_reference_card(app, found)] if operation == SALE else []
+    if status == "ok" and answer.get("mailbox"):
+        extra.append(_alerts_card(answer["mailbox"], not listings))
     saved_links = {c.link for c in found.comparables if c.link}
     mine_figures = _mine(app, found, operation)
     rows: list[ft.Control] = [grid([
         card(*summary),
         _compare_card(app, found, operation, middle if operation == RENT else per_m2),
+        *extra,
     ])]
     if shown:
         rows.append(grid([_listing_card(app, x, operation, saved_links, mine_figures) for x in shown]))

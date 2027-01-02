@@ -6,7 +6,9 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.domain.finance.Comparable
+import dev.bastion.app.domain.finance.PriceReference
 import dev.bastion.app.domain.finance.SimilarAnswer
+import dev.bastion.app.usecase.finance.PriceReferenceUseCase
 import dev.bastion.app.usecase.finance.DeleteComparableUseCase
 import dev.bastion.app.usecase.finance.HomeFigures
 import dev.bastion.app.usecase.finance.KeepListingUseCase
@@ -30,6 +32,7 @@ internal class SimilarViewModel @AssistedInject constructor(
     private val remove: DeleteComparableUseCase,
     private val useMedian: UseMedianPriceUseCase,
     val readListing: ReadListingUseCase,
+    private val priceReference: PriceReferenceUseCase,
     @Assisted private val houseId: String,
 ) : LoadViewModel<HomeFigures>({ loadFigures(houseId) }) {
     @AssistedFactory
@@ -55,6 +58,26 @@ internal class SimilarViewModel @AssistedInject constructor(
                 Load.Failed(messageOf(e))
             }
             mutableResults.update { it + (operation to found) }
+        }
+    }
+
+    private val mutableReference = MutableStateFlow<PriceReference?>(null)
+    /** Null while it is being fetched. */
+    val reference: StateFlow<PriceReference?> = mutableReference.asStateFlow()
+    private var asked = false
+
+    fun loadReference(force: Boolean = false) {
+        if (asked && !force) return
+        asked = true
+        mutableReference.value = null
+        viewModelScope.launch {
+            mutableReference.value = try {
+                priceReference.invoke(houseId)
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                PriceReference("unavailable")
+            }
         }
     }
 

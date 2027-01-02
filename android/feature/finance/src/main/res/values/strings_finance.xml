@@ -399,7 +399,7 @@
     <string name="finance_your_estimate_m2">Your estimate per m²</string>
     <string name="finance_you_paid_m2">What you paid per m²</string>
     <string name="finance_searching">Searching for similar homes…</string>
-    <string name="finance_similar_no_key">Automatic search needs an Idealista key on the server. Until then, use the search links below.</string>
+    <string name="finance_similar_no_key">Automatic search needs the Bastion Gmail mailbox or an Idealista key on the server.</string>
     <string name="finance_similar_no_place">Add the postal code of the house to search around it.</string>
     <string name="finance_similar_quota">This month\'s Idealista searches are used up. Use the search links below.</string>
     <string name="finance_around_home">Around your home</string>
@@ -453,4 +453,17 @@
     <string name="finance_updated_on">Updated on %1$s.</string>
     <string name="finance_fetching">Fetching…</string>
     <string name="finance_no_headlines">No headlines right now.</string>
+    <string name="finance_match">%1$d%% like yours</string>
+    <string name="finance_from_alerts">From the e-mail alerts of the portals, the most alike first. Updated %1$s.</string>
+    <string name="finance_alerts_title">E-mail alerts of the portals</string>
+    <string name="finance_no_alerts">No alert has arrived yet.</string>
+    <string name="finance_alerts_how">On each portal, save a search like your home and have the alerts e-mailed to %1$s.</string>
+    <string name="finance_reference_title">Median sale price in your municipality</string>
+    <string name="finance_reference_no_place">Add the municipality or city of the house first.</string>
+    <string name="finance_reference_not_found">INE publishes no figure for this municipality.</string>
+    <string name="finance_reference_unavailable">INE is not answering right now.</string>
+    <string name="finance_reference_demo">Invented example for the demo.</string>
+    <string name="finance_reference_source">INE, homes actually sold, %1$s (CC BY 4.0).</string>
+    <string name="finance_reference_area">For your area</string>
+    <string name="finance_reference_m2">%1$s per m²</string>
 </resources>

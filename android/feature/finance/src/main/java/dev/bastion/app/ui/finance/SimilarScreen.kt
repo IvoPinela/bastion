@@ -122,7 +122,7 @@ private fun Search(model: SimilarViewModel, home: HomeFigures, operation: String
                 Section { Text(stringResource(problem)) }
             } else {
                 val rooms = roomsOf(profile.typology)
-                var same by rememberSaveable { mutableStateOf(rooms != null) }
+                var same by rememberSaveable { mutableStateOf(false) }
                 var low by rememberSaveable(operation) { mutableStateOf("") }
                 var high by rememberSaveable(operation) { mutableStateOf("") }
                 val shown = filtered(
@@ -137,8 +137,14 @@ private fun Search(model: SimilarViewModel, home: HomeFigures, operation: String
                         Text(stringResource(R.string.finance_demo_listings),
                             color = MaterialTheme.colorScheme.error)
                     } else {
-                        Note(stringResource(R.string.finance_listings_source,
-                            fetchedText(found.fetched), found.used, found.limit))
+                        if ("alerts" in found.sources) {
+                            Note(stringResource(R.string.finance_from_alerts,
+                                fetchedText(found.fetched)))
+                        }
+                        if ("idealista" in found.sources) {
+                            Note(stringResource(R.string.finance_listings_source,
+                                fetchedText(found.fetched), found.used, found.limit))
+                        }
                     }
                     Line(stringResource(R.string.finance_listings_shown),
                         "${shown.size} / ${found.listings.size}")
@@ -168,6 +174,14 @@ private fun Search(model: SimilarViewModel, home: HomeFigures, operation: String
                     }
                 }
                 Compare(home, operation, if (operation == RENT) middle else perM2)
+                if (found.status == "ok" && found.mailbox.isNotEmpty()) {
+                    Section(stringResource(R.string.finance_alerts_title)) {
+                        if (found.listings.isEmpty()) {
+                            Text(stringResource(R.string.finance_no_alerts))
+                        }
+                        Note(stringResource(R.string.finance_alerts_how, found.mailbox))
+                    }
+                }
                 if (shown.isEmpty()) Note(stringResource(R.string.finance_no_match))
                 val saved = home.property.comparables.map { it.link }.filter { it.isNotEmpty() }
                     .toSet()
@@ -177,6 +191,7 @@ private fun Search(model: SimilarViewModel, home: HomeFigures, operation: String
             }
         }
     }
+    if (operation == SALE) Reference(model, home)
     Section(stringResource(R.string.finance_portals)) {
         val links = portalLinks(operation, profile)
         if (links.isEmpty()) {
@@ -184,6 +199,41 @@ private fun Search(model: SimilarViewModel, home: HomeFigures, operation: String
         } else {
             Note(stringResource(R.string.finance_portals_note))
             links.forEach { (label, url) -> LinkButton(label, url) }
+        }
+    }
+}
+
+@Composable
+private fun Reference(model: SimilarViewModel, home: HomeFigures) {
+    val answer by model.reference.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { model.loadReference() }
+    Section(stringResource(R.string.finance_reference_title)) {
+        val found = answer
+        val value = found?.value
+        if (found == null) {
+            CircularProgressIndicator()
+        } else if (value == null) {
+            Note(stringResource(when (found.status) {
+                "no_place" -> R.string.finance_reference_no_place
+                "not_found" -> R.string.finance_reference_not_found
+                else -> R.string.finance_reference_unavailable
+            }))
+            if (found.status == "unavailable") {
+                Action(R.string.finance_retry) { model.loadReference(force = true) }
+            }
+        } else {
+            Line(stringResource(R.string.finance_reference_m2, found.municipality), money(value))
+            if (found.status == "demo") {
+                Note(stringResource(R.string.finance_reference_demo))
+            } else {
+                Note(stringResource(R.string.finance_reference_source, found.period))
+                val area = home.property.finance.areaM2
+                if (area.signum() > 0) {
+                    Line(stringResource(R.string.finance_reference_area), money(value * area))
+                }
+                val source = "INE, ${found.municipality}, ${found.period}"
+                Action(R.string.finance_use_median) { model.useMedian(value, source) }
+            }
         }
     }
 }
@@ -220,11 +270,16 @@ private fun ListingCard(model: SimilarViewModel, home: HomeFigures, listing: Lis
     Section {
         Text(listing.title, style = MaterialTheme.typography.titleSmall)
         Figure(price(listing.price, operation))
+        listing.match?.let {
+            Text(stringResource(R.string.finance_match, it),
+                color = MaterialTheme.colorScheme.primary)
+        }
         val perM2 = listing.perM2?.let { stringResource(R.string.finance_per_m2, money(it)) }
         Note(listOfNotNull(
             if (listing.areaM2.signum() != 0) "${typed(listing.areaM2)} m²" else null,
             if (listing.rooms != 0) "T${listing.rooms}" else null,
             perM2,
+            listing.source.ifEmpty { null },
         ).joinToString(" · "))
         val figure = if (operation == RENT) listing.price else listing.perM2
         val first = mine(home, operation).firstOrNull()

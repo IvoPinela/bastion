@@ -14,6 +14,7 @@ import dev.bastion.app.domain.finance.Loan
 import dev.bastion.app.domain.finance.NIL
 import dev.bastion.app.domain.finance.Payment
 import dev.bastion.app.domain.finance.Profile
+import dev.bastion.app.domain.finance.PriceReference
 import dev.bastion.app.domain.finance.PropertyData
 import dev.bastion.app.domain.finance.Rental
 import dev.bastion.app.domain.finance.SimilarAnswer
@@ -226,6 +227,19 @@ class ApiHouseFinanceRepository(private val client: ApiClient) : HouseFinanceRep
         client.delete(house(houseId, "property", "comparables", comparableId))
     }
 
+    override suspend fun priceReference(houseId: String): PriceReference {
+        val text = client.get(house(houseId, "similar", "reference"))
+        return client.read {
+            val body = JSONObject(text)
+            PriceReference(
+                status = body.getString("status"),
+                value = if (body.has("value")) BigDecimal(body.getString("value")) else null,
+                period = body.optString("period"),
+                municipality = body.optString("municipality"),
+            )
+        }
+    }
+
     override suspend fun similar(houseId: String, operation: String, force: Boolean): SimilarAnswer {
         val text = client.get(house(houseId, "similar", operation), mapOf("force" to "$force"))
         return client.read {
@@ -238,11 +252,16 @@ class ApiHouseFinanceRepository(private val client: ApiClient) : HouseFinanceRep
                         it.getString("id"), it.getString("title"), BigDecimal(it.getString("price")),
                         BigDecimal(it.optString("area_m2", "0")), it.optInt("rooms"),
                         if (isWebAddress(url)) url else "",
+                        if (it.isNull("match")) null else it.optInt("match"),
+                        it.optString("source"),
                     )
                 },
                 fetched = body.optString("fetched"),
                 used = body.optInt("used"),
                 limit = body.optInt("limit"),
+                sources = body.optJSONArray("sources")
+                    ?.let { list -> List(list.length()) { i -> list.getString(i) } }.orEmpty(),
+                mailbox = body.optString("mailbox"),
             )
         }
     }
