@@ -48,7 +48,7 @@ import java.time.temporal.ChronoUnit
 
 private val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
-private fun title(kind: String) = when (kind) {
+internal fun title(kind: String) = when (kind) {
     "rent" -> R.string.agenda_rent
     "contract_end" -> R.string.agenda_contract_end
     "anniversary" -> R.string.agenda_anniversary

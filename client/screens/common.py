@@ -98,6 +98,11 @@ def budget_bar(summary: HouseSummary) -> list[ft.Control]:
     return controls
 
 
+def primary_button(text: str, on_click: Callable, icon=None) -> ft.FilledButton:
+    """The one main action of a screen."""
+    return ft.FilledButton(text, icon=icon, on_click=on_click, height=TOUCH)
+
+
 def secondary_button(
     text: str, on_click: Callable | None, icon: ft.IconData | None = None, url: str | None = None
 ) -> ft.Control:

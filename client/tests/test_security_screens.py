@@ -467,18 +467,6 @@ def test_gauge_and_donut_shapes():
     assert len(charts.donut_shapes(3, 0)) == len(charts.donut_shapes(0, 0)) == 1
 
 
-@pytest.mark.parametrize("width", [None, 360, 1200])
-def test_map_nodes_are_large_apart_and_inside(width):
-    side = charts.map_side(width)
-    assert width != 360 or side == 288
-    points = charts.positions(charts.ring_capacity(side), side)
-    for index, (x, y) in enumerate(points):
-        assert 24 <= x <= side - 24 and 24 <= y <= side - 24
-        other = points[index - 1]
-        assert ((x - other[0]) ** 2 + (y - other[1]) ** 2) ** 0.5 >= 48
-        assert ((x - side / 2) ** 2 + (y - side / 2) ** 2) ** 0.5 >= 24 + 28
-
-
 def test_router_guess_and_exposed_services():
     def at(ip, *ports):
         return Device(uuid4(), uuid4(), "3c:52:82:00:00:01", ip, None, None, None, None, True,
@@ -506,17 +494,31 @@ def node(page, tooltip_start):
                 if isinstance(c, ft.Container) and str(c.tooltip).startswith(tooltip_start))
 
 
-def test_map_tap_shows_the_device():
+def test_diagram_shows_addresses_and_a_tap_opens_the_device():
     page, app = demo_screen()
     camera = node(page, "Hall camera")
-    assert "Critical port open" in camera.tooltip and camera.width >= 48
-    assert "3c:52:82:00:00:17" in shown(page)  # in the list below
+    assert "Critical port open" in camera.tooltip
+    assert "MAC 3c:52:82:00:00:17" in shown(page)
     before = shown(page).count("3c:52:82:00:00:17")
     camera.on_click(None)
-    assert camera.border.top.color == ft.Colors.ON_SURFACE
     assert shown(page).count("3c:52:82:00:00:17") == before + 1
     app.render()  # the choice survives a redraw
-    assert node(page, "Hall camera").border.top.color == ft.Colors.ON_SURFACE
+    assert shown(page).count("3c:52:82:00:00:17") == before + 1
+    node(page, "Hall camera").on_click(None)  # a second tap closes it
+    assert shown(page).count("3c:52:82:00:00:17") == before
+
+
+def test_diagram_search_and_filter():
+    from types import SimpleNamespace as N
+
+    from screens.network_diagram import ip_order, matches
+
+    device = N(ip="192.168.1.9", mac="aa:bb", known=True)
+    assert matches(device, "Printer", "ok", "AA:B", "all")
+    assert matches(device, "Printer", "ok", "1.9", "all")
+    assert not matches(device, "Printer", "ok", "", "risk")
+    assert not matches(device, "Printer", "ok", "", "new")
+    assert ip_order(device) < ip_order(N(ip="192.168.1.10", mac="x"))
 
 
 def test_checklist_is_kept_in_the_session():
@@ -558,7 +560,7 @@ def test_never_scanned_shows_checklist_but_no_gauge(server, repo, house):
     page, app = open_screen(repo)
     text = shown(page)
     assert "Harden your router" in text and "Checks passed" not in text
-    assert "Network map" not in text
+    assert "Network diagram" not in text
 
 
 # --- Demo -------------------------------------------------------------------------

@@ -14,4 +14,22 @@
     <string name="home_design_hint">Plan, 3D, furniture and suggestions</string>
     <string name="home_security">Security and smart home</string>
     <string name="home_security_hint">Network devices and automation</string>
+    <string name="home_summary">Today</string>
+    <string name="home_left">Left this month</string>
+    <string name="home_spent">Spent this month</string>
+    <string name="home_network">Network alerts</string>
+    <string name="home_add_expense">Add expense</string>
+    <string name="home_amount">Amount, €</string>
+    <string name="home_what">What was it?</string>
+    <string name="home_save">Save</string>
+    <string name="home_cancel">Cancel</string>
+    <string name="home_cat_auto">Automatic</string>
+    <string name="home_cat_food">Food</string>
+    <string name="home_cat_house">House</string>
+    <string name="home_cat_bills">Bills</string>
+    <string name="home_cat_transport">Transport</string>
+    <string name="home_cat_health">Health</string>
+    <string name="home_cat_leisure">Leisure</string>
+    <string name="home_cat_shopping">Shopping</string>
+    <string name="home_cat_other">Other</string>
 </resources>

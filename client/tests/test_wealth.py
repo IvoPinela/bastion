@@ -62,3 +62,13 @@ def test_subdivisions_limits_and_repeats():
     assert w.recurring(budget) == [("Netflix", D("11.99"))]
     assert w.limit_of(budget, "food") == D("25") and w.limit_of(budget, "house") is None
     assert from_json(to_json(budget)) == budget and b.check(budget)
+
+
+def test_a_payment_typed_by_hand():
+    from datetime import date
+
+    budget = w.add_expense(b.Budget(), date(2027, 1, 2), D("12.50"), "Lidl")
+    budget = w.add_expense(budget, date(2027, 1, 3), D("5"), "", "leisure")
+    assert [(m.category, m.amount) for m in budget.movements] == [
+        ("leisure", D("5")), ("food", D("12.50"))]
+    assert b.check(budget)

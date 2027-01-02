@@ -14,4 +14,22 @@
     <string name="home_design_hint">Planta, 3D, mobília e sugestões</string>
     <string name="home_security">Segurança e casa inteligente</string>
     <string name="home_security_hint">Dispositivos da rede e automação</string>
+    <string name="home_summary">Hoje</string>
+    <string name="home_left">Sobra este mês</string>
+    <string name="home_spent">Gasto este mês</string>
+    <string name="home_network">Alertas da rede</string>
+    <string name="home_add_expense">Juntar despesa</string>
+    <string name="home_amount">Valor, €</string>
+    <string name="home_what">O que foi?</string>
+    <string name="home_save">Guardar</string>
+    <string name="home_cancel">Cancelar</string>
+    <string name="home_cat_auto">Automática</string>
+    <string name="home_cat_food">Alimentação</string>
+    <string name="home_cat_house">Casa</string>
+    <string name="home_cat_bills">Contas</string>
+    <string name="home_cat_transport">Transportes</string>
+    <string name="home_cat_health">Saúde</string>
+    <string name="home_cat_leisure">Lazer</string>
+    <string name="home_cat_shopping">Compras</string>
+    <string name="home_cat_other">Outros</string>
 </resources>

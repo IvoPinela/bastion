@@ -6,6 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bastion.app.data.RepositoryException
 import dev.bastion.app.domain.House
+import dev.bastion.app.usecase.AddSpendingUseCase
+import dev.bastion.app.usecase.GetSummaryUseCase
+import dev.bastion.app.usecase.Summary
+import java.math.BigDecimal
 import dev.bastion.app.usecase.BackupUseCase
 import dev.bastion.app.usecase.GetHousesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +26,8 @@ data class HomeState(
 class HomeViewModel @Inject constructor(
     private val getHouses: GetHousesUseCase,
     private val backup: BackupUseCase,
+    private val getSummary: GetSummaryUseCase,
+    private val addSpending: AddSpendingUseCase,
 ) : ViewModel() {
     init {
         // One copy a day, made quietly when the app is opened.
@@ -36,6 +42,24 @@ class HomeViewModel @Inject constructor(
 
     private val mutable = MutableStateFlow(HomeState())
     val state = mutable.asStateFlow()
+
+    private val mutableSummary = MutableStateFlow<Summary?>(null)
+    val summary = mutableSummary.asStateFlow()
+
+    fun summarise(houseId: String) {
+        viewModelScope.launch { mutableSummary.value = getSummary(houseId) }
+    }
+
+    fun spend(houseId: String, amount: BigDecimal, what: String, category: String) {
+        viewModelScope.launch {
+            try {
+                addSpending(amount, what, category)
+                mutableSummary.value = getSummary(houseId)
+            } catch (e: RepositoryException) {
+                mutable.value = mutable.value.copy(error = e.message)
+            }
+        }
+    }
 
     /** Called every time the screen comes back, so a new or renamed house shows at once. */
     fun load() {

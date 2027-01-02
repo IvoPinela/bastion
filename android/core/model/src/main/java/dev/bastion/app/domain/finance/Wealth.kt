@@ -278,3 +278,12 @@ fun recurring(budget: Budget): List<Pair<String, BigDecimal>> =
             if (steady) name to months.last() else null
         }
         .sortedWith(compareByDescending<Pair<String, BigDecimal>> { it.second }.thenBy { it.first })
+
+/** One payment typed by hand; without a category the words decide. */
+fun addExpense(budget: Budget, on: LocalDate, amount: BigDecimal, description: String,
+               category: String = ""): Budget {
+    val name = cleanDescription(description)
+    val new = Movement(on, amount, category.ifEmpty { categoryOf(name) }, name)
+    val rows = (listOf(new) + budget.movements).sortedByDescending { it.on }
+    return budget.copy(movements = rows.take(MAX_MOVEMENTS))
+}

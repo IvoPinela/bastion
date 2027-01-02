@@ -71,6 +71,8 @@ fun HomeScreen(
         val current = state.houses.firstOrNull { it.id == house?.id } ?: state.houses.firstOrNull()
         if (current != null && current != house) onHouse(current)
     }
+    val summary by model.summary.collectAsStateWithLifecycle()
+    LaunchedEffect(house?.id) { house?.let { model.summarise(it.id) } }
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(house?.name ?: "Bastion") },
@@ -104,6 +106,13 @@ fun HomeScreen(
                 }
             }
             if (house != null) {
+                summary?.let { today ->
+                    item {
+                        SummaryCard(today) { amount, what, category ->
+                            model.spend(house.id, amount, what, category)
+                        }
+                    }
+                }
                 items(Area.entries, key = { it.route }) { area ->
                     Card(onClick = { onOpen(area) }, modifier = Modifier.fillMaxWidth()) {
                         ListItem(

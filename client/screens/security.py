@@ -17,6 +17,7 @@ from data.repository import RepositoryError
 from data.security import MAX_LABEL, Alert, Device, Port, Scanner
 from i18n import tr
 from logic.formatting import day
+from screens import network_diagram
 from screens import security_charts as charts
 from screens import security_extras as extras
 from screens.security_help import security_help
@@ -377,27 +378,15 @@ def _map_detail(app, device: Device | None, rooms: dict) -> ft.Control:
 def _map_section(app, devices: list[Device], rooms: dict) -> list[ft.Control]:
     if not devices:
         return []
-    by_key = {str(d.id): d for d in devices}
-    router = find_router(devices)
-    order = list(charts.LEVELS)
-    others = sorted(
-        (d for d in devices if d is not router), key=lambda d: order.index(device_level(d))
-    )
-
-    def node(device: Device) -> charts.Node:
-        return charts.Node(str(device.id), _device_label(device), device_level(device))
-
-    selected = getattr(app, "security_selected", "")
     return [card(
-        heading(tr("Network map")),
+        heading(tr("Network diagram")),
         muted(tr(
             "A drawing, not the real wiring: the scan cannot see how devices connect. The "
             "device with an address ending in .1 or .254 is taken to be the router."
         )),
-        *charts.network_map(
-            app.page, node(router) if router else None, [node(d) for d in others], selected,
-            lambda key: _map_detail(app, by_key.get(key), rooms),
-            lambda key: setattr(app, "security_selected", key),
+        *network_diagram.diagram(
+            app, devices, find_router(devices), _device_label, device_level,
+            lambda device: _map_detail(app, device, rooms),
         ),
     )]
 
@@ -924,9 +913,9 @@ def _security_view(app) -> list[ft.Control]:
     return [
         header,
         _status_card(status, len(devices), _gauge_part(app, status, devices, animate)),
+        *_map_section(app, devices, rooms),
         *extras.overview(app, devices, status, find_risk),
         *_charts_section(app, status, devices, animate),
-        *_map_section(app, devices, rooms),
         *_alerts_section(app, alerts, by_id, rooms),
         *_devices_section(app, devices, rooms),
         *_checklist_section(app),

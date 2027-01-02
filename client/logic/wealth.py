@@ -276,3 +276,12 @@ def recurring(budget: Budget) -> list[tuple[str, Decimal]]:
         if len(amounts) >= 2 and max(amounts) <= min(amounts) * Decimal("1.2"):
             found.append((name, amounts[-1]))
     return sorted(found, key=lambda t: (-t[1], t[0]))
+
+
+def add_expense(budget: Budget, on: date, amount: Decimal, description: str,
+                category: str = "") -> Budget:
+    """One payment typed by hand; without a category the words decide."""
+    name = clean(description)
+    new = Movement(on, amount, category or category_of(name), name)
+    rows = sorted((new, *budget.movements), key=lambda m: m.on, reverse=True)
+    return replace(budget, movements=tuple(rows[:MAX_MOVEMENTS]))

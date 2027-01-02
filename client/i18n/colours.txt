@@ -34,3 +34,17 @@ Smart devices|Aparelhos inteligentes|Aparatos inteligentes|Objets connectés|Sma
 Cameras, printers and sensors.|Câmaras, impressoras e sensores.|Cámaras, impresoras y sensores.|Caméras, imprimantes et capteurs.|Kameras, Drucker und Sensoren.
 Anything else that answers.|Tudo o resto que responde.|Todo lo demás que responde.|Tout le reste qui répond.|Alles andere, was antwortet.
 Ports: {0} · devices: {1}|Portas: {0} · aparelhos: {1}|Puertos: {0} · aparatos: {1}|Ports : {0} · appareils : {1}|Ports: {0} · Geräte: {1}
+Summary|Resumo|Resumen|Résumé|Übersicht
+Spent this month|Gasto este mês|Gastado este mes|Dépensé ce mois|Diesen Monat ausgegeben
+What was it?|O que foi?|¿Qué fue?|C'était quoi ?|Was war es?
+Category|Categoria|Categoría|Catégorie|Kategorie
+Automatic|Automática|Automática|Automatique|Automatisch
+Network diagram|Diagrama da rede|Diagrama de red|Schéma du réseau|Netzwerkplan
+All|Todos|Todos|Tous|Alle
+At risk|Em risco|En riesgo|À risque|Gefährdet
+Internet|Internet|Internet|Internet|Internet
+{0} · open ports: {1}|{0} · portas abertas: {1}|{0} · puertos abiertos: {1}|{0} · ports ouverts : {1}|{0} · offene Ports: {1}
+No device matches.|Nenhum aparelho corresponde.|Ningún aparato coincide.|Aucun appareil ne correspond.|Kein Gerät passt.
+Devices: {0} · at risk: {1} · not yet known: {2} · open ports: {3}|Aparelhos: {0} · em risco: {1} · por reconhecer: {2} · portas abertas: {3}|Aparatos: {0} · en riesgo: {1} · sin reconocer: {2} · puertos abiertos: {3}|Appareils : {0} · à risque : {1} · non reconnus : {2} · ports ouverts : {3}|Geräte: {0} · gefährdet: {1} · unbekannt: {2} · offene Ports: {3}
+Search by name, IP or MAC|Procurar por nome, IP ou MAC|Buscar por nombre, IP o MAC|Chercher par nom, IP ou MAC|Nach Name, IP oder MAC suchen
+Not yet known|Por reconhecer|Sin reconocer|Non reconnus|Noch unbekannt

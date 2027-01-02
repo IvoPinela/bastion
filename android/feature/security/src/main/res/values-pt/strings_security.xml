@@ -264,4 +264,13 @@
     <string name="security_open_smart">Aparelhos inteligentes</string>
     <string name="security_open_other">Outros</string>
     <string name="security_open_count">Portas: %1$d · aparelhos: %2$d</string>
+    <string name="security_diagram_title">Diagrama da rede</string>
+    <string name="security_diagram_summary">Aparelhos: %1$d · em risco: %2$d · por reconhecer: %3$d · portas abertas: %4$d</string>
+    <string name="security_diagram_search">Procurar por nome, IP ou MAC</string>
+    <string name="security_diagram_all">Todos</string>
+    <string name="security_diagram_risk">Em risco</string>
+    <string name="security_diagram_new">Por reconhecer</string>
+    <string name="security_diagram_internet">Internet</string>
+    <string name="security_diagram_ports">%1$s · portas abertas: %2$d</string>
+    <string name="security_diagram_none">Nenhum aparelho corresponde.</string>
 </resources>

@@ -67,13 +67,9 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 private const val MAX_HARMLESS_PORTS = 12
-private const val NODE = 48f
-private const val ROUTER_NODE = 56f
-
 @Composable
 internal fun DevicesTab(data: SecurityData, busy: Boolean, onSave: (Device, DeviceChanges) -> Unit) {
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
-    var selected by rememberSaveable { mutableStateOf<String?>(null) }
     val rooms = data.rooms.associate { it.id to it.name }
     val card: @Composable (Device) -> Unit = { device ->
         DeviceCard(device, rooms, busy, onSave = onSave, onEdit = { editing = device.id })
@@ -82,10 +78,7 @@ internal fun DevicesTab(data: SecurityData, busy: Boolean, onSave: (Device, Devi
     TabList {
         if (data.devices.isNotEmpty()) {
             item(key = "map") {
-                NetworkMap(data.devices, selected) { selected = it }
-            }
-            data.devices.firstOrNull { it.id == selected }?.let { device ->
-                item(key = "selected") { card(device) }
+                NetworkDiagram(data.devices) { card(it) }
             }
         }
         item(key = "count") {
@@ -172,110 +165,11 @@ private fun Ports(device: Device) {
     }
 }
 
-/** The router in the middle and the others around it, most urgent first. */
-@Composable
-private fun NetworkMap(devices: List<Device>, selected: String?, onSelect: (String) -> Unit) {
-    val router = findRouter(devices)
-    val others = devices.filter { it.id != router?.id }.sortedBy { deviceLevel(it).ordinal }
-    val worry = others.count {
-        deviceLevel(it) == DeviceLevel.CRITICAL || deviceLevel(it) == DeviceLevel.WARNING
-    }
-    var hidden by remember { mutableIntStateOf(0) }
-    Section(stringResource(R.string.security_map_title)) {
-        Muted(stringResource(R.string.security_map_hint))
-        Text(
-            if (worry > 0) stringResource(R.string.security_map_worry, worry)
-            else stringResource(R.string.security_map_fine),
-            fontWeight = FontWeight.SemiBold,
-        )
-        Muted(stringResource(R.string.security_map_port))
-        BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val side = maxWidth.value.coerceIn(240f, 440f)
-            val radius = side / 2 - NODE / 2 - 4
-            val capacity = (2 * Math.PI * radius / (NODE + 8)).toInt()
-            val shown = others.take(capacity)
-            hidden = others.size - shown.size
-            val middle = side / 2
-            val points = shown.indices.map {
-                val angle = 2 * Math.PI * it / shown.size - Math.PI / 2
-                (middle + radius * cos(angle)).toFloat() to (middle + radius * sin(angle)).toFloat()
-            }
-            val line = MaterialTheme.colorScheme.outlineVariant
-            Box(Modifier.size(side.dp)) {
-                Canvas(Modifier.matchParentSize()) {
-                    points.forEach { (x, y) ->
-                        drawLine(line, Offset(middle.dp.toPx(), middle.dp.toPx()),
-                            Offset(x.dp.toPx(), y.dp.toPx()), 2.dp.toPx())
-                    }
-                }
-                if (router != null) {
-                    MapNode(router, middle, middle, ROUTER_NODE, router.id == selected, true,
-                        onSelect)
-                } else {
-                    val none = stringResource(R.string.security_map_no_router)
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        modifier = Modifier
-                            .offset((middle - ROUTER_NODE / 2).dp, (middle - ROUTER_NODE / 2).dp)
-                            .size(ROUTER_NODE.dp)
-                            .semantics { contentDescription = none },
-                    ) {
-                        Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.Router, null) }
-                    }
-                }
-                shown.forEachIndexed { index, device ->
-                    val (x, y) = points[index]
-                    MapNode(device, x, y, NODE, device.id == selected, false, onSelect)
-                }
-            }
-        }
-        DeviceLevel.entries.forEach {
-            StatusLine(levelIcon(it), stringResource(it.words))
-        }
-        Muted(stringResource(R.string.security_map_tap))
-        if (hidden > 0) Muted(stringResource(R.string.security_map_more, hidden))
-    }
-}
-
-private fun levelIcon(level: DeviceLevel) = when (level) {
+internal fun levelIcon(level: DeviceLevel) = when (level) {
     DeviceLevel.CRITICAL -> Icons.Filled.Dangerous
     DeviceLevel.WARNING -> Icons.Filled.Warning
     DeviceLevel.NEW -> Icons.AutoMirrored.Filled.HelpOutline
     DeviceLevel.OK -> Icons.Filled.Check
-}
-
-@Composable
-private fun MapNode(
-    device: Device, x: Float, y: Float, size: Float, chosen: Boolean, router: Boolean,
-    onSelect: (String) -> Unit,
-) {
-    val level = deviceLevel(device)
-    val scheme = MaterialTheme.colorScheme
-    val (fill, on) = when (level) {
-        DeviceLevel.CRITICAL -> scheme.error to scheme.onError
-        DeviceLevel.WARNING -> scheme.tertiary to scheme.onTertiary
-        DeviceLevel.NEW -> scheme.secondaryContainer to scheme.onSecondaryContainer
-        DeviceLevel.OK -> scheme.primaryContainer to scheme.onPrimaryContainer
-    }
-    val description = "${device.label}: ${stringResource(level.words)}"
-    // A router with a problem shows the problem's icon instead of its own.
-    val problem = level == DeviceLevel.CRITICAL || level == DeviceLevel.WARNING
-    Surface(
-        onClick = { onSelect(device.id) },
-        shape = CircleShape,
-        color = fill,
-        contentColor = on,
-        border = BorderStroke(3.dp, if (chosen) scheme.onSurface else Color.Transparent),
-        modifier = Modifier
-            .offset((x - size / 2).dp, (y - size / 2).dp)
-            .size(size.dp)
-            .semantics { contentDescription = description },
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(if (router && !problem) Icons.Filled.Router else levelIcon(level), null)
-        }
-    }
 }
 
 @Composable
